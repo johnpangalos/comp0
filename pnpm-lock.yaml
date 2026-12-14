@@ -231,7 +231,7 @@ importers:
     dependencies:
       '@anthropic-ai/sdk':
         specifier: 1.17.0
-        version: 1.17.0(zod@4.6.5)
+        version: 1.17.0(zod@4.6.7)
       '@comp0/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -262,6 +262,9 @@ importers:
       shiki:
         specifier: 4.6.0
         version: 4.6.0
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
       '@cloudflare/vite-plugin':
         specifier: 2.0.0-rc.9
@@ -3182,9 +3185,6 @@ packages:
   youch@4.1.0-beta.10:
     resolution: {integrity: sha512-rLfVLB4FgQneDr0dv1oddCVZmKjcJ6yX6mS4pU82Mq/Dt9a3cLZQ62pDBL4AUO+uVrCvtWz3ZFUL2HFAFJ/BXQ==}
 
-  zod@4.6.5:
-    resolution: {integrity: sha512-v5l/aFXZQeai4awLbOpSoHecE9UiMrnfx75tEXLjNonXVARxQ5mOeipTjROUchszUNCqnE+hqAMujRsRHsut2Q==}
-
   zod@4.6.6:
     resolution: {integrity: sha512-4UmzQUF5fxvfcYHlbjBmejU+w+hbDnWFx4aS8kBx7nPBHcO2SqPbpAG8snbdg+Xse4pRefR98hgjFgIMCI/UhA==}
 
@@ -3196,13 +3196,13 @@ packages:
 
 snapshots:
 
-  '@anthropic-ai/sdk@1.17.0(zod@4.6.5)':
+  '@anthropic-ai/sdk@1.17.0(zod@4.6.7)':
     dependencies:
       '@opentelemetry/api': 1.10.0
       json-schema-to-ts: 3.1.1
       standardwebhooks: 1.1.1
     optionalDependencies:
-      zod: 4.6.5
+      zod: 4.6.7
 
   '@babel/code-frame@7.29.7':
     dependencies:
@@ -5629,9 +5629,6 @@ snapshots:
       '@speed-highlight/core': 1.2.24
       cookie: 1.1.1
       youch-core: 0.3.3
-
-  zod@4.6.5:
-    optional: true
 
   zod@4.6.6: {}
 

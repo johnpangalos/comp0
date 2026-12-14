@@ -22,7 +22,8 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-router": "8.5.3",
-    "shiki": "4.6.0"
+    "shiki": "4.6.0",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "2.0.0-rc.9",
