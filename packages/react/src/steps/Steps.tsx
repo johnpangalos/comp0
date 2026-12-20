@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { useControllableState } from "@comp0/core";
 import { useCollectionPass } from "../internal/collection-pass.js";
-import { createOrderedCollection } from "../internal/ordered-collection.js";
+import { useOrderedCollection } from "../internal/ordered-collection.js";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
 import { createStepsSeed, createStepsStatus, StepsContext } from "./steps-shared.js";
 
@@ -23,7 +23,7 @@ export function Steps({ as, children, value, defaultValue, onChange, ...props }:
   });
   const [seed] = useState(createStepsSeed);
   // The seed answers only server and hydration renders, so the store never needs to clear it.
-  const [items] = useState(() => createOrderedCollection());
+  const items = useOrderedCollection();
   // The store mirrors the uncontrolled value: it starts from the same default and is written only
   // in the event that sets that state, so dropping `value` later shows it in the same render.
   const [status] = useState(() => createStepsStatus(items, seed, initialValue));

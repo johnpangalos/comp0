@@ -84,7 +84,10 @@ function TreeItemPart({
   // from the scope's document order, which re-renders only the items whose answer changed.
   const posInSet = useSyncExternalStore(
     scope.subscribe,
-    () => scope.position(value),
+    () => {
+      const index = scope.position(value);
+      if (index !== undefined) return index + 1;
+    },
     () => tree.shape.position(value),
   );
   const size = useSyncExternalStore(scope.subscribe, scope.size, () => tree.shape.size(value));

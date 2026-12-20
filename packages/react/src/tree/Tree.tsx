@@ -2,6 +2,7 @@ import { useState, type ComponentProps, type FocusEvent, type KeyboardEvent } fr
 import { useCollection, useCollectionNavigation, useControllableState } from "@comp0/core";
 import { useCollectionPass, useCollectionSeed } from "../internal/collection-pass.js";
 import { useCollectionFocusRecovery } from "../internal/collection-focus-recovery.js";
+import { useOrderedCollection } from "../internal/ordered-collection.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { useTabStopSelection, useTabStopStore } from "../internal/tab-stop.js";
 import {
@@ -9,7 +10,6 @@ import {
   TreeContext,
   TreeGroupScopeContext,
   TreeSetContext,
-  useTreeScope,
   type TreeCollectionItem,
   type TreeContextValue,
 } from "./tree-shared.js";
@@ -55,7 +55,7 @@ export function Tree({
   });
   const navigate = useCollectionNavigation();
   const collection = useCollection<TreeCollectionItem>();
-  const rootScope = useTreeScope();
+  const rootScope = useOrderedCollection();
   // The item that last held focus or was chosen, recorded under the selection current at the
   // time, else the selected item, else the first enabled item. Items inside a collapsed group
   // register as disabled, so the stop never sits in one: collapsing the group that holds the

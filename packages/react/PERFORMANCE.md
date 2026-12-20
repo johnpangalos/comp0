@@ -205,6 +205,23 @@ When a ListBox owner unmounts, its options unregister in layout-effect cleanup w
 |     300 |    55.9 ms | 1.5 ms |                                44,551 → 0 |
 |   1,000 | 1,595.1 ms | 5.6 ms |                               498,501 → 0 |
 
+### Filtering and removing large collections
+
+`pnpm bench collection-updates` measures controlled Autocomplete queries and removal of whole components. Filtering keeps the options ending in 9, then clearing restores the rest. The same option elements are passed on both updates. Each cell below shows median wall time in milliseconds across five samples after warmup, with 1,000 items in headless Chromium 160.0.8195.7. The baseline is `69dd9b1`.
+
+| Operation                       | Development before → after | Production before → after |
+| ------------------------------- | -------------------------: | ------------------------: |
+| Autocomplete, narrow to 100     |               103.0 → 10.4 |                77.2 → 5.0 |
+| Autocomplete, restore all 1,000 |             1,174.9 → 33.8 |             1,069.6 → 7.8 |
+| Remove Tree                     |              1,641.7 → 5.9 |             1,408.6 → 2.4 |
+| Remove Carousel                 |              1,603.3 → 3.5 |             1,424.9 → 1.1 |
+| Remove Steps                    |              1,641.9 → 2.9 |             1,401.9 → 1.1 |
+
+The checked-in bench uses development React. A separate minified Vite build ran the same cases with the React Compiler enabled and `flushSync` in place of `act`. Production times cover the synchronous update or unmount through React's commit, excluding paint. The table uses the first baseline and final build. A second baseline measured 1,190.1 ms to clear the filter. Two earlier runs of the fix measured 6.2 and 5.4 ms before a lint edit to the cleanup hook. At 100 options the first baseline and final build took 5.3 and 1.7 ms to clear the filter.
+
+- Autocomplete keeps focus in the input by default. The options now skip the unused tab stop subscription, which previously sorted the changing list for each option added or removed. With `disableVirtualFocus`, options still subscribe so Tab enters the list on the right item.
+- Tree, Carousel and Steps share an ordered collection. Its owner now pauses notifications before children unregister, so removing the component makes no document-order comparisons. Removing individual children from a mounted owner still updates sibling positions. The development Profiler reported zero render time for unmount both before and after the change.
+
 ### Inventory drag
 
 `packages/react/bench/inventory-drag.bench.tsx` drags the last item of a dense 20-column Inventory through the public API (pointer events on its move handle) and reports the medians of 5 runs per pointer move, with before and after in one session. "Within one cell" sends moves that stay in the cell the item already resolved to; "between cells" moves into a different cell each time.

@@ -194,12 +194,14 @@ export function useTabStopStore<TItem extends CollectionItem<Element>>(
   return store;
 }
 
-/** Whether `key` is the item rendered with tabIndex 0 under `selection`. */
+const subscribeToNothing = () => () => {};
+
+/** Pass null when focus stays in an input and no item can be the tab stop. */
 export function useIsTabStop(
-  store: TabStopStore,
+  store: TabStopStore | null,
   key: string,
   selection: TabStopSelection = NO_SELECTION,
 ) {
-  const isTabStop = () => store.get(selection) === key;
-  return useSyncExternalStore(store.subscribe, isTabStop, isTabStop);
+  const isTabStop = () => store?.get(selection) === key;
+  return useSyncExternalStore(store?.subscribe ?? subscribeToNothing, isTabStop, isTabStop);
 }

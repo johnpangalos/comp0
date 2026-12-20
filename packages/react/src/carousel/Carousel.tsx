@@ -8,7 +8,7 @@ import {
 } from "react";
 import { dataAttr, useControllableState } from "@comp0/core";
 import { useCollectionPass, useCollectionSeed } from "../internal/collection-pass.js";
-import { createOrderedCollection } from "../internal/ordered-collection.js";
+import { useOrderedCollection } from "../internal/ordered-collection.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { useCarouselNavigationFocus } from "./carousel-focus.js";
 import { CarouselContext } from "./carousel-shared.js";
@@ -70,7 +70,7 @@ export function Carousel({
   });
   const seed = useCollectionSeed();
   const renderOrder = useCollectionSeed();
-  const [slides] = useState(() => createOrderedCollection(seed, renderOrder));
+  const slides = useOrderedCollection(seed, renderOrder);
   const [stopped, setStopped] = useState(false);
   const [hovered, setHovered] = useState(false);
 

@@ -211,6 +211,39 @@ describe("Autocomplete with a ListBox", () => {
     unmount();
   });
 
+  it("restores filtered options without sorting after each one and can resume roving focus", () => {
+    const options = Array.from({ length: 20 }, (_, index) => String(index));
+    const search = (inputValue: string, disableVirtualFocus = false) => (
+      <Autocomplete
+        inputValue={inputValue}
+        filter={(text, query) => text.endsWith(query)}
+        disableVirtualFocus={disableVirtualFocus}
+      >
+        <ListBox aria-label="Numbers">
+          {options.map((value) => (
+            <ListBoxOption key={value} value={value}>
+              {value}
+            </ListBoxOption>
+          ))}
+        </ListBox>
+      </Autocomplete>
+    );
+    const { container, rerender } = setup(search("9"));
+    expect(container.querySelectorAll("[role=option]")).toHaveLength(2);
+    const compare = vi.spyOn(Node.prototype, "compareDocumentPosition");
+    try {
+      rerender(search(""));
+      expect(compare.mock.calls.length).toBeLessThanOrEqual(options.length);
+    } finally {
+      compare.mockRestore();
+    }
+    expect(container.querySelectorAll("[role=option][tabindex='-1']")).toHaveLength(20);
+    rerender(search("", true));
+    expect(container.querySelector("[tabindex='0']")?.textContent).toBe("0");
+    rerender(search("9", true));
+    expect(container.querySelector("[tabindex='0']")?.textContent).toBe("9");
+  });
+
   it("keeps a ListBox with disableVirtualFocus as a standalone tab stop", () => {
     const { container, unmount } = setup(
       <Autocomplete disableVirtualFocus>

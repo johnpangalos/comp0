@@ -1,5 +1,6 @@
 import { use, useLayoutEffect, useState, type ComponentProps } from "react";
 import { useIsCollectionPass, useIsCollectionPassOf } from "../internal/collection-pass.js";
+import { useOrderedCollection } from "../internal/ordered-collection.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import {
   TreeCollapsedContext,
@@ -8,7 +9,6 @@ import {
   TreeSetContext,
   useOptionalTreeItemContext,
   useTreeContext,
-  useTreeScope,
 } from "./tree-shared.js";
 
 export type TreeGroupProps = ComponentProps<"div"> & AsProp;
@@ -38,7 +38,7 @@ function TreeGroupPart({ as, children, ...props }: TreeGroupProps) {
   const { item, hidden } = useGroupHidden();
   const level = use(TreeLevelContext);
   const collapsed = use(TreeCollapsedContext);
-  const scope = useTreeScope();
+  const scope = useOrderedCollection();
   useLayoutEffect(() => item?.registerGroup(), [item]);
 
   const Part = partElement(as, "div");

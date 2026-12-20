@@ -1,6 +1,7 @@
 import { createContext, useState } from "react";
-import { createCollection, type Collection, type CollectionItem } from "@comp0/core";
+import { type Collection, type CollectionItem } from "@comp0/core";
 import { type CollectionSeed } from "../internal/collection-pass.js";
+import { type OrderedCollection } from "../internal/ordered-collection.js";
 import { createRequiredContext } from "../internal/context.js";
 import { type TabStopSelection, type TabStopStore } from "../internal/tab-stop.js";
 
@@ -104,54 +105,9 @@ export function createTreeShape(): TreeShape {
   };
 }
 
-/**
- * The direct child items of one group (or of the tree root), for aria-posinset and
- * aria-setsize. Items register into its collection; the positions are read from document order
- * once per change and cached, so each item's snapshot is an O(1) lookup and a change re-renders
- * only the items whose position or set size moved.
- */
-export type TreeScope = {
-  collection: Collection;
-  subscribe: (listener: () => void) => () => void;
-  /** The registered item's 1-based position in document order. */
-  position: (key: string) => number | undefined;
-  /** How many items are registered, or `undefined` while none are. */
-  size: () => number | undefined;
-};
-
-function createTreeScope(): TreeScope {
-  const collection = createCollection();
-  const listeners = new Set<() => void>();
-  let positions: Map<string, number> | null = null;
-  // The scope owns its collection, so listening for the scope's whole life leaks nothing.
-  collection.subscribe(() => {
-    positions = null;
-    for (const listener of listeners) listener();
-  });
-  const read = () => {
-    positions ??= new Map(collection.items().map((item, index) => [item.key, index + 1]));
-    return positions;
-  };
-  return {
-    collection,
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-    position: (key) => read().get(key),
-    size: () => read().size || undefined,
-  };
-}
-
+/** Siblings within the root or one group, for aria-posinset and aria-setsize. */
 export const [TreeGroupScopeContext, useTreeGroupScopeContext] =
-  createRequiredContext<TreeScope>("Tree");
-
-export function useTreeScope() {
-  const [scope] = useState(createTreeScope);
-  return scope;
-}
+  createRequiredContext<OrderedCollection>("Tree");
 
 /** How many TreeGroups an item renders, for its aria-expanded. */
 export type TreeGroupCount = {

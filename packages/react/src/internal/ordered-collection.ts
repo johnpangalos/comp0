@@ -1,3 +1,4 @@
+import { useLayoutEffect, useState } from "react";
 import { createCollection, type Collection, type CollectionItem } from "@comp0/core";
 import { type OrderedCollectionSeed } from "./collection-pass.js";
 
@@ -22,17 +23,21 @@ export type OrderedCollection = {
   verify: (key: string) => void;
 };
 
+type OwnedOrderedCollection = OrderedCollection & { activate: () => () => void };
+
 /**
  * `seeds` answer on the server and while hydrating; once items have registered, their elements
  * are the source of truth, so every seed is cleared on the first read that finds one.
  */
-export function createOrderedCollection(...seeds: OrderedCollectionSeed[]): OrderedCollection {
+export function createOrderedCollection(...seeds: OrderedCollectionSeed[]): OwnedOrderedCollection {
   const collection = createCollection();
   const listeners = new Set<() => void>();
+  let active = true;
   let order: CollectionItem[] | null = null;
   let positions = new Map<string, number>();
   const notify = () => {
     order = null;
+    if (!active) return;
     for (const listener of listeners) listener();
   };
   // The store owns its collection, so listening for the store's whole life leaks nothing.
@@ -50,6 +55,17 @@ export function createOrderedCollection(...seeds: OrderedCollectionSeed[]): Orde
   };
   return {
     collection,
+    activate() {
+      // Layout cleanup runs before the children unregister. Invalidate the cache but
+      // don't make subscribers sort a shrinking list. Activity can reconnect it later.
+      if (!active) {
+        active = true;
+        notify();
+      }
+      return () => {
+        active = false;
+      };
+    },
     subscribe(listener) {
       listeners.add(listener);
       return () => {
@@ -68,4 +84,10 @@ export function createOrderedCollection(...seeds: OrderedCollectionSeed[]): Orde
       if (element.compareDocumentPosition(following) & Node.DOCUMENT_POSITION_PRECEDING) notify();
     },
   };
+}
+
+export function useOrderedCollection(...seeds: OrderedCollectionSeed[]): OrderedCollection {
+  const [store] = useState(() => createOrderedCollection(...seeds));
+  useLayoutEffect(() => store.activate(), [store]);
+  return store;
 }

@@ -77,11 +77,12 @@ function ListBoxOptionPart({
   const visible = autocomplete?.isItemVisible(label) ?? true;
   // An option the filter hides renders nothing, so it must not be recorded as a stop either.
   useRenderOrderSeed(listBox.seed, value, resolvedDisabled, visible);
-  const isTabStop = useIsTabStop(listBox.tabStops, value, listBox.selection);
+  // Subscribing during virtual focus would sort the list after every filtered-out option.
+  const isTabStop = useIsTabStop(virtualFocus ? null : listBox.tabStops, value, listBox.selection);
   const active = virtualFocus ? autocomplete?.activeId === id : isTabStop;
   let tabIndex: number | undefined = -1;
   if (resolvedDisabled) tabIndex = undefined;
-  else if (!virtualFocus && isTabStop) tabIndex = 0;
+  else if (isTabStop) tabIndex = 0;
 
   // The stop depends on the whole collection, which the server can see in another order.
   // With as={Fragment} an inactive option leaves the child's own data-active in place.

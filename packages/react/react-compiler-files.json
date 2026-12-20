@@ -201,6 +201,7 @@
   "packages/react/dist/internal/form-control-state.js",
   "packages/react/dist/internal/form-value.js",
   "packages/react/dist/internal/hydration-repair.js",
+  "packages/react/dist/internal/ordered-collection.js",
   "packages/react/dist/internal/overlay/dismiss.js",
   "packages/react/dist/internal/overlay/modal-dialog.js",
   "packages/react/dist/internal/overlay/state.js",
