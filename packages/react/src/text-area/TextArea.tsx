@@ -1,3 +1,4 @@
+import { useOptionalStoreSelector } from "../internal/value-store.js";
 import { useComposedRefs, dataAttr, mergeProps, useFocusRing, useHover } from "@comp0/core";
 import { useRef, type ChangeEvent, type ComponentProps, type KeyboardEvent } from "react";
 import { describedBy, useFieldContext } from "../field/field-shared.js";
@@ -20,6 +21,7 @@ export function TextArea({
   ...props
 }: TextAreaProps) {
   const autocomplete = useAutocompleteContext();
+  const activeId = useOptionalStoreSelector(autocomplete?.active, (id) => id);
   const mentionField = useMentionFieldContext();
   const field = useFieldContext();
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
@@ -51,7 +53,7 @@ export function TextArea({
       aria-invalid={invalid}
       aria-activedescendant={
         props["aria-activedescendant"] ??
-        (!autocomplete?.disableVirtualFocus ? autocomplete?.activeId || undefined : undefined)
+        (!autocomplete?.disableVirtualFocus ? activeId || undefined : undefined)
       }
       aria-autocomplete={props["aria-autocomplete"] ?? (autocomplete ? "list" : undefined)}
       aria-controls={props["aria-controls"] ?? autocomplete?.collectionId}

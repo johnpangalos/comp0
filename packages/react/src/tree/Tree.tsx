@@ -4,7 +4,7 @@ import { useCollectionPass, useCollectionSeed } from "../internal/collection-pas
 import { useCollectionFocusRecovery } from "../internal/collection-focus-recovery.js";
 import { useOrderedCollection } from "../internal/ordered-collection.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
-import { useTabStopSelection, useTabStopStore } from "../internal/tab-stop.js";
+import { useItemSelection, useTabStopStore } from "../internal/tab-stop.js";
 import {
   createTreeShape,
   TreeContext,
@@ -43,7 +43,7 @@ export function Tree({
   children,
   ...props
 }: TreeProps) {
-  const [selected, setSelected] = useControllableState({
+  const [selection, setSelected] = useItemSelection({
     value,
     defaultValue: defaultValue ?? "",
     onChange,
@@ -62,7 +62,6 @@ export function Tree({
   // recorded or selected item hands the stop to that item's nearest visible ancestor. The stop lives outside React state, so a focus
   // move re-renders only the two items whose tabIndex changes (bench:
   // collection-tab-stop.bench.tsx, PERFORMANCE.md).
-  const selection = useTabStopSelection(selected);
   // On the server and while hydrating, the items are collected before they render, so the stop
   // is already resolved in server HTML.
   const seed = useCollectionSeed();
@@ -78,7 +77,7 @@ export function Tree({
   };
   const tabStops = useTabStopStore(collection, seed, parentOf);
   const setFocusedKey = (key: string) => {
-    tabStops.focus(key, selection);
+    tabStops.focus(key, selection.get());
   };
 
   // Arrow keys, Home/End, and typeahead walk VISIBLE rows only: a collapsed
@@ -123,7 +122,6 @@ export function Tree({
     shape,
     tabStops,
     selection,
-    selectedKey: selected,
     open,
     setFocusedKey,
     setSelectedKey: setSelected,

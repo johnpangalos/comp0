@@ -54,14 +54,10 @@ export function ConnectOutput({
     element,
     element,
   );
-  const destinations = context.connections
-    .filter((connection) => connection.from === value)
-    .map((connection) => {
-      const input = context.ports.find(
-        (port) => port.direction === "input" && port.value === connection.to,
-      );
-      return input ? portLabel(input) : connection.to;
-    });
+  const destinations = (context.byOutput.get(value) ?? []).map((connection) => {
+    const input = context.inputs.get(connection.to);
+    return input ? portLabel(input) : connection.to;
+  });
   let description = "Not connected.";
   if (destinations.length > 0) description = `Connected to ${destinations.join(", ")}.`;
 

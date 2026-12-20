@@ -1,9 +1,10 @@
+import { type Selection } from "../internal/selection.js";
 import { createRequiredContext } from "../internal/context.js";
 
 export type RadioGroupContextValue = {
   name: string;
   form?: string | undefined;
-  value: string;
+  selection: Selection;
   disabled?: boolean | undefined;
   required?: boolean | undefined;
   onChange: (value: string) => void;

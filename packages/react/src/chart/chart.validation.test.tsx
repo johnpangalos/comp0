@@ -318,6 +318,26 @@ describe("chart data validation", () => {
     expect(plot?.querySelectorAll("[data-comp0='map-chart-region']")).toHaveLength(1);
   });
 
+  it("preserves input order for an acyclic flow with reversed nodes and parallel links", () => {
+    const error = spyOnErrors();
+    const { container } = render(
+      <SankeyChart
+        nodeLabel="Step"
+        valueLabel="People"
+        nodes={["C", "B", "A"].map((id) => ({ id, label: id }))}
+        links={[
+          { source: "B", target: "C", value: 2 },
+          { source: "A", target: "B", value: 1 },
+          { source: "A", target: "B", value: 3 },
+        ]}
+      >
+        <ChartTable />
+      </SankeyChart>,
+    );
+    expect(messages(error)).toEqual([]);
+    expect(tableRows(container)).toEqual(["BC2", "AB1", "AB3"]);
+  });
+
   it("breaks sankey cycles by skipping the link that closes them", () => {
     const error = spyOnErrors();
     const { container } = render(

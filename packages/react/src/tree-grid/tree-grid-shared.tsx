@@ -1,3 +1,4 @@
+import { type Selection } from "../internal/selection.js";
 import { type ValueStore } from "../internal/value-store.js";
 import { createContext } from "react";
 import { type Collection, type CollectionItem } from "@comp0/core";
@@ -27,8 +28,8 @@ export type TreeGridRowMetadata = {
 
 export type TreeGridContextValue = {
   activeKey: ValueStore<string>;
-  selectedKey: string;
-  open: string[];
+  selection: Selection;
+  open: ReadonlySet<string>;
   rowMetadata: ReadonlyMap<string, TreeGridRowMetadata>;
   setActiveKey: (key: string) => void;
   setSelectedKey: (key: string) => void;

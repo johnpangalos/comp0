@@ -23,16 +23,10 @@ export function ConnectInputTrigger({
   const descriptionId = useId();
   const card = useConnectCardContext("ConnectInputTrigger");
   const input = useConnectInputContext("ConnectInputTrigger");
-  const connection = context.connections.find((entry) => entry.to === input.value);
-  const source = context.ports.find(
-    (port) => port.direction === "output" && port.value === connection?.from,
-  );
-  const selected = context.ports.find(
-    (port) => port.direction === "output" && port.value === context.selectedOutput,
-  );
-  const registeredInput = context.ports.find(
-    (port) => port.direction === "input" && port.value === input.value,
-  );
+  const connection = context.byInput.get(input.value);
+  const source = connection && context.outputs.get(connection.from);
+  const selected = context.selectedOutput !== null && context.outputs.get(context.selectedOutput);
+  const registeredInput = context.inputs.get(input.value);
   const available = Boolean(
     selected && registeredInput && compatiblePorts(selected, registeredInput),
   );

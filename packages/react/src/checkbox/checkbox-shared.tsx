@@ -1,3 +1,4 @@
+import { type Selection } from "../internal/selection.js";
 import { type Collection, type CollectionItem } from "@comp0/core";
 import { createRequiredContext } from "../internal/context.js";
 
@@ -7,7 +8,7 @@ export type CheckboxGroupItem = CollectionItem & { element: HTMLInputElement | n
 export type CheckboxGroupContextValue = {
   name?: string | undefined;
   form?: string | undefined;
-  value: string[];
+  selection: Selection;
   disabled?: boolean | undefined;
   /** The group's checkboxes in document order. */
   collection: Collection<CheckboxGroupItem>;

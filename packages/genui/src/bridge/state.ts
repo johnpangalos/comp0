@@ -3,6 +3,7 @@ import { evaluateExpression } from "../expression/expression.js";
 import { type JsonValue } from "../json/parse.js";
 import { useGenUI } from "../render/context.js";
 import { Binding, Computed } from "../validate/values.js";
+import { subscribeToNothing } from "../state/store.js";
 
 /**
  * A control's value in the store. The person's edits win; until there are any, the value is the
@@ -61,10 +62,18 @@ export function useField<TValue extends JsonValue>(
  */
 export function useComputed(value: unknown): unknown {
   const { store, bindings } = useGenUI();
-  const state = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
-  if (!(value instanceof Computed)) return value;
-  return evaluateExpression(value.expression, (name) =>
-    Object.hasOwn(state, name) ? state[name] : bindings.get(name),
+  const read = () => {
+    if (!(value instanceof Computed)) return value;
+    return evaluateExpression(value.expression, (name) => {
+      const current = store.get(name);
+      if (current === undefined) return bindings.get(name);
+      return current;
+    });
+  };
+  return useSyncExternalStore(
+    value instanceof Computed ? store.subscribe : subscribeToNothing,
+    read,
+    read,
   );
 }
 

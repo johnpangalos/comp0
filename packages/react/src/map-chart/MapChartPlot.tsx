@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode, type ComponentProps } from "react";
 import { useWarnOnce, type Warn } from "../internal/dev.js";
-import { ChartNavigationProvider } from "../chart/chart-navigation.js";
+import { ChartNavigationProvider, nearestChartPoint } from "../chart/chart-navigation.js";
 import { ChartValue } from "../chart/ChartValue.js";
 import {
   type MapChartRegionGeometry,
@@ -126,28 +126,14 @@ export function MapChartPlot({ children, regions, ref, viewBox, ...props }: MapC
       );
     }
   }
-  const getTargetIndex = (currentIndex: number, key: string) => {
-    const current = regionStates[currentIndex];
-    if (!current || !key.startsWith("Arrow")) return undefined;
-    const candidates = regionStates.filter((candidate) => {
-      if (key === "ArrowLeft") return candidate.region.centerX < current.region.centerX;
-      if (key === "ArrowRight") return candidate.region.centerX > current.region.centerX;
-      if (key === "ArrowUp") return candidate.region.centerY < current.region.centerY;
-      return candidate.region.centerY > current.region.centerY;
-    });
-    candidates.sort((first, second) => {
-      const firstDistance = Math.hypot(
-        first.region.centerX - current.region.centerX,
-        first.region.centerY - current.region.centerY,
-      );
-      const secondDistance = Math.hypot(
-        second.region.centerX - current.region.centerX,
-        second.region.centerY - current.region.centerY,
-      );
-      return firstDistance - secondDistance;
-    });
-    return candidates[0]?.index ?? currentIndex;
-  };
+  const getTargetIndex = (currentIndex: number, key: string) =>
+    nearestChartPoint(
+      regionStates,
+      currentIndex,
+      key,
+      (point) => point.region.centerX,
+      (point) => point.region.centerY,
+    );
 
   return (
     <svg data-comp0="map-chart-plot" {...props} ref={ref} viewBox={safeViewBox} role="group">

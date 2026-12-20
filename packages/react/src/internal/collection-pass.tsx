@@ -38,6 +38,7 @@ export type OrderedCollectionSeed = CollectionSeed & {
 function createCollectionSeed(): OrderedCollectionSeed {
   const disabledByKey = new Map<string, boolean>();
   const positions = new Map<string, number>();
+  let firstEnabled = "";
   let fallback = "";
   const isEnabled = (key: string) => disabledByKey.get(key) === false;
   return {
@@ -45,17 +46,14 @@ function createCollectionSeed(): OrderedCollectionSeed {
       if (disabledByKey.has(key)) return;
       disabledByKey.set(key, disabled);
       positions.set(key, positions.size);
+      if (!disabled && !firstEnabled) firstEnabled = key;
     },
     resolve(preferred) {
       if (disabledByKey.size === 0) return null;
       if (fallback) return fallback;
       const key = preferred.find(isEnabled);
       if (key) return key;
-      for (const [candidate, disabled] of disabledByKey) {
-        if (disabled) continue;
-        fallback = candidate;
-        break;
-      }
+      fallback = firstEnabled;
       return fallback;
     },
     position: (key) => positions.get(key),
@@ -63,6 +61,7 @@ function createCollectionSeed(): OrderedCollectionSeed {
     clear() {
       disabledByKey.clear();
       positions.clear();
+      firstEnabled = "";
       fallback = "";
     },
   };

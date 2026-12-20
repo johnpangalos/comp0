@@ -1,3 +1,4 @@
+import { useSelected } from "../internal/selection.js";
 import { useId, type ComponentProps } from "react";
 import { dataAttr } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
@@ -13,7 +14,8 @@ export function AccordionItem({ as, value, disabled = false, id, ...props }: Acc
   const accordion = useAccordionContext("AccordionItem");
   const generatedId = useId();
   const itemId = id ?? `${generatedId}-${value}`;
-  const open = accordion.selectedKeys.has(value);
+  const open =
+    useSelected(accordion.selection, value) && (accordion.type === "multiple" || value !== "");
 
   const Part = partElement(as, "div");
   return (

@@ -1,3 +1,4 @@
+import { useSelected } from "../internal/selection.js";
 import {
   useId,
   useLayoutEffect,
@@ -9,7 +10,7 @@ import {
 import { dataAttr, useComposedRefs } from "@comp0/core";
 import { resolveItemLabel } from "../internal/item-label.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
-import { useSelectContext } from "./select-shared.js";
+import { useSelectOptions } from "./select-shared.js";
 
 export type SelectOptionProps = ComponentProps<"div"> &
   AsProp & {
@@ -31,7 +32,7 @@ export function SelectOption({
   ref,
   ...props
 }: SelectOptionProps) {
-  const select = useSelectContext("SelectOption");
+  const select = useSelectOptions("SelectOption");
   const { collection, popover } = select;
   const generatedId = useId().replace(/:/g, "");
   const id = idProp ?? `${select.listBoxId}-option-${generatedId}`;
@@ -62,7 +63,7 @@ export function SelectOption({
     };
   }, [collection, value]);
   const composedRef = useComposedRefs(element, ref);
-  const selected = select.selectedKey === value;
+  const selected = useSelected(select.selection, value);
   const choose = () => {
     select.setSelectedKey(value);
     popover.requestClose();

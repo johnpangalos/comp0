@@ -1,3 +1,4 @@
+import { type Selection } from "../internal/selection.js";
 import { type Collection, type CollectionItem } from "@comp0/core";
 import { type CollectionSeed } from "../internal/collection-pass.js";
 import { createRequiredContext } from "../internal/context.js";
@@ -5,7 +6,7 @@ import { type TabStopStore } from "../internal/tab-stop.js";
 
 export type TagGroupContextValue = {
   selectionEnabled: boolean;
-  selected: string[];
+  selection: Selection;
   toggle: (value: string) => void;
   remove: ((value: string) => void) | undefined;
   /** Every mounted tag in document order; shared so controls outside the list (TagPickerInput) can reach the tags. */

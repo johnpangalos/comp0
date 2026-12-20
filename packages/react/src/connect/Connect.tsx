@@ -57,8 +57,21 @@ export function Connect({
     return portCollection.subscribe(() => schedule(syncPorts));
   }, [portCollection, schedule]);
 
+  const inputs = new Map<string, ConnectPort>();
+  const outputs = new Map<string, ConnectPort>();
+  for (const port of ports) {
+    if (port.direction === "input") inputs.set(port.value, port);
+    else outputs.set(port.value, port);
+  }
+  const byInput = new Map(connections.map((connection) => [connection.to, connection]));
+  const byOutput = new Map<string, ConnectConnection[]>();
+  for (const connection of connections) {
+    const group = byOutput.get(connection.from);
+    if (group) group.push(connection);
+    else byOutput.set(connection.from, [connection]);
+  }
   let selectedOutput: string | null = null;
-  if (selectedPort && ports.includes(selectedPort) && !selectedPort.disabled) {
+  if (selectedPort && outputs.get(selectedPort.value) === selectedPort && !selectedPort.disabled) {
     selectedOutput = selectedPort.value;
   }
 
@@ -68,9 +81,7 @@ export function Connect({
   }, [drag, selectedPort, selectedOutput]);
 
   function cancel() {
-    const output = ports.find(
-      (port) => port.direction === "output" && port.value === selectedOutput,
-    );
+    const output = selectedOutput === null ? undefined : outputs.get(selectedOutput);
     setSelectedPort(null);
     setAnnouncement("Connection cancelled.");
     output?.element.focus();
@@ -81,7 +92,7 @@ export function Connect({
       cancel();
       return;
     }
-    const output = ports.find((port) => port.direction === "output" && port.value === outputValue);
+    const output = outputs.get(outputValue);
     if (!output || output.disabled) return;
     setSelectedPort(output);
     setAnnouncement(
@@ -90,8 +101,8 @@ export function Connect({
   }
 
   function connect(from: string, to: string) {
-    const output = ports.find((port) => port.direction === "output" && port.value === from);
-    const input = ports.find((port) => port.direction === "input" && port.value === to);
+    const output = outputs.get(from);
+    const input = inputs.get(to);
     if (!output || !input || !compatiblePorts(output, input)) {
       setAnnouncement("These ports cannot be connected. Choose matching types on different cards.");
       return;
@@ -106,7 +117,7 @@ export function Connect({
   function disconnect(to: string) {
     setSelectedPort(null);
     setConnections(connections.filter((connection) => connection.to !== to));
-    const input = ports.find((port) => port.direction === "input" && port.value === to);
+    const input = inputs.get(to);
     let action = "Disconnected";
     if (value !== undefined) action = "Requested disconnection of";
     setAnnouncement(`${action} ${input ? portLabel(input) : to}.`);
@@ -119,6 +130,10 @@ export function Connect({
         instructionsId,
         connections,
         ports,
+        inputs,
+        outputs,
+        byInput,
+        byOutput,
         selectedOutput,
         drag,
         element,

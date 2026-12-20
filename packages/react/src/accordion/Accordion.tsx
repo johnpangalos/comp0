@@ -1,5 +1,6 @@
+import { useSelectionState } from "../internal/selection.js";
 import { type ReactNode } from "react";
-import { useCollection, useControllableState } from "@comp0/core";
+import { useCollection } from "@comp0/core";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
 import { AccordionContext } from "./accordion-shared.js";
 
@@ -48,24 +49,25 @@ export function Accordion({
   let initialValue: AccordionValue = "";
   if (type === "multiple") initialValue = [];
   if (defaultValue !== undefined) initialValue = defaultValue;
-  const [currentValue, setCurrentValue] = useControllableState({
+  const { selection, change: setCurrentValue } = useSelectionState({
     value,
     defaultValue: initialValue,
     onChange: onChange as ((value: AccordionValue) => void) | undefined,
   });
-  const selectedKeys = valueToSet(currentValue);
 
   const context = {
     type,
-    selectedKeys,
+    selection,
     collapsible,
     collection,
     setItemOpen(key: string, open: boolean) {
       if (type === "multiple") {
-        const nextKeys = valueToSet(currentValue);
-        if (open) nextKeys.add(key);
-        else nextKeys.delete(key);
-        setCurrentValue([...nextKeys]);
+        setCurrentValue((current) => {
+          const nextKeys = valueToSet(current);
+          if (open) nextKeys.add(key);
+          else nextKeys.delete(key);
+          return [...nextKeys];
+        });
         return;
       }
 

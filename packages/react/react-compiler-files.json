@@ -210,6 +210,7 @@
   "packages/react/dist/internal/period-picker.js",
   "packages/react/dist/internal/rendered-id.js",
   "packages/react/dist/internal/roving-controls.js",
+  "packages/react/dist/internal/selection.js",
   "packages/react/dist/internal/tab-stop.js",
   "packages/react/dist/internal/value-store.js",
   "packages/react/dist/inventory/Inventory.js",

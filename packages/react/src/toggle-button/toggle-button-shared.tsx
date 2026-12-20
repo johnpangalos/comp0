@@ -1,3 +1,4 @@
+import { type Selection } from "../internal/selection.js";
 import { createRequiredContext } from "../internal/context.js";
 
 /** A single group's value is one string; a multiple group's value is a list. */
@@ -5,7 +6,7 @@ export type ToggleButtonGroupValue = string | string[];
 
 export type ToggleButtonGroupContextValue = {
   type: "single" | "multiple";
-  isSelected: (value: string) => boolean;
+  selection: Selection;
   toggle: (value: string) => void;
 };
 

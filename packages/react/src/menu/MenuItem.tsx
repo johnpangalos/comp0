@@ -1,3 +1,4 @@
+import { useOptionalStoreSelector } from "../internal/value-store.js";
 import {
   useId,
   useLayoutEffect,
@@ -73,7 +74,8 @@ export function MenuItem({
     );
   }
   const visible = autocomplete?.isItemVisible(label) ?? true;
-  const active = autocomplete?.activeId === id;
+  const activeOption = useOptionalStoreSelector(autocomplete?.active, (current) => current === id);
+  const active = activeOption;
   const itemRef = useComposedRefs(ref, (element: HTMLDivElement | null) => {
     elementRef.current = element;
     menu.collection.register({

@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode, type ComponentProps } from "react";
 import { useWarnOnce } from "../internal/dev.js";
 import { ChartAxes, chartPlotBounds } from "../chart/ChartAxes.js";
-import { ChartNavigationProvider } from "../chart/chart-navigation.js";
+import { ChartNavigationProvider, nearestChartPoint } from "../chart/chart-navigation.js";
 import { ChartValue } from "../chart/ChartValue.js";
 import { chartTickCount, createChartScale } from "../chart/chart-scale.js";
 import { numberOf, type ScatterChartValue, useChartKind } from "../chart/chart-shared.js";
@@ -95,22 +95,14 @@ export function ScatterChartPlot({
     x: left + xScale.position(numberOf(value.x)) * width,
     y: bottom - yScale.position(value.y) * height,
   }));
-  const getTargetIndex = (currentIndex: number, key: string) => {
-    const current = points[currentIndex];
-    if (!current || !key.startsWith("Arrow")) return undefined;
-    const candidates = points.filter((point) => {
-      if (key === "ArrowLeft") return point.x < current.x;
-      if (key === "ArrowRight") return point.x > current.x;
-      if (key === "ArrowUp") return point.y < current.y;
-      return point.y > current.y;
-    });
-    candidates.sort((first, second) => {
-      const firstDistance = Math.hypot(first.x - current.x, first.y - current.y);
-      const secondDistance = Math.hypot(second.x - current.x, second.y - current.y);
-      return firstDistance - secondDistance;
-    });
-    return candidates[0]?.index ?? currentIndex;
-  };
+  const getTargetIndex = (currentIndex: number, key: string) =>
+    nearestChartPoint(
+      points,
+      currentIndex,
+      key,
+      (point) => point.x,
+      (point) => point.y,
+    );
   const xTicks = xScale.axisTicks(resolvedXTickCount, context.formatX);
   const yTicks = yScale.axisTicks(resolvedYTickCount, context.formatY);
 

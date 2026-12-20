@@ -1,5 +1,6 @@
+import { useSelectionState } from "../internal/selection.js";
 import { useId, useRef, type ComponentProps } from "react";
-import { useComposedRefs, dataAttr, useControllableState } from "@comp0/core";
+import { useComposedRefs, dataAttr } from "@comp0/core";
 import { describedBy, fieldFeedback, useFieldIds } from "../field/field-shared.js";
 import { FieldProvider } from "../field/FieldProvider.js";
 import { useFormReset } from "../internal/form-control-state.js";
@@ -35,7 +36,11 @@ export function RadioGroup({
   const generatedName = useId();
   const ids = useFieldIds(id);
   const fieldsetRef = useRef<HTMLFieldSetElement>(null);
-  const [selected, setSelected, selectedState] = useControllableState({
+  const {
+    selection,
+    change: setSelected,
+    state: selectedState,
+  } = useSelectionState({
     value,
     defaultValue,
     onChange,
@@ -71,7 +76,7 @@ export function RadioGroup({
         value={{
           name: name ?? generatedName,
           form: props.form,
-          value: selected,
+          selection,
           disabled,
           required: resolvedRequired,
           onChange: setSelected,

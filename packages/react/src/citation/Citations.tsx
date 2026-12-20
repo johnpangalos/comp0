@@ -42,7 +42,13 @@ export function Citations({ as, children, ...props }: CitationsProps) {
 
   const Root = rootElement(as);
   return (
-    <CitationsContext value={{ baseId, sources, collection }}>
+    <CitationsContext
+      value={{
+        baseId,
+        sources: new Map(sources.map(({ value, title }, position) => [value, { title, position }])),
+        collection,
+      }}
+    >
       <Root data-comp0="citations" {...props}>
         {children}
       </Root>

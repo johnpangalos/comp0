@@ -1,3 +1,4 @@
+import { dateFormat } from "../internal/date-format.js";
 import { type ComponentProps, type ReactNode } from "react";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { monthStartDate, useCalendarContext } from "./calendar-shared.js";
@@ -10,7 +11,7 @@ export type CalendarHeaderProps = Omit<ComponentProps<"div">, "children"> &
 
 export function CalendarHeader({ as, children, id, ...props }: CalendarHeaderProps) {
   const calendar = useCalendarContext("CalendarHeader");
-  const label = new Intl.DateTimeFormat(calendar.locale, {
+  const label = dateFormat(calendar.locale, {
     month: "long",
     year: "numeric",
     timeZone: "UTC",

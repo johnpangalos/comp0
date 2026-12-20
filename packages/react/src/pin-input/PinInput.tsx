@@ -1,3 +1,4 @@
+import { useCollectionBatch } from "../internal/collection-batch.js";
 import { useLayoutEffect, useMemo, useState, type ComponentProps } from "react";
 import { dataAttr, useCollection, useControllableState } from "@comp0/core";
 import { useFormReset } from "../internal/form-control-state.js";
@@ -46,6 +47,7 @@ export function PinInput({
 }: PinInputProps) {
   const [pinValue, setPin, pinState] = useControllableState({ value, defaultValue, onChange });
   const collection = useCollection();
+  const schedule = useCollectionBatch();
   const [order, setOrder] = useState<string[] | null>(null);
   const resolvedDisabled = Boolean(disabled);
   // Form resets are anchored on the first field, so an unnamed code still resets.
@@ -83,8 +85,8 @@ export function PinInput({
       });
     };
     syncOrder();
-    return collection.subscribe(syncOrder);
-  }, [collection]);
+    return collection.subscribe(() => schedule(syncOrder));
+  }, [collection, schedule]);
 
   const focusField = (index: number) => {
     const fields = collection.enabledItems();

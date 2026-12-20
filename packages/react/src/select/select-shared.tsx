@@ -1,20 +1,29 @@
+import { type Selection } from "../internal/selection.js";
 import { type Collection } from "@comp0/core";
 import { createRequiredContext } from "../internal/context.js";
 import { type PopoverContextValue } from "../internal/overlay/index.js";
 
-export type SelectContextValue = {
+// Keep the changing trigger label out of the context read by every option.
+type SelectOptionsValue = {
+  selection: Selection;
   disabled: boolean;
-  selectedKey: string;
-  triggerId: string;
   listBoxId: string;
-  labelId: string;
-  descriptionId: string;
-  /** The label of the selected option, once known (before options mount it comes from the children walk). */
-  selectedText: string | undefined;
-  /** Every mounted option, readable while the listbox is closed so the trigger can type ahead. */
+  /** Mounted options stay available for typeahead while the listbox is closed. */
   collection: Collection;
   popover: PopoverContextValue;
   setSelectedKey: (key: string) => void;
+};
+
+export const [SelectOptionsContext, useSelectOptions] =
+  createRequiredContext<SelectOptionsValue>("Select");
+
+export type SelectContextValue = SelectOptionsValue & {
+  selectedKey: string;
+  triggerId: string;
+  labelId: string;
+  descriptionId: string;
+  /** The selected label comes from the children walk until options mount. */
+  selectedText: string | undefined;
 };
 
 export const [SelectContext, useSelectContext, useOptionalSelectContext] =

@@ -255,14 +255,29 @@ export function scene(view: View) {
     return { kind: "point" as const, x, y };
   }
 
+  function edgeX(start: Point, end: Point, y: number) {
+    return start.x + ((y - start.y) * (end.x - start.x)) / (end.y - start.y);
+  }
+
   function paint(image: ImageData, depths: Float32Array, layer: typeof triangles) {
     for (const t of layer) {
       const left = Math.max(0, Math.ceil(Math.min(t.u.x, t.v.x, t.w.x)));
       const right = Math.min(width - 1, Math.max(t.u.x, t.v.x, t.w.x));
       const top = Math.max(0, Math.ceil(Math.min(t.u.y, t.v.y, t.w.y)));
       const bottom = Math.min(height - 1, Math.max(t.u.y, t.v.y, t.w.y));
+      if (Math.abs(t.det) < 1e-8) continue;
+      // Only test pixels between the two edges crossing this scanline. Keep a
+      // pixel of slack for rounding. depthAt still decides coverage and occlusion.
+      const vertices: [Point, Point, Point] = [t.u, t.v, t.w];
+      const [a, b, c] = vertices.sort((first, second) => first.y - second.y);
       for (let y = top; y <= bottom; y++) {
-        for (let x = left; x <= right; x++) {
+        const first = edgeX(a, c, y);
+        let last;
+        if (y >= b.y && b.y !== c.y) last = edgeX(b, c, y);
+        else last = edgeX(a, b, y);
+        const start = Math.max(left, Math.floor(Math.min(first, last)) - 1);
+        const end = Math.min(right, Math.ceil(Math.max(first, last)) + 1);
+        for (let x = start; x <= end; x++) {
           const index = y * width + x;
           const depth = depthAt(t, x, y);
           if (depth <= depths[index]!) continue;

@@ -1,8 +1,8 @@
 import { useEffect, useRef, type ComponentProps } from "react";
 import { dataAttr } from "@comp0/core";
-import { isAfter, isBefore, parseISODate } from "../internal/date.js";
+import { isAfter, isBefore } from "../internal/date.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
-import { useCalendarContext } from "./calendar-shared.js";
+import { calendarDayLabel, useCalendarContext } from "./calendar-shared.js";
 
 export type CalendarCellProps = ComponentProps<"td"> &
   AsProp & {
@@ -22,14 +22,7 @@ export function CalendarCell({ as, date, outsideMonth, children, ...props }: Cal
   let disabled = calendar.disabled;
   if (calendar.min && isBefore(date, calendar.min)) disabled = true;
   if (calendar.max && isAfter(date, calendar.max)) disabled = true;
-  const parsed = parseISODate(date);
-  let label = date;
-  if (parsed) {
-    label = new Intl.DateTimeFormat(calendar.locale, {
-      dateStyle: "full",
-      timeZone: "UTC",
-    }).format(parsed);
-  }
+  const label = calendarDayLabel(date, calendar.locale);
   // Keyboard navigation re-renders the grid before focus can move; the newly
   // focused cell claims the pending request once it exists in the DOM.
   useEffect(() => {

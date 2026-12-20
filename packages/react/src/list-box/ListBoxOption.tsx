@@ -1,4 +1,4 @@
-import { useStoreSelector } from "../internal/value-store.js";
+import { useStoreSelector, useOptionalStoreSelector } from "../internal/value-store.js";
 import {
   Fragment,
   isValidElement,
@@ -80,7 +80,8 @@ function ListBoxOptionPart({
   useRenderOrderSeed(listBox.seed, value, resolvedDisabled, visible);
   // Subscribing during virtual focus would sort the list after every filtered-out option.
   const isTabStop = useIsTabStop(virtualFocus ? null : listBox.tabStops, value, listBox.selection);
-  const active = virtualFocus ? autocomplete?.activeId === id : isTabStop;
+  const activeOption = useOptionalStoreSelector(autocomplete?.active, (current) => current === id);
+  const active = virtualFocus ? activeOption : isTabStop;
   let tabIndex: number | undefined = -1;
   if (resolvedDisabled) tabIndex = undefined;
   else if (isTabStop) tabIndex = 0;

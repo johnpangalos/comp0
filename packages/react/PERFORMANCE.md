@@ -297,3 +297,27 @@ Interactions use 1,000 items and average ten actions after two warmup actions pe
 The stream adds four children per simulated frame to one Stack. Times sum all 100 updates without the wait between frames. The built-in catalog reuses finished parser objects and validated leaves without bindings or expressions. The final document is validated in full.
 
 Run `pnpm bench collection-updates` to exercise ListBox removal and restoration and dense Sankey mounts at 100, 500 and 1,000 items in the development Profiler build. Absolute timings differ from the production measurements above.
+
+## Selection, formatting and graph validation in next.32
+
+The comparison starts at `1e07f58` (next.31). Production builds ran in alternating order after warmup. Each row gives the median of 5–17 samples on a shared host. Browser measurements cover synchronous React work in Chromium, excluding paint. Server measurements use Node 24.12.0. Treat sub-millisecond results as approximate.
+
+| Operation                                               | next.31 (ms) | next.32 candidate (ms) |
+| ------------------------------------------------------- | -----------: | ---------------------: |
+| RangeCalendar example, warm server render               |         3.86 |                   0.54 |
+| ListBox, 3,000 disabled options, server render          |       110.11 |                  18.93 |
+| Tree, select one of 500 flat leaves                     |         6.05 |                   0.45 |
+| Select, one typeahead key with 1,000 options            |         8.05 |                   0.79 |
+| Autocomplete with ListBox, one arrow with 1,000 options |        10.17 |                   1.05 |
+| Sankey, forward links                                   |         58.1 |                   47.2 |
+| Sankey, shuffled links                                  |        673.5 |                   57.4 |
+| Sankey, reversed links                                  |        958.6 |                   56.2 |
+| TreeGrid, 1,500 levels                                  |        146.9 |                   39.0 |
+| Connect, 2,000 pairs                                    |        640.4 |                  201.9 |
+| Inventory, drag among 1,000 two-column cards            |        36.05 |                  10.95 |
+
+The Sankey rows use the same 1,000 nodes and 9,900 links. Reversing the input order used to trigger repeated searches through the growing graph. Validation now checks node order first, then uses a topological traversal when needed. Cyclic graphs still follow input order to preserve which links get dropped. Run `pnpm bench collection-updates` for the forward and reversed cases in the development Profiler build.
+
+Interaction samples average ten actions after two warmup actions. Subscribing each item to its selected state adds setup work. The 500-leaf Tree took 15.6 ms to mount before and 21.6 ms after. Controlled updates still follow the parent’s accepted value. The selection composition tests check rejected proposals, resets, virtual focus and which siblings rendered.
+
+Date labels reuse formatters across cells and renders. A collection seed records its first enabled item as items arrive, including when a later boundary supplies the first enabled option. Enabled lists already found their first option quickly. Inventory indexes rectangles up to 64 cells per item and falls back to rectangle scans for larger spans or unsafe grid dimensions.

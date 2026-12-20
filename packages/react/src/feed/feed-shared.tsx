@@ -6,7 +6,7 @@ export type FeedContextValue = {
   /** Registered articles; the feed reads them back in document order. */
   collection: Collection;
   /** Article keys in document order. */
-  order: readonly string[];
+  positions: ReadonlyMap<string, number>;
   /** Total article count when known beyond the rendered ones. */
   total: number | undefined;
 };

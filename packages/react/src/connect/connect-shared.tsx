@@ -51,6 +51,10 @@ export type ConnectContextValue = {
   instructionsId: string;
   connections: readonly ConnectConnection[];
   ports: readonly ConnectPort[];
+  inputs: ReadonlyMap<string, ConnectPort>;
+  outputs: ReadonlyMap<string, ConnectPort>;
+  byInput: ReadonlyMap<string, ConnectConnection>;
+  byOutput: ReadonlyMap<string, readonly ConnectConnection[]>;
   selectedOutput: string | null;
   drag: ReturnType<typeof createConnectDrag>;
   element: HTMLElement | null;

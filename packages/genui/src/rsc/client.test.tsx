@@ -1,5 +1,5 @@
 import { act, screen, waitFor } from "@testing-library/react";
-import { type ReactNode } from "react";
+import { Profiler, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { setup } from "../../test/render.js";
 import { fromJsonSchema, oneOf } from "../catalog/schema.js";
@@ -17,6 +17,28 @@ import {
 } from "./client.js";
 const tripState = state({ city: oneOf(["Oslo", "Tokyo"]) }, { city: "Oslo" });
 describe("dependent server components", () => {
+  it("leaves static siblings out of a shared state edit", () => {
+    const store = tripState.createStore();
+    const renders = vi.fn();
+    setup(
+      <GenUIRoot store={store}>
+        <GenUIViewScope>
+          <Profiler id="static" onRender={renders}>
+            <GenUIClientNode name="Text" props={{}} text={["Destination"]} />
+          </Profiler>
+          <GenUIClientNode name="Text" props={{}} text={[{ $expr: "city" }]} />
+          <GenUIStreamEnd errors={[]} />
+        </GenUIViewScope>
+      </GenUIRoot>,
+    );
+    expect(screen.getByText("Oslo")).toBeTruthy();
+    renders.mockClear();
+    act(() => store.set("city", "Tokyo"));
+    expect(screen.getByText("Tokyo")).toBeTruthy();
+    expect(screen.getByText("Destination")).toBeTruthy();
+    expect(renders).not.toHaveBeenCalled();
+  });
+
   it("passes a scalar and a validated writer to custom bound fields", async () => {
     const allowed = oneOf(["Oslo", "Tokyo"]);
     const city = spec("City", {

@@ -45,6 +45,7 @@ export function ComboboxOption({
   const resolvedDisabled = Boolean(disabled || combo.disabled);
   const visible = isItemVisible(label);
   useLayoutEffect(() => {
+    if (textValue !== undefined || typeof children === "string") return;
     const text = element.current?.textContent?.replace(/\s+/g, " ").trim() ?? "";
     if (text && text !== crawled) setCrawled(text);
   });

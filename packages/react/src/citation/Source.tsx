@@ -30,7 +30,7 @@ export function Source({ as, children, href, ref, title, value, ...props }: Sour
     };
   }, [collection, element, id, title, value]);
 
-  const position = sources.findIndex((source) => source.value === value);
+  const position = sources.get(value)?.position ?? -1;
   let number: number | undefined;
   if (position >= 0) number = position + 1;
 

@@ -75,6 +75,16 @@ function sample(size: number) {
     links.length,
   );
   chart.unmount();
+  const reversed = mountMeasured();
+  const reverseSankey = reversed.render(
+    <SankeyChart nodes={nodes} links={[...links].reverse()} nodeLabel="Stage" valueLabel="Value">
+      <SankeyChartPlot aria-label="Reverse link order" />
+    </SankeyChart>,
+  );
+  expect(
+    reversed.container.querySelectorAll('[data-comp0="sankey-chart-links"] path'),
+  ).toHaveLength(links.length);
+  reversed.unmount();
 
   const tree = mountMeasured();
   tree.render(
@@ -118,6 +128,7 @@ function sample(size: number) {
     "ListBox remove 90%": remove,
     "ListBox restore": restore,
     "Sankey dense mount": sankey,
+    "Sankey reversed links": reverseSankey,
     "Tree unmount": closeTree,
     "Carousel unmount": closeCarousel,
     "Steps unmount": steps.unmount(),

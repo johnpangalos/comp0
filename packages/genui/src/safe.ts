@@ -141,11 +141,13 @@ export function asCell(value: unknown): string {
   return "";
 }
 
+const resultFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 4 });
+
 /** A computed value as display text: numbers are rounded for reading, anything else is empty. */
 export function asResult(value: unknown): string {
   if (typeof value === "string") return value;
   if (typeof value === "number" && Number.isFinite(value)) {
-    return value.toLocaleString("en-US", { maximumFractionDigits: 4 });
+    return resultFormat.format(value);
   }
   if (typeof value === "boolean") return value ? "Yes" : "No";
   return "";

@@ -7,7 +7,7 @@ export type ComparisonOptionItem = CollectionItem & {
 
 export type ComparisonContextValue = {
   /** Registered options in column order, with whether each is recommended. */
-  options: { value: string; recommended: boolean }[];
+  options: ReadonlyMap<string, boolean>;
   /** The registry every ComparisonOption joins. */
   collection: Collection<ComparisonOptionItem>;
 };

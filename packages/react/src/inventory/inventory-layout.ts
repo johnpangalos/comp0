@@ -35,23 +35,35 @@ export function fits(entry: InventoryLayoutEntry, columns: number, rows: number)
   );
 }
 
-// Single-cell grids need one sparse lookup per placement. Keep rectangle scans for
-// arbitrary spans so a huge item never allocates memory proportional to its area.
+// Index small rectangles by cell. Preserve insertion order for diagnostics when a
+// proposed rectangle covers several items. Huge spans use bounded rectangle scans.
 function occupancy(layout: InventoryLayout, columns: number, rows: number) {
   const placed: InventoryLayout = [];
-  const cells = new Map<number, InventoryLayoutEntry>();
-  const single =
+  const cells = new Map<number, number>();
+  const indexed =
     Number.isSafeInteger(columns * rows) &&
-    layout.every((entry) => entry.columnSpan === 1 && entry.rowSpan === 1);
+    layout.every((entry) => entry.columnSpan * entry.rowSpan <= 64);
   const position = (entry: InventoryLayoutEntry) => (entry.row - 1) * columns + entry.column;
   return {
     add(entry: InventoryLayoutEntry) {
-      if (single) cells.set(position(entry), entry);
-      else placed.push(entry);
+      const index = placed.push(entry) - 1;
+      if (!indexed) return;
+      const start = position(entry);
+      for (let y = 0; y < entry.rowSpan; y++) {
+        for (let x = 0; x < entry.columnSpan; x++) cells.set(start + y * columns + x, index);
+      }
     },
     conflict(entry: InventoryLayoutEntry) {
-      if (single) return cells.get(position(entry));
-      return placed.find((other) => overlaps(entry, other));
+      if (!indexed) return placed.find((other) => overlaps(entry, other));
+      const start = position(entry);
+      let first = placed.length;
+      for (let y = 0; y < entry.rowSpan; y++) {
+        for (let x = 0; x < entry.columnSpan; x++) {
+          const index = cells.get(start + y * columns + x);
+          if (index !== undefined && index < first) first = index;
+        }
+      }
+      return placed[first];
     },
   };
 }

@@ -35,8 +35,8 @@ export function ComparisonValue({
   const warnOnce = useWarnOnce();
   const { options } = useComparisonContext("ComparisonValue");
   const { differs } = useComparisonRowContext("ComparisonValue");
-  const match = options.find((entry) => entry.value === option);
-  if (options.length > 0 && !match) {
+  const recommended = options.get(option);
+  if (options.size > 0 && recommended === undefined) {
     warnOnce(
       `comparison-option:${option}`,
       `ComparisonValue option "${option}" does not match any ComparisonOption value.`,
@@ -63,7 +63,7 @@ export function ComparisonValue({
       data-comp0="comparison-value"
       {...props}
       data-option={option}
-      data-recommended={dataAttr(match?.recommended)}
+      data-recommended={dataAttr(recommended)}
       data-differs={dataAttr(differs)}
       data-included={dataAttr(included)}
     >

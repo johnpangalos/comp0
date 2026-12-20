@@ -1,5 +1,6 @@
+import { useSelectionState } from "../internal/selection.js";
 import { useRef, type ComponentProps } from "react";
-import { useComposedRefs, dataAttr, useCollection, useControllableState } from "@comp0/core";
+import { useComposedRefs, dataAttr, useCollection } from "@comp0/core";
 import { describedBy, fieldFeedback, useFieldIds } from "../field/field-shared.js";
 import { FieldProvider } from "../field/FieldProvider.js";
 import { visuallyHiddenInputStyle } from "../internal/visually-hidden-input.js";
@@ -36,7 +37,12 @@ export function CheckboxGroup({
   const ids = useFieldIds(id);
   const fieldsetRef = useRef<HTMLFieldSetElement>(null);
   const collection = useCollection<CheckboxGroupItem>();
-  const [selectedValues, setSelected, selectedState] = useControllableState({
+  const {
+    value: selectedValues,
+    selection,
+    change: setSelected,
+    state: selectedState,
+  } = useSelectionState({
     value,
     defaultValue,
     onChange,
@@ -75,7 +81,7 @@ export function CheckboxGroup({
         value={{
           name,
           form: props.form,
-          value: selectedValues,
+          selection,
           disabled,
           collection,
           onChange(nextValue, selected) {

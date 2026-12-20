@@ -1,3 +1,4 @@
+import { useSelected } from "../internal/selection.js";
 import { dataAttr, useControllableState } from "@comp0/core";
 import { Button, type ButtonProps } from "../button/Button.js";
 import { useToggleButtonGroupContext } from "./toggle-button-shared.js";
@@ -25,8 +26,10 @@ export function ToggleButton({
     defaultValue: defaultSelected,
     onChange,
   });
+  const inGroup = useSelected(group?.selection, value);
   let selected = standaloneSelected;
-  if (group && value !== undefined) selected = group.isSelected(value);
+  if (group && value !== undefined)
+    selected = inGroup && (group.type === "multiple" || value !== "");
 
   return (
     <Button

@@ -64,3 +64,33 @@ export function ChartNavigationProvider({
     </ChartNavigationContext>
   );
 }
+
+// Keep the first point on ties, just like a stable sort, without allocating a
+// candidate array or measuring the same distance for every comparison.
+export function nearestChartPoint<T extends { index: number }>(
+  points: readonly T[],
+  currentIndex: number,
+  key: string,
+  x: (point: T) => number,
+  y: (point: T) => number,
+) {
+  const current = points[currentIndex];
+  if (!current || !key.startsWith("Arrow")) return undefined;
+  const left = x(current);
+  const top = y(current);
+  let closest = currentIndex;
+  let distance = Infinity;
+  for (const candidate of points) {
+    const dx = x(candidate) - left;
+    const dy = y(candidate) - top;
+    if (key === "ArrowLeft" && dx >= 0) continue;
+    if (key === "ArrowRight" && dx <= 0) continue;
+    if (key === "ArrowUp" && dy >= 0) continue;
+    if (key === "ArrowDown" && dy <= 0) continue;
+    const next = Math.hypot(dx, dy);
+    if (next >= distance) continue;
+    closest = candidate.index;
+    distance = next;
+  }
+  return closest;
+}

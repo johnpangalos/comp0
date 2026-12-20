@@ -1,5 +1,5 @@
+import { useSelectionState } from "../internal/selection.js";
 import { type ComponentProps } from "react";
-import { useControllableState } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import {
   ToggleButtonGroupContext,
@@ -52,13 +52,12 @@ export function ToggleButtonGroup({
     defaultValue !== undefined ||
     onChange !== undefined;
   const resolvedType = type ?? "single";
-  const [selected, setSelected] = useControllableState<ToggleButtonGroupValue>({
+  const { selection, change: setSelected } = useSelectionState<ToggleButtonGroupValue>({
     value,
     defaultValue: defaultValue ?? (resolvedType === "multiple" ? [] : ""),
     onChange: onChange as ((value: ToggleButtonGroupValue) => void) | undefined,
   });
 
-  const isSelected = (buttonValue: string) => toValues(selected).includes(buttonValue);
   const toggle = (buttonValue: string) => {
     if (resolvedType === "multiple") {
       setSelected((current) => {
@@ -72,7 +71,7 @@ export function ToggleButtonGroup({
   };
 
   let context: ToggleButtonGroupContextValue | null = null;
-  if (selectionEnabled) context = { type: resolvedType, isSelected, toggle };
+  if (selectionEnabled) context = { type: resolvedType, selection, toggle };
 
   const Part = partElement(as, "div");
   return (

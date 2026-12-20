@@ -44,7 +44,7 @@ export function ConnectInput({
         data-comp0="connect-input"
         {...props}
         ref={composeRefs(ref, setElement)}
-        data-connected={dataAttr(context.connections.some((connection) => connection.to === value))}
+        data-connected={dataAttr(context.byInput.has(value))}
       >
         {children}
       </Part>

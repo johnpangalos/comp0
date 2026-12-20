@@ -1,3 +1,4 @@
+import { useSelected } from "../internal/selection.js";
 import { useStoreSelector } from "../internal/value-store.js";
 import {
   useLayoutEffect,
@@ -36,8 +37,8 @@ export function TreeGridRow({
   const { rows } = treeGrid;
   const resolvedDisabled = Boolean(disabled);
   const metadata = value ? treeGrid.rowMetadata.get(value) : undefined;
-  const selected = Boolean(value && treeGrid.selectedKey === value);
-  const open = Boolean(value && treeGrid.open.includes(value));
+  const selected = useSelected(treeGrid.selection, value || undefined);
+  const open = Boolean(value && treeGrid.open.has(value));
   const rowRef = useRef<HTMLTableRowElement | null>(null);
   const composedRef = useComposedRefs(rowRef, ref);
   const rowHidden = Boolean(hidden);

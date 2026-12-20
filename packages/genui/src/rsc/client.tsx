@@ -23,7 +23,12 @@ import { expressionSource, resolveExpressions, validateField } from "../composit
 import { evaluateExpression } from "../expression/expression.js";
 import { type JsonValue } from "../json/parse.js";
 import { GenUIContext, type GenUIAction } from "../render/context.js";
-import { createGenUIStore, type GenUIState, type GenUIStore } from "../state/store.js";
+import {
+  createGenUIStore,
+  subscribeToNothing,
+  type GenUIState,
+  type GenUIStore,
+} from "../state/store.js";
 import { toolCaller } from "../tools/http.js";
 import { type ToolCaller } from "../tools/tools.js";
 import { type GenUIError } from "../validate/errors.js";
@@ -193,6 +198,9 @@ export function GenUIViewScope({ children }: { children?: ReactNode }) {
   );
 }
 
+const staticValues: GenUIState = {};
+const readStaticValues = () => staticValues;
+
 export type GenUIClientNodeProps = {
   name: string;
   component?: ComponentType<never> | undefined;
@@ -212,10 +220,15 @@ export function GenUIClientNode({
   children,
 }: GenUIClientNodeProps) {
   const root = useRoot();
+  const dynamic =
+    binding !== undefined ||
+    text?.some((part) => typeof part !== "string") ||
+    Object.values(raw).some((value) => expressionSource(value) !== undefined);
+  const read = dynamic ? root.store.getSnapshot : readStaticValues;
   const values = useSyncExternalStore(
-    root.store.subscribe,
-    root.store.getSnapshot,
-    root.store.getSnapshot,
+    dynamic ? root.store.subscribe : subscribeToNothing,
+    read,
+    read,
   );
   const entry = root.vocabulary.get(name);
   const props: Record<string, unknown> = resolveExpressions(raw, values);

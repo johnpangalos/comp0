@@ -1,3 +1,4 @@
+import { useOptionalStoreSelector } from "../internal/value-store.js";
 import { useComposedRefs, dataAttr, mergeProps, useFocusRing, useHover } from "@comp0/core";
 import { useRef, type ChangeEvent, type ComponentProps, type KeyboardEvent } from "react";
 import { describedBy, useFieldContext } from "../field/field-shared.js";
@@ -19,6 +20,7 @@ export function Input({
   ...props
 }: InputProps) {
   const autocomplete = useAutocompleteContext();
+  const activeId = useOptionalStoreSelector(autocomplete?.active, (id) => id);
   const field = useFieldContext();
   const inputRef = useRef<HTMLInputElement>(null);
   const disabled = Boolean(disabledProp ?? field?.disabled);
@@ -55,7 +57,7 @@ export function Input({
       aria-invalid={invalid}
       aria-activedescendant={
         props["aria-activedescendant"] ??
-        (!autocomplete?.disableVirtualFocus ? autocomplete?.activeId || undefined : undefined)
+        (!autocomplete?.disableVirtualFocus ? activeId || undefined : undefined)
       }
       aria-autocomplete={props["aria-autocomplete"] ?? (autocomplete ? "list" : undefined)}
       aria-controls={props["aria-controls"] ?? autocomplete?.collectionId}

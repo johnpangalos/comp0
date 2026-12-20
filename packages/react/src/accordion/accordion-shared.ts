@@ -1,9 +1,10 @@
+import { type Selection } from "../internal/selection.js";
 import { type Collection } from "@comp0/core";
 import { createRequiredContext } from "../internal/context.js";
 
 export type AccordionContextValue = {
   type: "single" | "multiple";
-  selectedKeys: Set<string>;
+  selection: Selection;
   collapsible: boolean;
   setItemOpen: (key: string, open: boolean) => void;
   /** The document-order registry every AccordionTrigger joins. */

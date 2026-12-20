@@ -1,3 +1,4 @@
+import { dateFormat } from "./date-format.js";
 import { getRovingFocusTarget } from "@comp0/core";
 import { addDays, addMonths, clampISODate, parseISODate } from "./date.js";
 import type { Warn } from "./dev.js";
@@ -68,7 +69,7 @@ export function periodLocale(warn: Warn, locale?: string) {
 }
 
 function format(locale: string | undefined, options: Intl.DateTimeFormatOptions) {
-  return new Intl.DateTimeFormat(locale, { ...options, calendar: "gregory", timeZone: "UTC" });
+  return dateFormat(locale, { ...options, calendar: "gregory", timeZone: "UTC" });
 }
 
 export function periodLabel(unit: Period, value: string, locale?: string) {

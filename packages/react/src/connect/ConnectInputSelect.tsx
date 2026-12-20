@@ -17,13 +17,11 @@ export function ConnectInputSelect({ onChange, disabled, ref, ...props }: Connec
   const context = useConnectContext("ConnectInputSelect");
   const card = useConnectCardContext("ConnectInputSelect");
   const input = useConnectInputContext("ConnectInputSelect");
-  const registeredInput = context.ports.find(
-    (port) => port.direction === "input" && port.value === input.value,
-  );
+  const registeredInput = context.inputs.get(input.value);
   const outputs = context.ports.filter(
     (port) => registeredInput && compatiblePorts(port, registeredInput),
   );
-  const connection = context.connections.find((entry) => entry.to === input.value);
+  const connection = context.byInput.get(input.value);
   return (
     <select
       data-comp0="connect-input-select"

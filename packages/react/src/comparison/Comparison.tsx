@@ -64,7 +64,12 @@ export function Comparison({ as, ref, ...props }: ComparisonProps) {
 
   const Part = partElement(as, "table");
   return (
-    <ComparisonContext value={{ options, collection }}>
+    <ComparisonContext
+      value={{
+        options: new Map(options.map((option) => [option.value, option.recommended])),
+        collection,
+      }}
+    >
       <Part data-comp0="comparison" {...props} ref={composeRefs(ref, setElement)} />
     </ComparisonContext>
   );

@@ -1,8 +1,8 @@
 import { useEffect, useRef, type ComponentProps } from "react";
 import { dataAttr } from "@comp0/core";
-import { isAfter, isBefore, parseISODate } from "../internal/date.js";
+import { isAfter, isBefore } from "../internal/date.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
-import { useCalendarContext } from "../calendar/calendar-shared.js";
+import { calendarDayLabel, useCalendarContext } from "../calendar/calendar-shared.js";
 import { useRangeCalendarContext } from "../date-range-picker/date-range-shared.js";
 
 export type RangeCalendarCellProps = ComponentProps<"td"> &
@@ -48,14 +48,7 @@ export function RangeCalendarCell({
   let disabled = calendar.disabled;
   if (calendar.min && isBefore(date, calendar.min)) disabled = true;
   if (calendar.max && isAfter(date, calendar.max)) disabled = true;
-  const parsed = parseISODate(date);
-  let label = date;
-  if (parsed) {
-    label = new Intl.DateTimeFormat(calendar.locale, {
-      dateStyle: "full",
-      timeZone: "UTC",
-    }).format(parsed);
-  }
+  const label = calendarDayLabel(date, calendar.locale);
 
   useEffect(() => {
     if (isFocusedDate && calendar.takeFocusRequest()) buttonRef.current?.focus();

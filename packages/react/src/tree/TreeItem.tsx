@@ -1,3 +1,4 @@
+import { useStoreSelector } from "../internal/value-store.js";
 import {
   Children,
   isValidElement,
@@ -59,7 +60,7 @@ function TreeItemPart({
   const id = idProp ?? `tree-item-${generatedId}`;
   const resolvedDisabled = Boolean(disabled);
   const unavailable = resolvedDisabled || collapsed;
-  const selected = tree.selectedKey === value;
+  const selected = useStoreSelector(tree.selection, (item) => item.value === value);
   const open = tree.open.includes(value);
   const ariaLabel = props["aria-label"];
   const elementRef = useRef<HTMLDivElement | null>(null);

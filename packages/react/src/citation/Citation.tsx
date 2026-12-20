@@ -28,12 +28,11 @@ export function Citation({
   const warnOnce = useWarnOnce();
   const busy = useBusy();
   const { baseId, sources } = useCitationsContext("Citation");
-  const position = sources.findIndex((source) => source.value === value);
-  const source = sources[position];
+  const source = sources.get(value);
 
   if (!source) {
     // The list registers in layout effects, so an empty list is the first render, not an error.
-    if (sources.length > 0) {
+    if (sources.size > 0) {
       warnOnce(`citation:${value}`, `Citation value "${value}" does not match any Source value.`);
     }
     const Missing = partElement(undefined, "span");
@@ -50,7 +49,7 @@ export function Citation({
     );
   }
 
-  const number = position + 1;
+  const number = source.position + 1;
   const Part = partElement(as, "a");
   return (
     <Part

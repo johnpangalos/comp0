@@ -1,3 +1,4 @@
+import { useSelectionState } from "../internal/selection.js";
 import {
   Children,
   useRef,
@@ -6,14 +7,14 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { dataAttr, useCollection, useControllableState } from "@comp0/core";
+import { dataAttr, useCollection } from "@comp0/core";
 import { fieldFeedback, useFieldIds } from "../field/field-shared.js";
 import { FieldProvider } from "../field/FieldProvider.js";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
 import { resolveAutocompleteItemText } from "../autocomplete/autocomplete-shared.js";
 import { PopoverContext, usePopoverState } from "../internal/overlay/index.js";
 import { useFormReset } from "../internal/form-control-state.js";
-import { SelectContext } from "./select-shared.js";
+import { SelectContext, SelectOptionsContext } from "./select-shared.js";
 import { SelectOption } from "./SelectOption.js";
 
 const nativeSelectStyle: CSSProperties = {
@@ -87,7 +88,12 @@ export function Select({
   const resolvedInvalid =
     props["aria-invalid"] === true || props["aria-invalid"] === "true" || Boolean(invalid);
   const feedback = fieldFeedback(children, resolvedInvalid);
-  const [selected, setSelected, selectedState] = useControllableState({
+  const {
+    value: selected,
+    selection,
+    change: setSelected,
+    state: selectedState,
+  } = useSelectionState({
     value,
     defaultValue: defaultValue ?? "",
     onChange,
@@ -116,7 +122,7 @@ export function Select({
       visitSelectOptions(child.props.children);
     });
   };
-  visitSelectOptions(children);
+  if (registeredText === undefined) visitSelectOptions(children);
   useFormReset({
     controlRef: selectRef,
     form,
@@ -134,17 +140,21 @@ export function Select({
     required: resolvedRequired,
     ...feedback,
   };
-  const context = {
+  const options = {
     disabled: resolvedDisabled,
+    selection,
+    collection,
+    popover,
+    listBoxId: controlId + "-listbox",
+    setSelectedKey: setSelected,
+  };
+  const context = {
+    ...options,
     selectedKey: selected,
     triggerId: controlId,
-    listBoxId: `${controlId}-listbox`,
     labelId,
     descriptionId,
     selectedText: registeredText ?? declarativeSelectedText,
-    collection,
-    popover,
-    setSelectedKey: setSelected,
   };
 
   const Root = rootElement(as);
@@ -184,7 +194,7 @@ export function Select({
                 <option aria-label="No selection" value="" />
                 {selected && <option value={selected}>{selected}</option>}
               </select>
-              {children}
+              <SelectOptionsContext value={options}>{children}</SelectOptionsContext>
             </>
           </Root>
         </SelectContext>

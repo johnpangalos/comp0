@@ -1,3 +1,4 @@
+import { useSelectionState } from "../internal/selection.js";
 import { useValueStore } from "../internal/value-store.js";
 import {
   useEffect,
@@ -57,7 +58,11 @@ export function TreeGrid({
   ...props
 }: TreeGridProps) {
   const warn = useWarnOnce();
-  const [selected, setSelected] = useControllableState({
+  const {
+    value: selected,
+    selection,
+    change: setSelected,
+  } = useSelectionState({
     value,
     defaultValue: defaultValue ?? "",
     onChange,
@@ -67,6 +72,7 @@ export function TreeGrid({
     defaultValue: defaultOpen ?? [],
     onChange: onOpenChange,
   });
+  const expanded = new Set(open);
   const activeKey = useValueStore(selected ? treeGridRowKey(selected) : "");
   const [rowMetadata, setRowMetadata] = useState<ReadonlyMap<string, TreeGridRowMetadata>>(
     new Map(),
@@ -183,23 +189,31 @@ export function TreeGrid({
       }
       parentOf.set(row.key, parent);
     }
+    // Visit each parent chain once. Lift the earliest row in a cycle, just
+    // as when walking from each row in document order, even for a leading tail.
+    const order = new Map(rows.map((row, index) => [row.key, index]));
+    const done = new Set<string>();
     for (const row of rows) {
-      const seen = new Set([row.key]);
-      let ancestor = parentOf.get(row.key);
-      while (ancestor !== undefined) {
-        if (seen.has(ancestor)) {
-          if (ancestor === row.key) {
-            warn(
-              `TreeGridRow:cyclic-parent:${row.key}`,
-              `TreeGridRow value "${row.key}" has a cyclic parentValue chain. It was treated as a root row.`,
-            );
-            parentOf.set(row.key, undefined);
+      if (done.has(row.key)) continue;
+      const path = new Set<string>();
+      let key: string | undefined = row.key;
+      while (key !== undefined && !done.has(key)) {
+        if (path.has(key)) {
+          let root = key;
+          for (let next = parentOf.get(key)!; next !== key; next = parentOf.get(next)!) {
+            if (order.get(next)! < order.get(root)!) root = next;
           }
+          warn(
+            `TreeGridRow:cyclic-parent:${root}`,
+            `TreeGridRow value "${root}" has a cyclic parentValue chain. It was treated as a root row.`,
+          );
+          parentOf.set(root, undefined);
           break;
         }
-        seen.add(ancestor);
-        ancestor = parentOf.get(ancestor);
+        path.add(key);
+        key = parentOf.get(key);
       }
+      for (const visited of path) done.add(visited);
     }
     const childrenByParent = new Map<string | undefined, MountedRow[]>();
     for (const row of rows) {
@@ -208,32 +222,31 @@ export function TreeGrid({
       siblings.push(row);
       childrenByParent.set(parentKey, siblings);
     }
+    // Walk parents before their children, without recursing down deep chains.
     const nextMetadata = new Map<string, TreeGridRowMetadata>();
-    const resolveMetadata = (row: MountedRow): TreeGridRowMetadata => {
-      const resolved = nextMetadata.get(row.key);
-      if (resolved) return resolved;
-      const parentKey = parentOf.get(row.key);
+    const parents: (string | undefined)[] = [undefined];
+    for (const parentValue of parents) {
+      const siblings = childrenByParent.get(parentValue) ?? [];
       let level = 1;
-      let visible = !row.hidden;
-      const parent = parentKey === undefined ? undefined : rowByValue.get(parentKey);
-      if (parent) {
-        const parentMetadata = resolveMetadata(parent);
-        level = parentMetadata.level + 1;
-        visible = visible && parentMetadata.visible && open.includes(parent.key);
+      let visible = true;
+      if (parentValue !== undefined) {
+        const parent = nextMetadata.get(parentValue)!;
+        level = parent.level + 1;
+        visible = parent.visible && expanded.has(parentValue);
       }
-      const siblings = childrenByParent.get(parentKey) ?? [];
-      const metadata: TreeGridRowMetadata = {
-        parentValue: parentKey,
-        level,
-        position: siblings.indexOf(row) + 1,
-        setSize: siblings.length,
-        expandable: childrenByParent.has(row.key),
-        visible,
-      };
-      nextMetadata.set(row.key, metadata);
-      return metadata;
-    };
-    for (const row of rows) resolveMetadata(row);
+      for (const [index, row] of siblings.entries()) {
+        const expandable = childrenByParent.has(row.key);
+        if (expandable) parents.push(row.key);
+        nextMetadata.set(row.key, {
+          parentValue,
+          level,
+          position: index + 1,
+          setSize: siblings.length,
+          expandable,
+          visible: visible && !row.hidden,
+        });
+      }
+    }
 
     setRowMetadata((current) => {
       if (current.size !== nextMetadata.size) return nextMetadata;
@@ -272,8 +285,8 @@ export function TreeGrid({
 
   const context: TreeGridContextValue = {
     activeKey,
-    selectedKey: selected,
-    open,
+    selection,
+    open: expanded,
     rowMetadata,
     setActiveKey: activate,
     setSelectedKey: setSelected,

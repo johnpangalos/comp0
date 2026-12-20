@@ -32,6 +32,9 @@ describe("tree grid hierarchy data validation", () => {
     const { container } = render(
       <TreeGrid aria-label="Cycle" defaultOpen={["cycle-a", "cycle-b"]}>
         <TreeGridRowGroup>
+          <TreeGridRow value="tail" parentValue="cycle-b">
+            <TreeGridCell>Reaches the second row in the cycle first</TreeGridCell>
+          </TreeGridRow>
           <TreeGridRow value="cycle-a" parentValue="cycle-b">
             <TreeGridCell>A</TreeGridCell>
           </TreeGridRow>
@@ -45,7 +48,7 @@ describe("tree grid hierarchy data validation", () => {
     const levels = [...container.querySelectorAll("tr[data-value]")].map((row) =>
       row.getAttribute("aria-level"),
     );
-    expect(levels).toContain("1");
+    expect(levels).toEqual(["3", "1", "2"]);
     expect(warnings.mock.calls.map((call) => String(call[0]))).toContainEqual(
       expect.stringContaining("cyclic parentValue chain"),
     );

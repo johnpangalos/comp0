@@ -1,3 +1,4 @@
+import { useSelected } from "../internal/selection.js";
 import { useId, useRef, type ComponentProps, type ReactNode } from "react";
 import { dataAttr, mergeProps, useFocusRing, useHover, useControllableState } from "@comp0/core";
 import { visuallyHiddenInputStyle } from "../internal/visually-hidden-input.js";
@@ -41,7 +42,8 @@ export function Radio({
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const group = useRadioGroupContext();
-  const selectedFromGroup = group ? group.value === value : undefined;
+  const selected = useSelected(group?.selection, value);
+  const selectedFromGroup = group ? selected : undefined;
   const [checked, setChecked, checkedState] = useControllableState({
     value: checkedProp ?? selectedFromGroup,
     defaultValue: defaultChecked,

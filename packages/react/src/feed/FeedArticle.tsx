@@ -26,8 +26,8 @@ export function FeedArticle({ as, ref, ...props }: FeedArticleProps) {
     };
   }, [collection, element, key]);
 
-  const position = feed.order.indexOf(key);
-  const setSize = feed.total ?? feed.order.length;
+  const position = feed.positions.get(key) ?? -1;
+  const setSize = feed.total ?? feed.positions.size;
 
   const Part = partElement(as, "article");
   return (

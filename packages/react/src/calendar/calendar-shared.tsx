@@ -1,3 +1,4 @@
+import { dateFormat } from "../internal/date-format.js";
 import { parseISODate } from "../internal/date.js";
 import { createRequiredContext } from "../internal/context.js";
 
@@ -65,7 +66,7 @@ export function weekdayName(
   width: "narrow" | "long",
 ): string {
   const date = new Date(Date.UTC(2024, 0, weekday, 12));
-  return new Intl.DateTimeFormat(locale, { weekday: width, timeZone: "UTC" }).format(date);
+  return dateFormat(locale, { weekday: width, timeZone: "UTC" }).format(date);
 }
 
 /** ISO weekday number (1 = Monday … 7 = Sunday) of an ISO date. */
@@ -75,4 +76,10 @@ export function isoWeekday(iso: string): number {
   const day = date.getUTCDay();
   if (day === 0) return 7;
   return day;
+}
+
+export function calendarDayLabel(date: string, locale: string | undefined) {
+  const parsed = parseISODate(date);
+  if (!parsed) return date;
+  return dateFormat(locale, { dateStyle: "full", timeZone: "UTC" }).format(parsed);
 }

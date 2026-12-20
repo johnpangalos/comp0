@@ -9,7 +9,7 @@ export type CitationSource = {
 export type CitationsContextValue = {
   baseId: string;
   /** Registered sources in document order. */
-  sources: CitationSource[];
+  sources: ReadonlyMap<string, { position: number; title: string }>;
   /** The document-order registry every Source joins. */
   collection: Collection;
 };

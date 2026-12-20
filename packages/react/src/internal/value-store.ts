@@ -31,3 +31,13 @@ export function useStoreSelector<T, R>(store: ValueStore<T>, select: (value: T) 
   const snapshot = () => select(store.get());
   return useSyncExternalStore(store.subscribe, snapshot, snapshot);
 }
+
+const subscribeToNothing = () => () => {};
+
+export function useOptionalStoreSelector<T, R>(
+  store: ValueStore<T> | undefined,
+  select: (value: T | undefined) => R,
+) {
+  const read = () => select(store?.get());
+  return useSyncExternalStore(store?.subscribe ?? subscribeToNothing, read, read);
+}

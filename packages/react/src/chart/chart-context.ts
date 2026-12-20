@@ -428,6 +428,40 @@ function closesCycle(outgoing: ReadonlyMap<string, string[]>, source: string, ta
   return false;
 }
 
+// A forward edge in node order is already known to be safe when every edge is
+// forward. Otherwise peel off zero-indegree nodes to prove the whole flow acyclic.
+// Only cyclic inputs need the ordered checks that determine which links to reject.
+function mayContainCycle(
+  order: ReadonlyMap<string, number>,
+  links: readonly SankeyChartLinkValue[],
+) {
+  if (links.every((link) => order.get(link.source)! < order.get(link.target)!)) return false;
+  const incoming = new Uint32Array(order.size);
+  const outgoing: number[][] = Array.from({ length: order.size }, () => []);
+  for (const link of links) {
+    const source = order.get(link.source);
+    const target = order.get(link.target);
+    if (
+      source === undefined ||
+      target === undefined ||
+      source === target ||
+      !Number.isFinite(link.value) ||
+      link.value <= 0
+    )
+      continue;
+    outgoing[source]!.push(target);
+    incoming[target]!++;
+  }
+  const ready: number[] = [];
+  for (let i = 0; i < incoming.length; i++) if (!incoming[i]) ready.push(i);
+  for (const node of ready) {
+    for (const target of outgoing[node]!) {
+      if (--incoming[target]! === 0) ready.push(target);
+    }
+  }
+  return ready.length !== order.size;
+}
+
 export function sankeyChartContext(
   warn: Warn,
   nodes: readonly SankeyChartNodeValue[],
@@ -437,7 +471,7 @@ export function sankeyChartContext(
   formatY: Formatter<number>,
 ): ChartContextValue {
   const validNodes: SankeyChartNodeValue[] = [];
-  const ids = new Set<string>();
+  const ids = new Map<string, number>();
   for (const [index, node] of nodes.entries()) {
     if (!node.id.trim() || !node.label.trim()) {
       skipped(
@@ -457,9 +491,10 @@ export function sankeyChartContext(
       );
       continue;
     }
-    ids.add(node.id);
+    ids.set(node.id, ids.size);
     validNodes.push(node);
   }
+  const checkCycles = mayContainCycle(ids, links);
   const outgoing = new Map<string, string[]>();
   const validLinks: SankeyChartLinkValue[] = [];
   for (const [index, link] of links.entries()) {
@@ -491,7 +526,7 @@ export function sankeyChartContext(
       );
       continue;
     }
-    if (closesCycle(outgoing, link.source, link.target)) {
+    if (checkCycles && closesCycle(outgoing, link.source, link.target)) {
       skipped(
         warn,
         "SankeyChart",
@@ -500,9 +535,11 @@ export function sankeyChartContext(
       );
       continue;
     }
-    const targets = outgoing.get(link.source);
-    if (targets) targets.push(link.target);
-    else outgoing.set(link.source, [link.target]);
+    if (checkCycles) {
+      const targets = outgoing.get(link.source);
+      if (targets) targets.push(link.target);
+      else outgoing.set(link.source, [link.target]);
+    }
     validLinks.push(link);
   }
   return {

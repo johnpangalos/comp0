@@ -1,3 +1,4 @@
+import { useSelected } from "../internal/selection.js";
 import {
   useId,
   useLayoutEffect,
@@ -37,7 +38,7 @@ function TagPart({
   const generatedId = useId().replace(/:/g, "");
   const id = idProp ?? `tag-${generatedId}`;
   const resolvedDisabled = Boolean(disabled);
-  const selected = group?.selectionEnabled === true && group.selected.includes(value);
+  const selected = useSelected(group?.selectionEnabled ? group.selection : undefined, value);
   useRenderOrderSeed(list.seed, value, resolvedDisabled);
   const isTabStop = useIsTabStop(list.tabStops, value);
   const ariaLabel = props["aria-label"];

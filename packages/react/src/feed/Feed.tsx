@@ -22,18 +22,20 @@ export type FeedProps = ComponentProps<"div"> &
 export function Feed({ as, busy, total, onKeyDown, ...props }: FeedProps) {
   const schedule = useCollectionBatch();
   const collection = useCollection();
-  const [order, setOrder] = useState<string[]>([]);
+  const [positions, setPositions] = useState(new Map<string, number>());
 
   // Articles register in their own layout effects, which run before this one, so the order is
   // read once here and then kept current by the collection's change notifications.
   useLayoutEffect(() => {
     const syncOrder = () => {
-      setOrder((previous) => {
-        const next = collection.items().map((item) => item.key);
-        if (next.length === previous.length && next.every((key, i) => key === previous[i])) {
+      setPositions((previous) => {
+        const items = collection.items();
+        if (
+          items.length === previous.size &&
+          items.every((item, i) => previous.get(item.key) === i)
+        )
           return previous;
-        }
-        return next;
+        return new Map(items.map((item, i) => [item.key, i]));
       });
     };
     syncOrder();
@@ -42,7 +44,7 @@ export function Feed({ as, busy, total, onKeyDown, ...props }: FeedProps) {
 
   const Part = partElement(as, "div");
   return (
-    <FeedContext value={{ collection, order, total }}>
+    <FeedContext value={{ collection, positions, total }}>
       <Part
         {...props}
         role="feed"

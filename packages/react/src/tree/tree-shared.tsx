@@ -3,7 +3,7 @@ import { type Collection, type CollectionItem } from "@comp0/core";
 import { type CollectionSeed } from "../internal/collection-pass.js";
 import { type OrderedCollection } from "../internal/ordered-collection.js";
 import { createRequiredContext } from "../internal/context.js";
-import { type TabStopSelection, type TabStopStore } from "../internal/tab-stop.js";
+import { type ItemSelection, type TabStopStore } from "../internal/tab-stop.js";
 
 /** A registered tree item, with the item whose group holds it (`null` at the root). */
 export type TreeCollectionItem = CollectionItem & { parent: string | null };
@@ -16,8 +16,7 @@ export type TreeContextValue = {
   /** The one item rendered with tabIndex 0; items read it with `useIsTabStop`. */
   tabStops: TabStopStore;
   /** The numbered selection the stop is resolved under. */
-  selection: TabStopSelection;
-  selectedKey: string;
+  selection: ItemSelection;
   open: string[];
   /** Records the item that holds focus or was chosen, so the stop stays on it. */
   setFocusedKey: (key: string) => void;

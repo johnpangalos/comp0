@@ -1,3 +1,4 @@
+import { type ValueStore } from "../internal/value-store.js";
 import { type Collection } from "@comp0/core";
 import { createRequiredContext } from "../internal/context.js";
 import {
@@ -11,7 +12,7 @@ import {
 } from "react";
 
 export type AutocompleteContextValue = {
-  activeId: string;
+  active: ValueStore<string>;
   collectionId: string | undefined;
   defaultCollectionId: string;
   /**

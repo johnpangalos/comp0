@@ -1,5 +1,6 @@
+import { useSelectionState } from "../internal/selection.js";
 import { type ReactNode } from "react";
-import { useCollection, useControllableState } from "@comp0/core";
+import { useCollection } from "@comp0/core";
 import { fieldFeedback, useFieldIds } from "../field/field-shared.js";
 import { FieldProvider } from "../field/FieldProvider.js";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
@@ -31,14 +32,14 @@ export function TagGroup({
   const feedback = fieldFeedback(children);
   const selectionEnabled =
     value !== undefined || defaultValue !== undefined || onChange !== undefined;
-  const [selected, setSelected] = useControllableState<string[]>({
+  const { selection, change: setSelected } = useSelectionState<string[]>({
     value,
     defaultValue: defaultValue ?? [],
     onChange,
   });
   const context = {
     selectionEnabled,
-    selected,
+    selection,
     toggle(tagValue: string) {
       setSelected((current) => {
         if (current.includes(tagValue)) return current.filter((entry) => entry !== tagValue);

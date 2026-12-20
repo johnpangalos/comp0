@@ -1,5 +1,7 @@
 import { type JsonValue } from "../json/parse.js";
 
+export const subscribeToNothing = () => () => {};
+
 /** The values of the controls and bindings of one response, by state key. */
 export type GenUIState = Readonly<Record<string, JsonValue>>;
 
@@ -52,20 +54,25 @@ export function createGenUIStore(initial: Readonly<Record<string, unknown>> = {}
   for (const [key, value] of Object.entries(initial)) {
     if (isJson(value)) values.set(key, value);
   }
-  let snapshot: GenUIState = Object.fromEntries(values);
+  let snapshot: GenUIState | undefined;
+  // Seeding many fields can finish before anyone needs the complete state.
+  function getSnapshot() {
+    snapshot ??= Object.fromEntries(values);
+    return snapshot;
+  }
   const listeners = new Set<() => void>();
   const editListeners = new Set<(state: GenUIState) => void>();
 
   function commit(edit: boolean) {
-    snapshot = Object.fromEntries(values);
+    snapshot = undefined;
     for (const listener of [...listeners]) listener();
     if (!edit) return;
-    for (const listener of [...editListeners]) listener(snapshot);
+    for (const listener of [...editListeners]) listener(getSnapshot());
   }
 
   return {
     get: (key) => values.get(key),
-    getSnapshot: () => snapshot,
+    getSnapshot,
     set(key, value) {
       if (value === undefined) {
         if (!values.delete(key)) return;

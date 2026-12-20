@@ -19,6 +19,19 @@ const layout: InventoryLayout = [
 ];
 
 describe("inventory layout", () => {
+  it("reports the earliest overlapping item even when a later item occupies the first cell", () => {
+    const result = sanitizeInventoryLayout(
+      [
+        { ...layout[1]!, rowSpan: 2 },
+        { ...layout[0]!, rowSpan: 2 },
+        { ...layout[2]!, columnSpan: 4 },
+      ],
+      4,
+      2,
+    );
+    expect(result.problems.map((problem) => problem.key)).toEqual(["Inventory:overlap:b:c"]);
+  });
+
   it("steps moves by origin and resizes by span", () => {
     const entry = layout[0]!;
     expect(stepInventoryEntry(entry, "move", 1, 2)).toMatchObject({ column: 2, row: 3 });

@@ -1,3 +1,4 @@
+import { useValueStore } from "../internal/value-store.js";
 import { useCallback, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useCollectionNavigation, useControllableState, type Collection } from "@comp0/core";
 import { isComposingKey } from "../internal/ime.js";
@@ -36,7 +37,8 @@ export function Autocomplete({
   });
   const navigate = useCollectionNavigation();
   const previousInputValue = useRef(inputValue);
-  const [activeId, setActiveId] = useState("");
+  const active = useValueStore("");
+  const setActiveId = active.set;
   const [collectionId, setCollectionId] = useState<string>();
   const [collectionVersion, setCollectionVersion] = useState(0);
 
@@ -93,6 +95,7 @@ export function Autocomplete({
       clearActive();
       return;
     }
+    const activeId = active.get();
     if (event.key === "Enter" && activeId) {
       const activeItem = attachedCollection.current?.items().find((item) => item.id === activeId);
       if (!activeItem?.element) {
@@ -127,7 +130,7 @@ export function Autocomplete({
 
   useLayoutEffect(() => {
     if (disableVirtualFocus || disableAutoFocusFirst) {
-      clearActive();
+      active.set("");
       pendingAutoFocusValue.current = null;
       previousInputValue.current = inputValue;
       return;
@@ -135,25 +138,26 @@ export function Autocomplete({
     const inputChanged = previousInputValue.current !== inputValue;
     previousInputValue.current = inputValue;
     if (pendingAutoFocusValue.current !== inputValue) {
-      if (inputChanged) clearActive();
+      if (inputChanged) active.set("");
       return;
     }
     const firstItem = availableItems()[0];
     if (!firstItem) {
-      clearActive();
+      active.set("");
       return;
     }
     pendingAutoFocusValue.current = null;
-    setActiveId(firstItem.id ?? firstItem.key);
-  }, [collectionVersion, disableAutoFocusFirst, disableVirtualFocus, inputValue]);
+    active.set(firstItem.id ?? firstItem.key);
+  }, [active, collectionVersion, disableAutoFocusFirst, disableVirtualFocus, inputValue]);
 
   useLayoutEffect(() => {
+    const activeId = active.get();
     if (!activeId) return;
     if (!availableItems().some((item) => item.id === activeId)) clearActive();
   });
 
   const context = {
-    activeId,
+    active,
     attachCollection,
     collectionId,
     defaultCollectionId,

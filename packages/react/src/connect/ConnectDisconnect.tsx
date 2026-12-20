@@ -12,7 +12,7 @@ export function ConnectDisconnect({ as, onClick, disabled, ...props }: ConnectDi
   const context = useConnectContext("ConnectDisconnect");
   const card = useConnectCardContext("ConnectDisconnect");
   const input = useConnectInputContext("ConnectDisconnect");
-  const connected = context.connections.some((connection) => connection.to === input.value);
+  const connected = context.byInput.has(input.value);
   const Part = partElement(as, "button");
   return (
     <Part
