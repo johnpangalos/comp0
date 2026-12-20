@@ -7,6 +7,7 @@ import {
   type JsxNode,
 } from "../jsx/parse.js";
 import { maxErrors, type GenUIError } from "../validate/errors.js";
+import { builtInVocabulary } from "./builtins.js";
 import { type Vocabulary } from "./spec.js";
 import { type StateContract } from "./state.js";
 import { isComponentId, validateJsx, type ValidJsxElement, type ValidJsxNode } from "./validate.js";
@@ -172,6 +173,14 @@ export function validateEdits(source: string, options: ValidateEditsOptions): Va
     }
     const next = document.map((node) => copy(node));
     const nextRevisions = new Map(revisions);
+    const targets = named(next);
+    // A built-in leaf with no binding or identity cannot affect another node's
+    // validity when only its literal props change. Custom validators, scoped
+    // items, shared state and structural edits keep the full validation path.
+    const builtInsOnly =
+      nodes.length > 1 &&
+      !options.state &&
+      options.vocabulary.specs.every((entry) => builtInVocabulary.get(entry.name) === entry);
     const operations: JsxEditOperation[] = [];
     let nextValidated: ValidJsxNode[] = [];
     for (const [operationIndex, node] of nodes.entries()) {
@@ -182,7 +191,7 @@ export function validateEdits(source: string, options: ValidateEditsOptions): Va
         report(operation.key, "invalid-prop", `${operation.name} requires a simple target ID.`);
         return [];
       }
-      const target = named(next).get(targetId);
+      const target = targets.get(targetId);
       if (!target) {
         report(
           operation.key,
@@ -193,6 +202,7 @@ export function validateEdits(source: string, options: ValidateEditsOptions): Va
       }
       const expectedRevision = nextRevisions.get(targetId) ?? 0;
       let rawChildren: JsxNode[] = [];
+      let independent = false;
       if (operation.name === "Update") {
         if (operation.children.length) {
           report(
@@ -215,7 +225,16 @@ export function validateEdits(source: string, options: ValidateEditsOptions): Va
           );
           return [];
         }
-        const identity = options.vocabulary.get(target.name)?.identity;
+        const entry = options.vocabulary.get(target.name);
+        const identity = entry?.identity;
+        independent =
+          builtInsOnly &&
+          target.children.length === 0 &&
+          entry !== undefined &&
+          !identity &&
+          !entry.parents &&
+          !entry.children &&
+          !entry.binding;
         if (
           identity &&
           changed.includes(identity.prop) &&
@@ -245,7 +264,10 @@ export function validateEdits(source: string, options: ValidateEditsOptions): Va
         );
         target.children.push(...rawChildren);
       }
-      const valid = validate(next);
+      // Validate every intermediate value and its revision. Validate the
+      // complete candidate tree before any part of the batch is committed.
+      const last = operationIndex === nodes.length - 1;
+      const valid = validate(independent && !last ? [target] : next);
       if (!valid) return [];
       nextValidated = valid;
       const validated = named(valid).get(targetId) as ValidJsxElement | undefined;
@@ -254,7 +276,12 @@ export function validateEdits(source: string, options: ValidateEditsOptions): Va
         return [];
       }
       nextRevisions.set(targetId, expectedRevision + 1);
-      for (const id of named(next).keys()) if (!nextRevisions.has(id)) nextRevisions.set(id, 0);
+      if (rawChildren.length) {
+        for (const [id, child] of named(rawChildren)) {
+          targets.set(id, child);
+          nextRevisions.set(id, 0);
+        }
+      }
       const raw = copy(target) as JsxElement;
       if (operation.name === "Update")
         operations.push({ kind: "update", target: targetId, expectedRevision, raw, validated });

@@ -179,22 +179,96 @@ export function textRangeResolver(content: HTMLElement, text: string) {
   };
 }
 
-export function paintRanges(document: Document, name: string, ranges: Range[], priority: number) {
+const normalName = "comp0-text-review";
+const activeName = "comp0-text-review-active";
+
+// One document can have several passages sharing both highlight names. Only
+// move the two affected ranges on selection, and remove only our own on teardown.
+export function paintRanges(document: Document, ranges: ReadonlyMap<string, Range>) {
   const view = document.defaultView;
   const registry = view?.CSS?.highlights;
-  if (!registry || !view?.Highlight || ranges.length === 0) return;
-  let highlight = registry.get(name);
-  if (!highlight) {
-    highlight = new view.Highlight();
-    highlight.priority = priority;
-    registry.set(name, highlight);
-  }
+  const Highlight = view?.Highlight;
+  if (!registry || !Highlight || !ranges.size) return;
 
-  for (const range of ranges) highlight.add(range);
-  return () => {
-    for (const range of ranges) highlight.delete(range);
-    if (highlight.size === 0 && registry.get(name) === highlight) registry.delete(name);
+  const add = (name: string, entries: Iterable<Range>) => {
+    const current = registry.get(name);
+    const highlight = current ?? new Highlight();
+    // Fill a new highlight before registering it. Firefox otherwise updates
+    // the painted selection for every individual range.
+    for (const range of entries) highlight.add(range);
+    if (!current) {
+      if (name === activeName) highlight.priority = 1;
+      registry.set(name, highlight);
+    }
   };
+  const remove = (name: string, range: Range) => {
+    const highlight = registry.get(name);
+    if (highlight?.delete(range) && !highlight.size) registry.delete(name);
+  };
+  add(normalName, ranges.values());
+  let active: Range | undefined;
+  return {
+    select(value: string | null) {
+      const next = value === null ? undefined : ranges.get(value);
+      if (next === active) return;
+      if (active) {
+        remove(activeName, active);
+        add(normalName, [active]);
+      }
+      if (next) {
+        remove(normalName, next);
+        add(activeName, [next]);
+      }
+      active = next;
+    },
+    clear() {
+      if (active) remove(activeName, active);
+      const normal = registry.get(normalName);
+      if (!normal) return;
+      // Detach before clearing a large batch. Preserve any other owner's ranges.
+      if (normal.size === ranges.size - Number(!!active)) {
+        let ownsAll = true;
+        for (const range of ranges.values()) {
+          if (range !== active && !normal.has(range)) {
+            ownsAll = false;
+            break;
+          }
+        }
+        if (ownsAll) {
+          registry.delete(normalName);
+          normal.clear();
+          return;
+        }
+      }
+      for (const range of ranges.values()) normal.delete(range);
+      if (!normal.size) registry.delete(normalName);
+    },
+  };
+}
+
+// Keep the geometry fallback for older engines, shadow trees and passages
+// whose highlights are not registered or have not painted yet.
+export function rangesAtPoint(content: HTMLElement, x: number, y: number) {
+  const document = content.ownerDocument;
+  if (content.getRootNode() !== document) return;
+  const registry = document.defaultView?.CSS?.highlights as
+    | (HighlightRegistry & {
+        highlightsFromPoint?: (
+          x: number,
+          y: number,
+        ) => { highlight: Highlight; ranges: AbstractRange[] }[];
+      })
+    | undefined;
+  const hits = registry?.highlightsFromPoint?.(x, y);
+  if (!hits?.length || !registry) return;
+  const normal = registry.get(normalName);
+  const active = registry.get(activeName);
+  const ranges = new Set<AbstractRange>();
+  for (const hit of hits) {
+    if (hit.highlight !== normal && hit.highlight !== active) continue;
+    for (const range of hit.ranges) ranges.add(range);
+  }
+  if (ranges.size) return ranges;
 }
 
 export function revealRange(range: Range) {

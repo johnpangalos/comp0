@@ -305,3 +305,19 @@ it("hides exactly the new selection when replacing a controlled set of tags", ()
   rerender(ui([]));
   expect(visible()).toEqual(values);
 });
+
+it("keeps submission order independent of membership and uses the latest controlled selection", async () => {
+  const onChange = vi.fn();
+  const picker = (value: string[]) => (
+    <form>
+      <FrameworkPicker value={value} onChange={onChange} name="tags" />
+    </form>
+  );
+  const { container, rerender, user, getByRole } = setup(picker(["react", "vue"]));
+  rerender(picker(["vue", "react"]));
+  expect(new FormData(container.querySelector("form")!).getAll("tags")).toEqual(["vue", "react"]);
+  rerender(picker(["react"]));
+  rerender(picker(["vue"]));
+  await user.click(getByRole("option", { name: "React" }));
+  expect(onChange).toHaveBeenCalledExactlyOnceWith(["vue", "react"]);
+});

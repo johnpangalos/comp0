@@ -13,10 +13,16 @@ async function openExample(page: Page) {
   );
   await expect(select).toHaveAttribute("name", "delivery");
   await expect(select).toHaveValue("");
-  await form.evaluate((element: HTMLFormElement) => {
-    element.addEventListener("submit", () => {
-      element.dataset.nativeSubmit = "true";
-    });
+  // React can replace the streamed form during hydration. Observe the actual
+  // submitting form even when the element we first located has been replaced.
+  await page.evaluate(() => {
+    document.addEventListener(
+      "submit",
+      (event) => {
+        if (event.target instanceof HTMLFormElement) event.target.dataset.nativeSubmit = "true";
+      },
+      true,
+    );
   });
   return { customizable, errors, form, save, select };
 }

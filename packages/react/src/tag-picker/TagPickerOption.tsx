@@ -17,7 +17,9 @@ export function TagPickerOption({
   const renderedText = resolveAutocompleteItemText(children);
   const label = textValue ?? renderedText.text ?? props["aria-label"] ?? value;
 
-  const { registerOptionLabel } = tagPicker;
+  // Keep the click handler independent of selection so unchanged ListBoxOptions
+  // can reuse their rendered children when another tag changes.
+  const { registerOptionLabel, addOption } = tagPicker;
   useLayoutEffect(() => {
     registerOptionLabel(value, label);
   }, [label, registerOptionLabel, value]);
@@ -32,7 +34,7 @@ export function TagPickerOption({
       disabled={Boolean(disabled || tagPicker.disabled)}
       onClick={(event) => {
         onClick?.(event);
-        if (!event.defaultPrevented) tagPicker.addOption(value, label);
+        if (!event.defaultPrevented) addOption(value, label);
       }}
     >
       {children}

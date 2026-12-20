@@ -44,7 +44,7 @@ export function InventoryItem({
 
   useLayoutEffect(() => {
     const item = itemRef.current;
-    if (!item) return;
+    if (!item?.firstElementChild) return;
     for (const element of inventoryItemFocusables(item)) element.tabIndex = -1;
   });
 

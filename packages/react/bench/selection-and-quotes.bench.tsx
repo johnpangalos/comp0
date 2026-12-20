@@ -74,11 +74,39 @@ function sample(size: number) {
   }));
   const review = mountMeasured();
   const quotes = review.render(
-    <TextReview annotations={annotations}>
+    <TextReview annotations={annotations} value={null}>
       <TextReviewPassage>New header. {text}</TextReviewPassage>
     </TextReview>,
   );
   expect(CSS.highlights.get("comp0-text-review")?.size).toBe(size);
+  const firstRange = CSS.highlights.get("comp0-text-review")!.values().next().value as Range;
+  const rect = firstRange.getClientRects()[0]!;
+  let clicked: string | null = null;
+  const switchQuote = review.render(
+    <TextReview
+      annotations={annotations}
+      value={annotations.at(-1)!.value}
+      onChange={(value) => {
+        clicked = value;
+      }}
+    >
+      <TextReviewPassage>New header. {text}</TextReviewPassage>
+    </TextReview>,
+  );
+  expect(CSS.highlights.get("comp0-text-review")?.size).toBe(size - 1);
+  expect(CSS.highlights.get("comp0-text-review-active")?.size).toBe(1);
+  const passage = review.container.querySelector('[data-comp0="text-review-passage"]')!;
+  const clickQuote = review.measure(() => {
+    passage.dispatchEvent(
+      new MouseEvent("click", {
+        bubbles: true,
+        detail: 1,
+        clientX: rect.left + 2,
+        clientY: rect.top + 2,
+      }),
+    );
+  });
+  expect(clicked).toBe(annotations[0]!.value);
   review.unmount();
 
   const edited = mountMeasured();
@@ -90,7 +118,17 @@ function sample(size: number) {
   expect(CSS.highlights.get("comp0-text-review")?.size).toBe(size);
   edited.unmount();
 
-  return { gridMount, select, treeMount, expand, unchanged, quotes, partial };
+  return {
+    gridMount,
+    select,
+    treeMount,
+    expand,
+    unchanged,
+    quotes,
+    switchQuote,
+    clickQuote,
+    partial,
+  };
 }
 
 it("measures selection, expansion and shifted quotes", { timeout: 120_000 }, () => {

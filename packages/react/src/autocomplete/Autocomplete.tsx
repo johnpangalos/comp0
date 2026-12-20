@@ -1,8 +1,21 @@
 import { useValueStore } from "../internal/value-store.js";
 import { useCallback, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { useCollectionNavigation, useControllableState, type Collection } from "@comp0/core";
+import {
+  getRovingFocusTarget,
+  useControllableState,
+  type Collection,
+  type CollectionItem,
+} from "@comp0/core";
 import { isComposingKey } from "../internal/ime.js";
-import { AutocompleteContext, type AutocompleteContextValue } from "./autocomplete-shared.js";
+import {
+  AutocompleteContext,
+  AutocompleteOptionContext,
+  type AutocompleteContextValue,
+} from "./autocomplete-shared.js";
+
+function visible(item: CollectionItem) {
+  return item.element !== null && item.element.closest("[hidden], [aria-hidden='true']") === null;
+}
 
 export type AutocompleteProps = {
   children: ReactNode;
@@ -35,7 +48,6 @@ export function Autocomplete({
     defaultValue: defaultInputValue,
     onChange: onInputChange,
   });
-  const navigate = useCollectionNavigation();
   const previousInputValue = useRef(inputValue);
   const active = useValueStore("");
   const setActiveId = active.set;
@@ -56,13 +68,6 @@ export function Autocomplete({
       setCollectionVersion((version) => version + 1);
     };
   }, []);
-  const availableItems = () =>
-    (attachedCollection.current?.items() ?? []).filter(
-      (item) =>
-        !item.disabled &&
-        item.element !== null &&
-        item.element.closest("[hidden], [aria-hidden='true']") === null,
-    );
   const clearActive = () => setActiveId("");
 
   const setInputValue = (nextInputValue: string, inputType?: string) => {
@@ -109,21 +114,20 @@ export function Autocomplete({
     }
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
 
-    const items = availableItems();
-    if (items.length === 0) {
+    const collection = attachedCollection.current;
+    const items = collection?.items() ?? [];
+    const current = items.find((item) => (item.id ?? item.key) === activeId);
+    const key = getRovingFocusTarget(items, current?.key, event.key, {
+      orientation: "vertical",
+      isVisible: visible,
+    });
+    const nextItem = key === undefined ? undefined : collection?.get(key);
+    if (!nextItem?.element) {
       pendingAutoFocusValue.current = null;
       clearActive();
       return;
     }
     event.preventDefault();
-    const nextId = navigate(
-      event.key,
-      items.map((item) => ({ key: item.id ?? item.key, textValue: item.textValue })),
-      activeId || undefined,
-      { orientation: "vertical", typeahead: false },
-    );
-    const nextItem = items.find((item) => (item.id ?? item.key) === nextId);
-    if (!nextItem?.element) return;
     setActiveId(nextItem.id ?? nextItem.key);
     nextItem.element.scrollIntoView?.({ block: "nearest" });
   };
@@ -141,7 +145,9 @@ export function Autocomplete({
       if (inputChanged) active.set("");
       return;
     }
-    const firstItem = availableItems()[0];
+    const firstItem = attachedCollection.current
+      ?.items()
+      .find((item) => !item.disabled && visible(item));
     if (!firstItem) {
       active.set("");
       return;
@@ -153,7 +159,12 @@ export function Autocomplete({
   useLayoutEffect(() => {
     const activeId = active.get();
     if (!activeId) return;
-    if (!availableItems().some((item) => item.id === activeId)) clearActive();
+    if (
+      !attachedCollection.current
+        ?.items()
+        .some((item) => (item.id ?? item.key) === activeId && !item.disabled && visible(item))
+    )
+      clearActive();
   });
 
   const context = {
@@ -162,18 +173,30 @@ export function Autocomplete({
     collectionId,
     defaultCollectionId,
     disableVirtualFocus,
-    hasFilter: filter !== undefined,
     inputRef,
     inputValue,
     clearActive,
     handleInputKeyDown,
-    isItemVisible(textValue: string) {
-      return filter ? filter(textValue, inputValue) : true;
-    },
     setCollectionId,
     setActiveId,
     setInputValue,
   };
 
-  return <AutocompleteContext value={context}>{children}</AutocompleteContext>;
+  // When the app supplies filtered results, typing only changes the input.
+  // Keep the option context independent of that input until a filter needs it.
+  const query = filter ? inputValue : "";
+  const options = {
+    active,
+    disableVirtualFocus,
+    setActiveId,
+    query,
+    isItemVisible(textValue: string) {
+      return filter ? filter(textValue, query) : true;
+    },
+  };
+  return (
+    <AutocompleteContext value={context}>
+      <AutocompleteOptionContext value={options}>{children}</AutocompleteOptionContext>
+    </AutocompleteContext>
+  );
 }

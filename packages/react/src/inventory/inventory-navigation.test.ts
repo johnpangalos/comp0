@@ -45,3 +45,9 @@ describe("inventory navigation", () => {
     expect(inventoryTabTarget(controls, "move", true)).toBe("card");
   });
 });
+
+it("breaks equally close diagonal ties in layout order", () => {
+  const [wide, left, , right] = layout;
+  expect(findInventoryNeighbor([wide!, left!, right!], "wide", "ArrowDown")).toBe("left");
+  expect(findInventoryNeighbor([wide!, right!, left!], "wide", "ArrowDown")).toBe("right");
+});

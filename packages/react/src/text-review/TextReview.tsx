@@ -5,6 +5,7 @@ import { type RootProps, rootElement } from "../internal/polymorphic.js";
 import {
   createTextAnchor,
   paintRanges,
+  rangesAtPoint,
   revealRange,
   selectionAnchor,
   textareaSourceOffset,
@@ -52,6 +53,7 @@ export function TextReview({
   const [revision, setRevision] = useState(0);
   const [selection, setSelection] = useState<TextReviewAnchor | null>(null);
   const ranges = useRef(new Map<string, Range>());
+  const highlights = useRef<ReturnType<typeof paintRanges>>(undefined);
   // The annotations as a string so a new array with the same anchors does not repaint.
   const anchors = JSON.stringify(annotations);
 
@@ -103,23 +105,17 @@ export function TextReview({
       if (range) next.set(id, range);
     }
     ranges.current = next;
-    return () => ranges.current.clear();
+    const painted = paintRanges(content.ownerDocument, next);
+    highlights.current = painted;
+    return () => {
+      painted?.clear();
+      highlights.current = undefined;
+      next.clear();
+    };
   }, [content, anchors, revision]);
 
-  // Paint the resolved ranges, with the selected annotation in its own highlight.
   useLayoutEffect(() => {
-    if (!content) return;
-    const normal: Range[] = [];
-    const active: Range[] = [];
-    for (const [id, range] of ranges.current) {
-      (id === value ? active : normal).push(range);
-    }
-    const clearNormal = paintRanges(content.ownerDocument, "comp0-text-review", normal, 0);
-    const clearActive = paintRanges(content.ownerDocument, "comp0-text-review-active", active, 1);
-    return () => {
-      clearNormal?.();
-      clearActive?.();
-    };
+    highlights.current?.select(value);
   }, [content, anchors, revision, value]);
 
   const activate = (id: string, reveal: boolean) => {
@@ -129,8 +125,10 @@ export function TextReview({
   };
 
   const activateAt = useEventCallback((x: number, y: number) => {
-    if (content?.ownerDocument.getSelection()?.isCollapsed === false) return;
+    if (!content || content.ownerDocument.getSelection()?.isCollapsed === false) return;
+    const candidates = rangesAtPoint(content, x, y);
     const hit = (range: Range) =>
+      (!candidates || candidates.has(range)) &&
       Array.from(range.getClientRects()).some(
         (rect) => rect.left <= x && x <= rect.right && rect.top <= y && y <= rect.bottom,
       );

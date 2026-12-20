@@ -22,12 +22,10 @@ export type AutocompleteContextValue = {
    */
   attachCollection: (collection: Collection) => () => void;
   disableVirtualFocus: boolean;
-  hasFilter: boolean;
   inputRef: RefObject<HTMLInputElement | HTMLTextAreaElement | null>;
   inputValue: string;
   clearActive: () => void;
   handleInputKeyDown: (event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
-  isItemVisible: (textValue: string) => boolean;
   setCollectionId: Dispatch<SetStateAction<string | undefined>>;
   setActiveId: (id: string) => void;
   setInputValue: (inputValue: string, inputType?: string) => void;
@@ -37,6 +35,17 @@ export type AutocompleteContextValue = {
 // ancestor, so only the optional reader is used.
 export const [AutocompleteContext, , useAutocompleteContext] =
   createRequiredContext<AutocompleteContextValue>("Autocomplete");
+
+type AutocompleteOptionContextValue = Pick<
+  AutocompleteContextValue,
+  "active" | "disableVirtualFocus" | "setActiveId"
+> & {
+  query: string;
+  isItemVisible: (textValue: string) => boolean;
+};
+
+export const [AutocompleteOptionContext, , useAutocompleteOptionContext] =
+  createRequiredContext<AutocompleteOptionContextValue>("Autocomplete");
 
 export function resolveAutocompleteItemText(children: ReactNode) {
   let text = "";

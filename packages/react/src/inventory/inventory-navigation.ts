@@ -37,31 +37,29 @@ export function findInventoryNeighbor(
   const vertical = direction === "ArrowUp" || direction === "ArrowDown";
   const forward = direction === "ArrowRight" || direction === "ArrowDown";
   const from = axes(current, vertical);
-  const candidates = layout.flatMap((entry, index) => {
-    if (entry.value === current.value || !available(entry.value)) return [];
+  const center = (from.crossStart + from.crossEnd) / 2;
+  let best: string | undefined;
+  let bestGap = Infinity;
+  let bestCross = Infinity;
+  let bestDistance = Infinity;
+  for (const entry of layout) {
+    if (entry.value === current.value || !available(entry.value)) continue;
     const to = axes(entry, vertical);
-    if (forward && to.center <= from.center) return [];
-    if (!forward && to.center >= from.center) return [];
-    return [
-      {
-        index,
-        value: entry.value,
-        crossGap: Math.max(from.crossStart - to.crossEnd, to.crossStart - from.crossEnd, 0),
-        crossDistance: Math.abs(
-          (to.crossStart + to.crossEnd) / 2 - (from.crossStart + from.crossEnd) / 2,
-        ),
-        primaryDistance: Math.abs(to.center - from.center),
-      },
-    ];
-  });
-  candidates.sort(
-    (first, second) =>
-      first.crossGap - second.crossGap ||
-      first.crossDistance - second.crossDistance ||
-      first.primaryDistance - second.primaryDistance ||
-      first.index - second.index,
-  );
-  return candidates[0]?.value;
+    if (forward && to.center <= from.center) continue;
+    if (!forward && to.center >= from.center) continue;
+    const gap = Math.max(from.crossStart - to.crossEnd, to.crossStart - from.crossEnd, 0);
+    if (gap > bestGap) continue;
+    const cross = Math.abs((to.crossStart + to.crossEnd) / 2 - center);
+    if (gap === bestGap && cross > bestCross) continue;
+    const distance = Math.abs(to.center - from.center);
+    // Keep the earlier card when all three distances tie.
+    if (gap === bestGap && cross === bestCross && distance >= bestDistance) continue;
+    best = entry.value;
+    bestGap = gap;
+    bestCross = cross;
+    bestDistance = distance;
+  }
+  return best;
 }
 
 /**

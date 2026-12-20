@@ -157,3 +157,48 @@ describe("inventory layout", () => {
     expect(fractional.problems[0]?.message).toMatch(/columnSpan/);
   });
 });
+
+it("preserves collision order across indexed cells and large rectangles", () => {
+  const wide = { ...layout[0]!, columnSpan: 65 };
+  const cell = { ...layout[1]!, column: 66, columnSpan: 1 };
+  const across = { ...layout[2]!, column: 65, row: 1, columnSpan: 2 };
+  for (const [first, second] of [
+    [wide, cell],
+    [cell, wide],
+  ] as const) {
+    const result = sanitizeInventoryLayout([first, second, across], 66, 1);
+    expect(result.problems.map((problem) => problem.key)).toEqual([
+      `Inventory:overlap:${first.value}:c`,
+    ]);
+  }
+});
+
+it("skips a blocker only as far as the first legal placement", () => {
+  const block = { value: "block", row: 1, column: 1, rowSpan: 1, columnSpan: 1 };
+  const card = { value: "card", row: 2, column: 3, rowSpan: 2, columnSpan: 2 };
+  const push = (column: number, columnSpan: number, rows = 8) =>
+    resolveInventoryLayout(
+      [block, card],
+      "block",
+      { ...block, column, columnSpan, rowSpan: 5 },
+      6,
+      rows,
+    )?.[1];
+  expect(push(1, 3)).toEqual({ ...card, column: 4 });
+  expect(push(3, 4)).toEqual({ ...card, row: 3, column: 1 });
+  expect(push(2, 4)).toEqual({ ...card, row: 6, column: 1 });
+  expect(push(2, 4, 6)).toBeUndefined();
+});
+
+it("jumps past a full-width obstruction even on a sparse grid", () => {
+  const banner = { value: "banner", column: 1, row: 1, columnSpan: 1000, rowSpan: 1 };
+  const card = { value: "card", column: 2, row: 2, columnSpan: 1, rowSpan: 1 };
+  const result = resolveInventoryLayout(
+    [banner, card],
+    "banner",
+    { ...banner, rowSpan: 10000 },
+    1000,
+    10001,
+  );
+  expect(result?.[1]).toEqual({ ...card, row: 10001, column: 1 });
+});

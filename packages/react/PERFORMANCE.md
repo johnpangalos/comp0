@@ -443,3 +443,38 @@ Run `pnpm bench keyboard-and-results selection-and-quotes` to compare these inte
 TextReview indexes both sides of repeated quotes independently, preserving ties. Toolbar and SplitButton reuse the list of eligible controls until the DOM changes. Feed walks outward from its boundary, and collection ordering can walk sibling wrappers when each contains one registered item. TagPicker shares its duplicate check with the options. GridList uses the slot supplied by keyboard navigation and still supplies a separate proposed order for every restriction callback.
 
 The workload matters. Already matching quotes need little work, and reversing rows takes fewer comparisons than a random shuffle. A move accepted on the first attempt avoids the repeated searches that dominate the blocked case. Small changes near the timer resolution are inconclusive.
+
+## 0.1.0-next.38
+
+### Selection, navigation and mixed layouts
+
+These production measurements compare packed next.37 with the working tree. Each cell gives the median milliseconds before and after the change over 7–11 alternating pairs after warm-up. Timing includes browser layout on a shared machine. The development benchmarks in `pnpm bench keyboard-and-results selection-and-quotes` exercise the same paths with smaller lists and report React commits separately.
+
+| Operation                                                                         |  Chromium 160 |   Firefox 162 |
+| --------------------------------------------------------------------------------- | ------------: | ------------: |
+| Switch the active annotation among 300 highlights                                 |   0.22 → 0.07 |    198 → 1.67 |
+| Shift 1,000 repeated quotes and change context for every tenth quote              |   10.6 → 10.4 |      139 → 14 |
+| Swap two Inventory cards among 5,001 entries including one wide card, 101 mounted |  45.75 → 4.88 |  258.5 → 5.25 |
+| Swap two cards with all 2,001 small cards mounted                                 | 15.45 → 12.45 | 22.75 → 18.75 |
+| Move focus one card in a 1,500-card Inventory                                     |   2.78 → 0.75 |   5.08 → 3.69 |
+| Pass a fresh array of the same ten selected tags to 1,500 options                 |  11.16 → 0.80 |    64.2 → 4.4 |
+| Replace one of those ten tags                                                     |   12.14 → 2.4 |    40.4 → 6.8 |
+| Move one result in a 2,000-option Autocomplete                                    |   1.19 → 0.61 |   2.38 → 1.31 |
+
+TextReview moves only the old and new selected ranges between shared highlights. It fills a new highlight before registering it, which saves repeated painting work in Firefox. Inventory tracks small rectangles by cell even when large entries require overlap checks. Navigation compares neighbors in one pass, and unrelated keys skip the search entirely. A non-navigation key inside a card input took less than a millisecond in both versions.
+
+TagPicker shares selection membership with its options while keeping the consumer's order for form submission. Autocomplete checks visibility as navigation reaches each candidate, so a nearby result does not require checking every option's ancestors. List sizes, mounted content, browser, and host load all affected the results. Differences below a millisecond are especially sensitive to timer resolution.
+
+### Follow-up measurements
+
+The next comparison starts from the local build above. Each browser cell shows median milliseconds before and after the follow-up changes across eleven alternating pairs with packed builds. Run `pnpm bench keyboard-and-results selection-and-quotes` for the smaller development cases.
+
+| Operation                                            |  Chromium 160 |   Firefox 160 |   WebKit 27.2 |
+| ---------------------------------------------------- | ------------: | ------------: | ------------: |
+| Type with 1,500 stable results supplied by the app   |  13.18 → 1.27 |  35.17 → 4.00 |  13.83 → 1.17 |
+| Type with a local filter retaining all 1,500 results | 12.88 → 15.12 | 35.00 → 35.17 | 14.67 → 13.33 |
+| Click near the first of 600 TextReview highlights    |   3.18 → 2.10 |   1.33 → 0.50 | 23.17 → 22.33 |
+
+Autocomplete options subscribe to the query only when a local filter needs it. The local-filter control slowed down in Chromium. A further 21 pairs with the browser pages created in reverse order measured 12.85 → 13.32 ms. TextReview uses the browser's highlight hits to narrow geometry checks, retaining active annotation priority, then reverse annotation order. Shadow trees and unavailable hit results still use rectangle checks.
+
+Two isolated calculations ran in Node 24.12. Inventory skips placements that still intersect the blocking card. A resize covering a 100 × 100 grid and displacing 100 cards took 102.64 → 0.44 ms over eleven pairs. GenUI checks independent built-in leaf updates individually even around an append, validating the entire tree at structural changes and before committing. A batch of 100 updates and one append to 800 progress bars took 195.69 → 13.70 ms across nine pairs. One update and one append to 30 bars took 0.83 → 0.98 ms. These timings exclude React rendering.

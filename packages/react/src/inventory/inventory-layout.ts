@@ -37,24 +37,28 @@ export function fits(entry: InventoryLayoutEntry, columns: number, rows: number)
 
 // Index small rectangles by cell. Preserve insertion order for diagnostics when a
 // proposed rectangle covers several items. Huge spans use bounded rectangle scans.
-function occupancy(layout: InventoryLayout, columns: number, rows: number) {
+function occupancy(columns: number, rows: number) {
   const placed: InventoryLayout = [];
   const cells = new Map<number, number>();
-  const indexed =
-    Number.isSafeInteger(columns * rows) &&
-    layout.every((entry) => entry.columnSpan * entry.rowSpan <= 64);
+  // A single wide card should not send every other placement through a full scan.
+  const large: number[] = [];
+  const safe = Number.isSafeInteger(columns * rows);
+  const indexed = (entry: InventoryLayoutEntry) => safe && entry.columnSpan * entry.rowSpan <= 64;
   const position = (entry: InventoryLayoutEntry) => (entry.row - 1) * columns + entry.column;
   return {
     add(entry: InventoryLayoutEntry) {
       const index = placed.push(entry) - 1;
-      if (!indexed) return;
+      if (!indexed(entry)) {
+        large.push(index);
+        return;
+      }
       const start = position(entry);
       for (let y = 0; y < entry.rowSpan; y++) {
         for (let x = 0; x < entry.columnSpan; x++) cells.set(start + y * columns + x, index);
       }
     },
     conflict(entry: InventoryLayoutEntry) {
-      if (!indexed) return placed.find((other) => overlaps(entry, other));
+      if (!indexed(entry)) return placed.find((other) => overlaps(entry, other));
       const start = position(entry);
       let first = placed.length;
       for (let y = 0; y < entry.rowSpan; y++) {
@@ -62,6 +66,11 @@ function occupancy(layout: InventoryLayout, columns: number, rows: number) {
           const index = cells.get(start + y * columns + x);
           if (index !== undefined && index < first) first = index;
         }
+      }
+      for (const index of large) {
+        if (index >= first) break;
+        const other = placed[index]!;
+        if (overlaps(entry, other)) return other;
       }
       return placed[first];
     },
@@ -74,15 +83,18 @@ function firstAvailablePosition(
   columns: number,
   rows: number,
 ) {
-  const firstIndex = (entry.row - 1) * columns + entry.column - 1;
-  for (let index = firstIndex; index < columns * rows; index += 1) {
-    const candidate = {
-      ...entry,
-      column: (index % columns) + 1,
-      row: Math.floor(index / columns) + 1,
-    };
-    if (!fits(candidate, columns, rows)) continue;
-    if (!occupied.conflict(candidate)) return candidate;
+  const lastColumn = columns - entry.columnSpan + 1;
+  const candidate = { ...entry };
+  while (candidate.row <= rows - entry.rowSpan + 1) {
+    const blocker = occupied.conflict(candidate);
+    if (!blocker) return candidate;
+    // Starting anywhere before the blocker's right edge still overlaps it.
+    candidate.column = blocker.column + blocker.columnSpan;
+    if (candidate.column <= lastColumn) continue;
+    candidate.column = 1;
+    // If even a left-aligned card overlaps, no intervening row can fit it.
+    if (blocker.column <= entry.columnSpan) candidate.row = blocker.row + blocker.rowSpan;
+    else candidate.row++;
   }
   return undefined;
 }
@@ -96,7 +108,7 @@ export function resolveInventoryLayout(
 ) {
   if (!fits(proposed, columns, rows)) return undefined;
   const resolved = new Map<string, InventoryLayoutEntry>([[value, proposed]]);
-  const occupied = occupancy([...layout, proposed], columns, rows);
+  const occupied = occupancy(columns, rows);
   occupied.add(proposed);
   const remaining = layout
     .filter((entry) => entry.value !== value)
@@ -151,7 +163,7 @@ export function sanitizeInventoryLayout(layout: InventoryLayout, columns: number
   const safeRows = positiveInteger(rows);
 
   const kept: InventoryLayout = [];
-  const occupied = occupancy(layout, safeColumns, safeRows);
+  const occupied = occupancy(safeColumns, safeRows);
   const seen = new Set<string>();
   for (const entry of layout) {
     if (seen.has(entry.value)) {

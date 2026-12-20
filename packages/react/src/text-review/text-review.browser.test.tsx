@@ -261,3 +261,57 @@ describe("TextReview", () => {
     await expect.element(page.getByRole("button", { name: "Open comment" })).toHaveFocus();
   });
 });
+
+it("moves just the selected range and leaves another review intact on unmount", async () => {
+  const annotations = ["Alpha", "Bravo"].map((value, index) => ({
+    value,
+    anchor: { start: index * 6, end: index * 6 + 5, exact: value, prefix: "", suffix: "" },
+  }));
+  function review(value: string | null) {
+    return (
+      <TextReview annotations={annotations} value={value}>
+        <TextReviewPassage>Alpha Bravo</TextReviewPassage>
+      </TextReview>
+    );
+  }
+  const first = render(review("Alpha"));
+  const second = render(review("Bravo"));
+  const active = () => [...CSS.highlights.get("comp0-text-review-active")!];
+  const normal = () => [...CSS.highlights.get("comp0-text-review")!];
+  const [alpha, otherBravo] = active();
+  const [bravo, otherAlpha] = normal();
+  first.rerender(review("Bravo"));
+  expect(active()).toEqual([otherBravo, bravo]);
+  expect(normal()).toEqual([otherAlpha, alpha]);
+  expect(active()[1]).toBe(bravo);
+  await expectNoAxeViolations(document.body, "two active text reviews");
+  first.rerender(review(null));
+  expect(active()).toEqual([otherBravo]);
+  first.unmount();
+  expect(normal()).toEqual([otherAlpha]);
+  second.unmount();
+  expect(CSS.highlights.has("comp0-text-review")).toBe(false);
+  expect(CSS.highlights.has("comp0-text-review-active")).toBe(false);
+});
+
+it("prefers the active highlight, then the last overlapping annotation on a pointer click", async () => {
+  const onChange = vi.fn();
+  const anchor = { start: 0, end: 5, exact: "Alpha", prefix: "", suffix: "" };
+  const annotations = ["first", "second"].map((value) => ({ value, anchor }));
+  function passage(value: string | null) {
+    return (
+      <TextReview value={value} onChange={onChange} annotations={annotations}>
+        <TextReviewPassage>
+          <span>Alpha</span>
+        </TextReviewPassage>
+      </TextReview>
+    );
+  }
+  const { rerender } = render(passage("first"));
+  await userEvent.click(page.getByText("Alpha"));
+  expect(onChange).not.toHaveBeenCalled();
+  rerender(passage(null));
+  await userEvent.click(page.getByText("Alpha"));
+  expect(onChange).toHaveBeenCalledExactlyOnceWith("second");
+  await expectNoAxeViolations(document.body, "overlapping review annotations");
+});

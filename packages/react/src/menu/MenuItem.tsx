@@ -13,7 +13,7 @@ import { disabledProps } from "../internal/disabled.js";
 import { resolveItemLabel } from "../internal/item-label.js";
 import {
   resolveAutocompleteItemText,
-  useAutocompleteContext,
+  useAutocompleteOptionContext,
 } from "../autocomplete/autocomplete-shared.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { useMenuListContext } from "./menu-shared.js";
@@ -43,7 +43,7 @@ export function MenuItem({
   ...props
 }: MenuItemProps) {
   const warn = useWarnOnce();
-  const autocomplete = useAutocompleteContext();
+  const autocomplete = useAutocompleteOptionContext();
   const menu = useMenuListContext("MenuItem");
   const generatedId = useId().replace(/:/g, "");
   // The id prop is only ever the DOM id; the item key is value alone so the
@@ -60,8 +60,7 @@ export function MenuItem({
   if (label === undefined && renderedText.text) label = renderedText.text;
   if (label === undefined) label = ariaLabel ?? value;
   if (
-    autocomplete?.hasFilter &&
-    autocomplete.inputValue &&
+    autocomplete?.query &&
     textValue === undefined &&
     !crawledLabel &&
     !renderedText.text &&

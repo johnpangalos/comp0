@@ -230,3 +230,60 @@ describe("JSX edit protocol", () => {
     ).toBeGreaterThan(0);
   });
 });
+
+it("validates every intermediate leaf update and commits revisions atomically", () => {
+  const opts = {
+    vocabulary: builtInVocabulary,
+    history: ['<Stack id="list"><ProgressBar id="p" label="File" value={1}/></Stack>'],
+  };
+  const valid = '<Update id="p" value={5}/><Update id="p" value={9}/>';
+  const result = validateEdits(valid, opts);
+  expect(result.errors).toEqual([]);
+  expect(result.operations).toMatchObject([
+    { expectedRevision: 0, validated: { props: { value: 5 } } },
+    { expectedRevision: 1, validated: { props: { value: 9 } } },
+  ]);
+  const invalid = validateEdits('<Update id="p" value="bad"/>' + valid, opts);
+  expect(invalid.errors.length).toBeGreaterThan(0);
+  expect(invalid.operations).toEqual([]);
+  const appended = validateEdits(
+    '<Append to="list"><Stack><ProgressBar id="q" label="New" value={2}/></Stack></Append><Update id="q" value={3}/>',
+    opts,
+  );
+  expect(appended.errors).toEqual([]);
+  expect(appended.operations[1]).toMatchObject({
+    target: "q",
+    expectedRevision: 0,
+    validated: { props: { value: 3 } },
+  });
+});
+
+it("keeps revisions and rollback across mixed edits in a named hole", () => {
+  const opts = {
+    vocabulary: builtInVocabulary,
+    scope: "Main",
+    max: 1,
+    history: ['<Main><Stack id="list"><ProgressBar id="p" label="File" value={1}/></Stack></Main>'],
+  };
+  const edits =
+    '<Update id="p" value={2}/><Append to="list"><ProgressBar id="q" label="Next" value={3}/></Append><Update id="q" value={4}/><Update id="p" value={5}/>';
+  const result = validateEdits("<Main>" + edits + "</Main>", opts);
+  expect(result.errors).toEqual([]);
+  expect(result.operations).toMatchObject([
+    { target: "p", expectedRevision: 0, validated: { props: { value: 2 } } },
+    {
+      target: "list",
+      expectedRevision: 0,
+      validated: { children: [{ props: { value: 2 } }, { props: { value: 3 } }] },
+    },
+    { target: "q", expectedRevision: 0, validated: { props: { value: 4 } } },
+    { target: "p", expectedRevision: 1, validated: { props: { value: 5 } } },
+  ]);
+  const rejected = validateEdits(
+    "<Main>" + edits + '<Update id="q" value="bad"/><Update id="q" value={6}/></Main>',
+    opts,
+  );
+  expect(rejected.errors.length).toBeGreaterThan(0);
+  expect(rejected.operations).toEqual([]);
+  expect(rejected.nodes).toMatchObject([{ children: [{ id: "p", props: { value: 1 } }] }]);
+});

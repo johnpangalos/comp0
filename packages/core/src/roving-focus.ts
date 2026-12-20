@@ -22,36 +22,38 @@ function isBackwardKey(key: string, orientation: RovingFocusOrientation, dir: "l
 }
 
 /** Resolves the next enabled item for an APG-style roving-focus key press. */
-export function getRovingFocusTarget(
-  items: readonly RovingFocusItem[],
+export function getRovingFocusTarget<T extends RovingFocusItem>(
+  items: readonly T[],
   currentKey: string | undefined,
   key: string,
   options: {
     orientation?: RovingFocusOrientation | undefined;
     dir?: "ltr" | "rtl" | undefined;
     loop?: boolean | undefined;
+    /** Test visibility on demand when it depends on an item’s DOM ancestors. */
+    isVisible?: ((item: T) => boolean) | undefined;
   } = {},
 ) {
   const orientation = options.orientation ?? "both";
   const dir = options.dir ?? "ltr";
-  const enabledItems = items.filter((item) => !item.disabled);
-  if (!enabledItems.length) return undefined;
+  let step = 0;
+  if (key === "Home" || isForwardKey(key, orientation, dir)) step = 1;
+  else if (key === "End" || isBackwardKey(key, orientation, dir)) step = -1;
+  if (!step) return undefined;
 
-  if (key === "Home") return enabledItems[0]?.key;
-  if (key === "End") return enabledItems.at(-1)?.key;
-
-  let direction = 0;
-  if (isForwardKey(key, orientation, dir)) direction = 1;
-  else if (isBackwardKey(key, orientation, dir)) direction = -1;
-  if (direction === 0) return undefined;
-
-  const currentIndex = enabledItems.findIndex((item) => item.key === currentKey);
-  if (currentIndex === -1) {
-    return direction > 0 ? enabledItems[0]?.key : enabledItems.at(-1)?.key;
-  }
-  const nextIndex = currentIndex + direction;
-
-  if (nextIndex >= 0 && nextIndex < enabledItems.length) return enabledItems[nextIndex]?.key;
-  if (!options.loop) return enabledItems[currentIndex]?.key;
-  return direction > 0 ? enabledItems[0]?.key : enabledItems.at(-1)?.key;
+  const enabled = (item: T) => !item.disabled && (!options.isVisible || options.isVisible(item));
+  const edge = step > 0 ? 0 : items.length - 1;
+  const scan = (start: number) => {
+    for (let i = start; i >= 0 && i < items.length; i += step) {
+      const item = items[i]!;
+      if (enabled(item)) return item.key;
+    }
+  };
+  if (key === "Home" || key === "End" || currentKey === undefined) return scan(edge);
+  const index = items.findIndex((item) => item.key === currentKey && enabled(item));
+  if (index < 0) return scan(edge);
+  const next = scan(index + step);
+  if (next !== undefined) return next;
+  if (options.loop) return scan(edge);
+  return currentKey;
 }

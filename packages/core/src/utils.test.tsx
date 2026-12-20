@@ -489,3 +489,19 @@ describe("useFocusRing", () => {
     unmount();
   });
 });
+
+it("checks visibility only up to the next enabled target, including after wrapping", () => {
+  const items = [
+    { key: "a" },
+    { key: "b", disabled: true },
+    { key: "c" },
+    { key: "d" },
+    { key: "e" },
+  ];
+  const isVisible = vi.fn((item: { key: string }) => item.key !== "c");
+  const options = { isVisible, loop: true };
+  expect(getRovingFocusTarget(items, "a", "ArrowDown", options)).toBe("d");
+  expect(isVisible.mock.calls.map(([item]) => item.key)).toEqual(["a", "c", "d"]);
+  expect(getRovingFocusTarget(items, "e", "ArrowDown", options)).toBe("a");
+  expect(getRovingFocusTarget(items, "c", "ArrowUp", options)).toBe("e");
+});

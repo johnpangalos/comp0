@@ -1,4 +1,4 @@
-import { act, Fragment } from "react";
+import { act, Fragment, Profiler } from "react";
 import { describe, expect, it, vi } from "vitest";
 import {
   Autocomplete,
@@ -583,4 +583,82 @@ describe("Autocomplete with a ListBox", () => {
     await user.keyboard("{ArrowDown}");
     expect(input.getAttribute("aria-activedescendant")).toBe("vue-option");
   });
+});
+
+it("rechecks hidden ancestors during navigation without a collection change", async () => {
+  const { container, user, getByRole } = setup(
+    <Autocomplete>
+      <SearchField>
+        <SearchFieldInput aria-label="City" />
+      </SearchField>
+      <ListBox aria-label="Cities">
+        <ListBoxOption value="a">A</ListBoxOption>
+        <ListBoxOption value="b" disabled>
+          B
+        </ListBoxOption>
+        <div hidden>
+          <ListBoxOption value="c">C</ListBoxOption>
+        </div>
+        <ListBoxOption value="d">D</ListBoxOption>
+      </ListBox>
+    </Autocomplete>,
+  );
+  const input = getByRole("searchbox");
+  await user.click(input);
+  await user.keyboard("{ArrowDown}{ArrowDown}");
+  expect(input.getAttribute("aria-activedescendant")).toBe(getByRole("option", { name: "D" }).id);
+  container.querySelector("div[hidden]")!.removeAttribute("hidden");
+  await user.keyboard("{ArrowUp}");
+  expect(input.getAttribute("aria-activedescendant")).toBe(getByRole("option", { name: "C" }).id);
+  expect(document.activeElement).toBe(input);
+});
+
+it("applies the current query when switching between app and local filtering", async () => {
+  const options = <CityOptions />;
+  const matches = (label: string, query: string) => label.includes(query);
+  function search(local: boolean) {
+    return (
+      <Autocomplete filter={local ? matches : undefined}>
+        <SearchField>
+          <SearchFieldInput aria-label="City" />
+        </SearchField>
+        {options}
+      </Autocomplete>
+    );
+  }
+  const { container, user, rerender, getAllByRole } = setup(search(false));
+  const input = container.querySelector("input")!;
+  await user.type(input, "York");
+  expect(getAllByRole("option")).toHaveLength(2);
+  rerender(search(true));
+  expect(getAllByRole("option").map((item) => item.textContent)).toEqual(["NYC"]);
+  rerender(search(false));
+  expect(getAllByRole("option")).toHaveLength(2);
+  await user.keyboard("{ArrowDown}");
+  expect(input.getAttribute("aria-activedescendant")).toBe(getAllByRole("option")[0]!.id);
+  expect(input.value).toBe("York");
+});
+
+it("leaves stable options untouched when only the externally filtered query changes", () => {
+  const committed = vi.fn();
+  const results = (
+    <ListBox aria-label="Results">
+      <Profiler id="options" onRender={committed}>
+        <ListBoxOption value="a">Alpha</ListBoxOption>
+      </Profiler>
+    </ListBox>
+  );
+  const search = (inputValue: string) => (
+    <Autocomplete inputValue={inputValue}>
+      <SearchField>
+        <SearchFieldInput aria-label="Search" />
+      </SearchField>
+      {results}
+    </Autocomplete>
+  );
+  const { rerender, getByRole } = setup(search("a"));
+  committed.mockClear();
+  rerender(search("al"));
+  expect((getByRole("searchbox") as HTMLInputElement).value).toBe("al");
+  expect(committed).not.toHaveBeenCalled();
 });

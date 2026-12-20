@@ -87,6 +87,14 @@ export function TagPicker({
   // Share the duplicate check's index with every option, including controlled updates.
   const selected = uniqueValues(selectedValues, value === undefined ? "defaultValue" : "value");
   if (defaultValue && defaultValue !== selectedValues) uniqueValues(defaultValue, "defaultValue");
+  // Options only care about membership. A parent can recreate or reorder the
+  // array without changing the visible results. Forms still use the ordered array.
+  const [membership, setMembership] = useState(selected);
+  if (
+    membership !== selected &&
+    (membership.size !== selected.size || selectedValues.some((key) => !membership.has(key)))
+  )
+    setMembership(selected);
   const [queryValue, setQuery, queryState] = useControllableState({
     value: inputValue,
     defaultValue: defaultInputValue ?? "",
@@ -189,7 +197,7 @@ export function TagPicker({
       >
         <TagPickerContext
           value={{
-            selected,
+            selected: membership,
             disabled: resolvedDisabled,
             form,
             inputRef,

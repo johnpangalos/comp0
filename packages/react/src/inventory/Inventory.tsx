@@ -86,14 +86,13 @@ export function Inventory({
     if (event.defaultPrevented) return;
     const target = event.target instanceof HTMLElement ? event.target : null;
     if (!target) return;
-    const items = [...event.currentTarget.children].filter(
-      (element): element is HTMLLIElement =>
-        element instanceof HTMLLIElement && element.dataset["value"] !== undefined,
-    );
-    const item = items.find((candidate) => candidate.contains(target));
-    if (!item) return;
+    const key = event.key;
+    if (key !== "Tab" && !isInventoryDirection(key)) return;
+    let item: HTMLElement | null = target;
+    while (item && item.parentElement !== event.currentTarget) item = item.parentElement;
+    if (!(item instanceof HTMLLIElement) || item.dataset["value"] === undefined) return;
 
-    if (event.key === "Tab") {
+    if (key === "Tab") {
       const focusables = inventoryItemFocusables(item);
       if (event.shiftKey && target === item) return;
       const destination = inventoryTabTarget(focusables, target, event.shiftKey);
@@ -107,15 +106,15 @@ export function Inventory({
     if (target !== item || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
       return;
     }
-    if (!isInventoryDirection(event.key)) return;
-    const currentValue = item.dataset["value"];
-    if (currentValue === undefined) return;
-    const nextValue = findInventoryNeighbor(layout, currentValue, event.key);
-    const next = items.find((candidate) => candidate.dataset["value"] === nextValue);
-    if (!nextValue || !next) return;
-    event.preventDefault();
-    focus.set(nextValue);
-    next.focus();
+    const nextValue = findInventoryNeighbor(layout, item.dataset["value"], key);
+    if (!nextValue) return;
+    for (const next of event.currentTarget.children) {
+      if (!(next instanceof HTMLLIElement) || next.dataset["value"] !== nextValue) continue;
+      event.preventDefault();
+      focus.set(nextValue);
+      next.focus();
+      return;
+    }
   };
 
   const Part = partElement(as, "ol");

@@ -24,7 +24,7 @@ import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { useIsTabStop } from "../internal/tab-stop.js";
 import {
   resolveAutocompleteItemText,
-  useAutocompleteContext,
+  useAutocompleteOptionContext,
 } from "../autocomplete/autocomplete-shared.js";
 import { useListBoxContext } from "./list-box-shared.js";
 
@@ -43,7 +43,7 @@ function ListBoxOptionPart({
   ...props
 }: ListBoxOptionProps) {
   const warn = useWarnOnce();
-  const autocomplete = useAutocompleteContext();
+  const autocomplete = useAutocompleteOptionContext();
   const listBox = useListBoxContext("ListBoxOption");
   const { collection } = listBox;
   const generatedId = useId().replace(/:/g, "");
@@ -62,8 +62,7 @@ function ListBoxOptionPart({
   if (label === undefined && renderedText.text) label = renderedText.text;
   if (label === undefined) label = ariaLabel ?? value;
   if (
-    autocomplete?.hasFilter &&
-    autocomplete.inputValue &&
+    autocomplete?.query &&
     textValue === undefined &&
     !crawledLabel &&
     !renderedText.text &&
@@ -221,7 +220,7 @@ function CollectedListBoxOption({
   children,
   ...props
 }: ListBoxOptionProps) {
-  const autocomplete = useAutocompleteContext();
+  const autocomplete = useAutocompleteOptionContext();
   const listBox = useListBoxContext("ListBoxOption");
   // The text the real option filters on in its first render, before it can crawl its element.
   let label = textValue;
