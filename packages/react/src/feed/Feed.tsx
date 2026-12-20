@@ -2,8 +2,12 @@ import { useCollectionBatch } from "../internal/collection-batch.js";
 import { useLayoutEffect, type ComponentProps, type KeyboardEvent } from "react";
 import { dataAttr, useCollection } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
-import { useStoreSelector, useValueStore } from "../internal/value-store.js";
-import { FeedContext, firstFocusableAfter, firstFocusableBefore } from "./feed-shared.js";
+import {
+  type Article,
+  FeedContext,
+  firstFocusableAfter,
+  firstFocusableBefore,
+} from "./feed-shared.js";
 
 export type FeedProps = ComponentProps<"div"> &
   AsProp & {
@@ -22,29 +26,24 @@ export type FeedProps = ComponentProps<"div"> &
  */
 export function Feed({ as, busy, total, onKeyDown, ...props }: FeedProps) {
   const schedule = useCollectionBatch();
-  const collection = useCollection();
-  const positions = useValueStore<ReadonlyMap<string, number>>(new Map());
-  const size = useStoreSelector(positions, (order) => total ?? order.size);
-  // A fixed total means appending an article leaves every earlier article alone.
-  // Read order after keyed moves too, which React can commit without touching refs.
+  const collection = useCollection<Article>();
+  // A child can attach without rendering Feed. Keyed moves can also change the
+  // order without touching a single ref, so check it after children change too.
   useLayoutEffect(() => {
     const syncOrder = () => {
       const articles = collection.items();
-      const previous = positions.get();
-      if (
-        articles.length !== previous.size ||
-        articles.some((article, i) => previous.get(article.key) !== i + 1)
-      ) {
-        positions.set(new Map(articles.map((article, i) => [article.key, i + 1])));
+      const size = total ?? articles.length;
+      for (let index = 0; index < articles.length; index++) {
+        articles[index]!.place(index + 1, size);
       }
     };
     syncOrder();
     return collection.subscribe(() => schedule(syncOrder));
-  }, [collection, schedule, positions, props.children]);
+  }, [collection, schedule, total, props.children]);
 
   const Part = partElement(as, "div");
   return (
-    <FeedContext value={{ collection, positions, size }}>
+    <FeedContext value={collection}>
       <Part
         {...props}
         role="feed"

@@ -11,7 +11,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@comp0/react";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, memo, useEffect, useRef, useState } from "react";
 
 const initialCode = `type User = { name: string };
 type GreetingOptions = { excited: boolean };
@@ -78,7 +78,9 @@ export function Example() {
   return <DiagnosticsEditor />;
 }
 
-function DiagnosticsEditor() {
+// Keep the token spans and their refs stable on unrelated parent updates
+// when this example is copied into an uncompiled app (PERFORMANCE.md).
+const DiagnosticsEditor = memo(function DiagnosticsEditor() {
   const [source, setSource] = useState(initialCode);
   const [symbolHover, setSymbolHover] = useState<SymbolHover | null>(null);
   const [hoverAnnouncement, setHoverAnnouncement] = useState("");
@@ -406,4 +408,4 @@ function DiagnosticsEditor() {
       </div>
     </TextField>
   );
-}
+});

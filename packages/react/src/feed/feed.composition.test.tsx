@@ -1,4 +1,4 @@
-import { Profiler, act } from "react";
+import { Fragment, Profiler, act, useState, type ComponentProps } from "react";
 import { describe, expect, it } from "vitest";
 import { render, setup } from "../../test/render.js";
 import { Feed, type FeedProps } from "./Feed.js";
@@ -160,4 +160,98 @@ it("leaves existing articles alone for fixed totals and updates positions on key
   rerender(<Feed aria-label="News">{articles.slice(1)}</Feed>);
   expect(items[0]!.getAttribute("aria-setsize")).toBe("2");
   expect(items[0]!.getAttribute("aria-posinset")).toBe("2");
+});
+
+it("updates the inferred total without rendering earlier native articles", () => {
+  const renders = new Set<string>();
+  const posts = ["a", "b", "c"].map((key) => (
+    <Profiler id={key} key={key} onRender={(id) => renders.add(id)}>
+      <FeedArticle>{key}</FeedArticle>
+    </Profiler>
+  ));
+  const feed = (count: number, total?: number) => (
+    <Feed aria-label="Posts" total={total}>
+      {posts.slice(0, count)}
+    </Feed>
+  );
+  const { container, rerender } = setup(feed(2));
+  renders.clear();
+  rerender(feed(3));
+  expect(renders).toEqual(new Set(["c"]));
+  const sizes = () =>
+    [...container.querySelectorAll("article")].map((el) => el.getAttribute("aria-setsize"));
+  expect(sizes()).toEqual(["3", "3", "3"]);
+  rerender(feed(2, 50));
+  expect(sizes()).toEqual(["50", "50"]);
+  rerender(feed(1));
+  expect(sizes()).toEqual(["1"]);
+});
+
+it("respects changing explicit metadata and returns to automatic numbering", () => {
+  const view = (manual: boolean) => (
+    <Feed aria-label="Posts">
+      <FeedArticle
+        as="section"
+        aria-posinset={manual ? 4 : undefined}
+        aria-setsize={manual ? 30 : undefined}
+      >
+        Post
+      </FeedArticle>
+    </Feed>
+  );
+  const { container, rerender } = setup(view(false));
+  const article = container.querySelector("section")!;
+  rerender(view(true));
+  expect(article.getAttribute("aria-posinset")).toBe("4");
+  expect(article.getAttribute("aria-setsize")).toBe("30");
+  rerender(view(false));
+  expect(article.getAttribute("aria-posinset")).toBe("1");
+  expect(article.getAttribute("aria-setsize")).toBe("1");
+});
+
+it("delivers positions to custom parts and Fragment after a child-only insertion", async () => {
+  function Post(props: ComponentProps<"article">) {
+    return (
+      <article {...props} data-number={props["aria-posinset"]} data-count={props["aria-setsize"]} />
+    );
+  }
+  function Posts() {
+    const [more, setMore] = useState(false);
+    return (
+      <>
+        <button type="button" onClick={() => setMore(!more)}>
+          Toggle
+        </button>
+        {more && <FeedArticle>First</FeedArticle>}
+        <FeedArticle as={Post}>Custom</FeedArticle>
+        <FeedArticle as={Fragment}>
+          <Post>Slotted</Post>
+        </FeedArticle>
+      </>
+    );
+  }
+  const { container, user } = setup(
+    <Feed aria-label="Posts">
+      <Posts />
+    </Feed>,
+  );
+  const counts = () =>
+    [...container.querySelectorAll<HTMLElement>("[data-number]")].map((el) => [
+      el.dataset.number,
+      el.dataset.count,
+    ]);
+  expect(counts()).toEqual([
+    ["1", "2"],
+    ["2", "2"],
+  ]);
+  await user.click(container.querySelector("button")!);
+  expect(counts()).toEqual([
+    ["2", "3"],
+    ["3", "3"],
+  ]);
+  await user.click(container.querySelector("button")!);
+  expect(counts()).toEqual([
+    ["1", "2"],
+    ["2", "2"],
+  ]);
 });

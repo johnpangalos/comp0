@@ -29,6 +29,44 @@ describe("createCollection", () => {
     expect(collection.get("b")?.textValue).toBe("Bravo");
   });
 
+  it("handles dense ordered and shuffled siblings without a comparison sort", () => {
+    const list = elements(40);
+    const collection = createCollection();
+    for (const [i, element] of list.entries()) {
+      collection.register({ key: String(i), element, textValue: "" });
+    }
+    const compare = vi.spyOn(Node.prototype, "compareDocumentPosition");
+    try {
+      const original = collection.items();
+      expect(collection.items()).toBe(original);
+      expect(compare).not.toHaveBeenCalled();
+      const shuffled = [...list.slice(17), ...list.slice(0, 17)];
+      document.body.append(...shuffled);
+      const sorted = collection.items();
+      expect(compare.mock.calls.length).toBeLessThanOrEqual(1);
+      expect(sorted.map((item) => item.element)).toEqual(shuffled);
+      expect(original.map((item) => item.element)).toEqual(list);
+    } finally {
+      compare.mockRestore();
+    }
+  });
+
+  it("keeps all keys for nested, sparse and shared elements", () => {
+    const nodes = elements(20);
+    const collection = createCollection();
+    const add = (key: string, element: HTMLElement) =>
+      collection.register({ key, textValue: key, element });
+    add("last", nodes[19]!);
+    add("first", nodes[15]!);
+    const keys = () => collection.items().map((item) => item.key);
+    expect(keys()).toEqual(["first", "last"]);
+    add("same", nodes[15]!);
+    document.body.prepend(nodes[19]!);
+    expect(keys()).toEqual(["last", "first", "same"]);
+    nodes[15]!.append(nodes[19]!);
+    expect(keys()).toEqual(["first", "same", "last"]);
+  });
+
   it("re-sorts a cached order after elements move without re-registering", () => {
     const [first, second] = elements(2);
     const collection = createCollection();

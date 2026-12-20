@@ -74,25 +74,18 @@ export function getMoveProposal(
   const sourceIndex = sourceValues.indexOf(source.value);
   if (sourceIndex < 0) return null;
 
-  const destination = targetValues.filter((value) => value !== source.value);
+  const next = cloneOrder(order);
+  next[source.list]!.splice(sourceIndex, 1);
+  const destination = next[target.list]!;
   let targetIndex = destination.length;
   if (target.value !== null) {
     const anchorIndex = destination.indexOf(target.value);
     if (anchorIndex < 0) return null;
     targetIndex = target.edge === "before" ? anchorIndex : anchorIndex + 1;
   }
+  if (source.list === target.list && targetIndex === sourceIndex) return null;
   const before = destination[targetIndex] ?? null;
   destination.splice(targetIndex, 0, source.value);
-
-  const next = cloneOrder(order);
-  if (source.list === target.list) {
-    const unchanged = destination.every((value, index) => value === sourceValues[index]);
-    if (unchanged) return null;
-    next[source.list] = destination;
-  } else {
-    next[source.list] = sourceValues.filter((value) => value !== source.value);
-    next[target.list] = destination;
-  }
 
   return {
     next,
@@ -145,32 +138,30 @@ export function currentPosition(
  * list; Left and Right visit the neighboring list, starting at the same
  * position and fanning outward.
  */
-export function keyboardCandidates(
+export function* keyboardCandidates(
   order: GridListOrder,
   source: GridListGroupSource,
   current: ListPosition,
   direction: "up" | "down" | "left" | "right",
 ) {
-  const candidates: ListPosition[] = [];
   if (direction === "up" || direction === "down") {
     const last = destinationValues(order, current.list, source.value).length;
     const step = direction === "up" ? -1 : 1;
     for (let next = current.position + step; next >= 0 && next <= last; next += step) {
-      candidates.push({ list: current.list, position: next });
+      yield { list: current.list, position: next };
     }
-    return candidates;
+    return;
   }
   const listNames = Object.keys(order);
   const nextList = listNames[listNames.indexOf(current.list) + (direction === "left" ? -1 : 1)];
-  if (nextList === undefined) return candidates;
+  if (nextList === undefined) return;
   const last = destinationValues(order, nextList, source.value).length;
   const preferred = Math.min(current.position, last);
-  candidates.push({ list: nextList, position: preferred });
+  yield { list: nextList, position: preferred };
   for (let offset = 1; offset <= last; offset += 1) {
     const above = preferred - offset;
     const below = preferred + offset;
-    if (above >= 0) candidates.push({ list: nextList, position: above });
-    if (below <= last) candidates.push({ list: nextList, position: below });
+    if (above >= 0) yield { list: nextList, position: above };
+    if (below <= last) yield { list: nextList, position: below };
   }
-  return candidates;
 }

@@ -1,15 +1,12 @@
-import { type ValueStore } from "../internal/value-store.js";
-import { type Collection } from "@comp0/core";
+import { type Collection, type CollectionItem } from "@comp0/core";
 import { createRequiredContext } from "../internal/context.js";
 import { FOCUSABLE_SELECTOR } from "../internal/focusable.js";
 
-type FeedContextValue = {
-  collection: Collection;
-  positions: ValueStore<ReadonlyMap<string, number>>;
-  size: number | undefined;
+export type Article = CollectionItem & {
+  place: (position: number, size: number) => void;
 };
 
-export const [FeedContext, useFeedContext] = createRequiredContext<FeedContextValue>("Feed");
+export const [FeedContext, useFeedContext] = createRequiredContext<Collection<Article>>("Feed");
 
 /** Visible focusable elements in the document outside the feed itself. */
 function focusablesOutside(feed: HTMLElement) {

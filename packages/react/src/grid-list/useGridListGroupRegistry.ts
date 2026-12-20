@@ -20,7 +20,9 @@ export type RegisteredRow = CollectionItem & {
 export function useGridListGroupRegistry(order: GridListOrder, children: ReactNode) {
   const lists = useCollection<RegisteredList>();
   const rows = useCollection<RegisteredRow>();
-  const [listLabels, setListLabels] = useState<Record<string, string>>({});
+  const [listLabels, setListLabels] = useState<Record<string, string>>(() =>
+    Object.fromEntries(Object.keys(order).map((name) => [name, name])),
+  );
   const listLabelsRef = useRef(listLabels);
   listLabelsRef.current = listLabels;
 
@@ -34,9 +36,8 @@ export function useGridListGroupRegistry(order: GridListOrder, children: ReactNo
   }, [children, lists, order]);
 
   // Stable identity keeps every row ref attached while the group moves a drop preview.
-  return useMemo(
+  const registry = useMemo(
     () => ({
-      listLabel: (name: string) => listLabels[name] ?? name,
       /** The list's name read from the DOM now, rather than from the last rendered snapshot. */
       liveListLabel: (name: string) => resolveListLabel(name, lists.get(name)?.element),
       row: (value: string) => rows.get(value),
@@ -107,6 +108,12 @@ export function useGridListGroupRegistry(order: GridListOrder, children: ReactNo
         }
       },
     }),
-    [lists, rows, listLabels],
+    [lists, rows],
+  );
+  // Only label readers should update when an observer sees a rename. Keep
+  // this context dependency stable across preview changes (PERFORMANCE.md).
+  return useMemo(
+    () => ({ ...registry, listLabel: (name: string) => listLabels[name] ?? name }),
+    [registry, listLabels],
   );
 }

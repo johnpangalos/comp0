@@ -29,9 +29,12 @@ export function useGridListMoveTransaction(options: {
   const [focusRequest, setFocusRequest] = useState<GridListFocusRequest | null>(null);
   const pendingMoveRef = useRef<PendingMove | null>(null);
 
+  // An owner accepting in the same commit needs no intermediate disabled
+  // state on every move button. The event lock still covers reentrant input.
+  const accepted = pendingMove !== null && ordersMatch(order, pendingMove.proposal.next);
   useLayoutEffect(() => {
     if (!pendingMove) return;
-    if (ordersMatch(order, pendingMove.proposal.next)) {
+    if (accepted) {
       const { move, next } = pendingMove.proposal;
       announce(
         gridListMessages.movedToList(
@@ -58,7 +61,7 @@ export function useGridListMoveTransaction(options: {
     if (pending && ordersMatch(order, pendingMove.sourceOrder)) return;
     pendingMoveRef.current = null;
     setPendingMove(null);
-  }, [pending, pendingMove, order]);
+  }, [accepted, pending, pendingMove, order]);
 
   useLayoutEffect(() => {
     if (!focusRequest) return;
@@ -75,7 +78,7 @@ export function useGridListMoveTransaction(options: {
 
   return {
     focusRequest,
-    movePending: pending || pendingMove !== null,
+    movePending: pending || (pendingMove !== null && !accepted),
     /** Whether a move is already waiting on its owner. */
     locked: () => pending || pendingMoveRef.current !== null,
     acknowledgeFocusRequest(request: GridListFocusRequest) {

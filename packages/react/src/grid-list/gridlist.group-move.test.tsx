@@ -12,6 +12,26 @@ import {
 } from "./GridListReorderGroup.js";
 
 describe("grid list reorder group move controls", () => {
+  it("keeps other move buttons enabled throughout a synchronously accepted transfer", async () => {
+    const { container, user } = setup(
+      <GroupedLists initial={{ todo: ["a", "b"], done: [] }} spy={vi.fn()} />,
+    );
+    const [move, other] = container.querySelectorAll<HTMLButtonElement>(
+      "[data-comp0='grid-list-move-button']",
+    );
+    const changes: MutationRecord[] = [];
+    const observer = new MutationObserver((records) => changes.push(...records));
+    observer.observe(other!, { attributeFilter: ["aria-disabled", "disabled"] });
+    try {
+      await user.click(move!);
+      expect(container.querySelector("[aria-label='done'] [data-value='a']")).toBeTruthy();
+      expect(other!.isConnected).toBe(true);
+      expect([...changes, ...observer.takeRecords()]).toHaveLength(0);
+    } finally {
+      observer.disconnect();
+    }
+  });
+
   it("accepts a drop on an empty list and exposes its root preview", () => {
     const spy = vi.fn();
     const { container } = render(

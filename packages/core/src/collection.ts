@@ -51,11 +51,32 @@ export function sortByDocumentPosition<TItem extends { element: Element | null }
   });
 }
 
+// After a keyed shuffle, index a flat list in one sibling walk. Bound the walk
+// by the number of entries so a small collection in a long document stays cheap.
+function orderSiblings<TItem extends CollectionItem<Element>>(items: TItem[]) {
+  const parent = items[0]?.element?.parentNode;
+  if (!parent) return;
+  const byElement = new Map<Element, TItem>();
+  for (const item of items) {
+    if (item.element?.parentNode !== parent) return;
+    byElement.set(item.element, item);
+  }
+  if (byElement.size !== items.length) return;
+  const ordered: TItem[] = [];
+  let remaining = 2 * items.length;
+  for (let node = parent.firstElementChild; node && remaining > 0; node = node.nextElementSibling) {
+    remaining--;
+    const item = byElement.get(node);
+    if (item) ordered.push(item);
+    if (ordered.length === items.length) return ordered;
+  }
+}
+
 function inDocumentOrder(items: readonly { element: Element | null }[]) {
   for (let index = 1; index < items.length; index += 1) {
     const previous = items[index - 1]?.element;
     const next = items[index]?.element;
-    if (!previous || !next) continue;
+    if (!previous || !next || previous.nextElementSibling === next) continue;
     if (previous.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_PRECEDING) return false;
   }
   return true;
@@ -107,9 +128,11 @@ export function createCollection<
     items() {
       // Keyed reorders move existing elements without re-registering them, so a cached order
       // is re-validated (linear) before it is reused.
-      if (!sorted || !inDocumentOrder(sorted)) {
-        sorted = sortByDocumentPosition([...registry.values()]);
-      }
+      // Registration usually follows DOM order. Check forward before sorting, since
+      // comparing each sibling to its predecessor can walk the whole prefix in Chromium.
+      sorted ??= [...registry.values()];
+      if (!inDocumentOrder(sorted))
+        sorted = orderSiblings(sorted) ?? sortByDocumentPosition(sorted);
       return sorted;
     },
     enabledItems() {

@@ -399,3 +399,29 @@ The per-item subscriptions cost time on some mounts. Mounting the 500 image anno
 Across 17 chart types with 150 values, stable plot and table children, and a new array containing the same immutable entries in order, the median speedup was 32×. All 17 exceeded 10× on that operation. With one entry edited the median was 1.18×, and with records recreated it was 1.41×. BarChart went from 0.67 to 0.03 ms for a copy and 1.30 to 1.27 ms for an edit. Each sample checked the rendered SVG and table markup, including that edits changed the output.
 
 In an earlier ModelReview audit, rebuilding the scene for an unrelated parent update cost about 13 ms without the React Compiler. The example now keeps the scene stable while the view is unchanged. In the paired release run an update took 19.18 and 1.06 ms without the compiler. With the compiler both were under 0.06 ms. The compiled diagnostics editor example went from 0.78 to 0.015 ms on a parent update, while the uncompiled example went from 0.79 to 0.91 ms.
+
+## next.36 compared with next.35
+
+The packaged libraries ran in separate production pages in headless Chromium 160.0.8195.7. Each case warmed both pages, alternated their order and used the median of the listed pairs on a shared machine. Times in milliseconds include layout and exclude paint and user pauses.
+
+| Operation                                                 | Pairs | next.35 | next.36 |
+| --------------------------------------------------------- | ----: | ------: | ------: |
+| Append to 1,000 articles, fixed total                     |    11 |    3.83 |    0.84 |
+| Append to 1,000 articles, inferred total                  |    11 |    6.70 |    1.02 |
+| Append to 4,000 articles, fixed total                     |     7 |   41.43 |    3.11 |
+| Append to 4,000 articles, inferred total                  |     7 |   51.98 |    4.05 |
+| Shuffle 1,500 articles                                    |     9 |    29.8 |    11.6 |
+| Mount a standalone GridList with 1,000 drag handles       |    25 |    38.8 |    33.9 |
+| Mount a two-column board with 1,000 rows                  |     9 |    82.4 |    66.7 |
+| Drag across that board and apply the new order            |     9 |    65.4 |    54.9 |
+| Apply the drop alone                                      |     9 |    35.2 |    32.0 |
+| Complete a keyboard move in a 500-row board               |     9 |    24.2 |    20.3 |
+| Apply a drop with a custom restriction in a 500-row board |     9 |    21.3 |    12.3 |
+
+The collection checks document order going forward. Sorting adjacent rows in the opposite direction can make Chromium walk all preceding siblings for every comparison. Shuffled siblings use a bounded forward walk, with the general sort available for nested, sparse or shared elements.
+
+Feed samples append twelve articles with stable earlier children, averaging the last ten updates. The fixed total includes the twelve new articles. With an inferred total, every existing article needs a new `aria-setsize`. In `pnpm bench list-and-feed`, updating 1,000 native articles took two commits and 59.6 ms in development. Updating just the changed accessible attributes during registration and order synchronization took one commit and 1.4 ms. This is the measured exception for native FeedArticle metadata. Explicit values remain consumer-owned. Custom components and Fragment receive computed values through React.
+
+Standalone mount measurements check one tab stop and all handles before any input. A separate 25-pair comparison with next.34 took 37.4 and 31.2 ms respectively. The board uses column keys as accessible names. Stable registration callbacks keep label changes separate from row registration. An immediately accepted move skips a transient disabled state on every move button. The full drag includes the start, twelve previews and the accepted reorder. Small individual steps varied in both directions. Starting a 500-row drag rose from 0.7 to 1.0 ms.
+
+In the diagnostics editor example, an unrelated parent update with the consumer compiler disabled took 0.465 and 0.010 ms across seven pairs. With compilation enabled both medians were at most 0.015 ms. These measurements exclude typing and syntax changes.

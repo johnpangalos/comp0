@@ -108,14 +108,14 @@ describe("group order arithmetic", () => {
 
   it("lists keyboard candidates nearest first", () => {
     const here = { list: "todo", position: 1 };
-    expect(keyboardCandidates(order, source("todo", "b"), here, "up")).toEqual([
+    expect([...keyboardCandidates(order, source("todo", "b"), here, "up")]).toEqual([
       { list: "todo", position: 0 },
     ]);
-    expect(keyboardCandidates(order, source("todo", "b"), here, "down")).toEqual([
+    expect([...keyboardCandidates(order, source("todo", "b"), here, "down")]).toEqual([
       { list: "todo", position: 2 },
     ]);
-    expect(keyboardCandidates(order, source("todo", "b"), here, "left")).toEqual([]);
-    expect(keyboardCandidates(order, source("todo", "b"), here, "right")).toEqual([
+    expect([...keyboardCandidates(order, source("todo", "b"), here, "left")]).toEqual([]);
+    expect([...keyboardCandidates(order, source("todo", "b"), here, "right")]).toEqual([
       { list: "done", position: 1 },
       { list: "done", position: 0 },
     ]);
