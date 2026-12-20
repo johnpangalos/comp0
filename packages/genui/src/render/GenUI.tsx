@@ -104,20 +104,30 @@ export function GenUI({
   const caller = useMemo(() => toolCaller(call), [call]);
   const store = provided ?? ownStore;
   const shown = useStreamingResponse(response, streaming);
-  const known = Object.keys(initialState ?? {});
   const blank = shown === null || shown === undefined || shown === "";
   // Retain closed children across frames, then release the parser and its source text.
   const validatePrefix = useMemo(() => {
     if (streaming && catalog === defaultCatalog) return createStreamValidator();
     return undefined;
   }, [streaming, catalog]);
-  let validated = emptyResponse;
-  if (!blank) {
-    if (validatePrefix && typeof shown === "string") {
-      validated = validatePrefix(shown);
-    } else {
-      validated = validateResponse(shown, { catalog, complete: !streaming, known });
-    }
+  let text: string | undefined;
+  if (typeof shown === "string" && catalog === defaultCatalog && (streaming || !initialState)) {
+    text = shown;
+  }
+  // Revalidating 500 unchanged text nodes costs ~2.6 ms per host render.
+  // Cache only built-in JSON with no external validation inputs.
+  const cached = useMemo(() => {
+    if (!text) return emptyResponse;
+    if (validatePrefix) return validatePrefix(text);
+    return validateResponse(text, { catalog: defaultCatalog, complete: true });
+  }, [text, validatePrefix]);
+  let validated = cached;
+  if (!blank && text === undefined) {
+    validated = validateResponse(shown, {
+      catalog,
+      complete: !streaming,
+      known: Object.keys(initialState ?? {}),
+    });
   }
 
   // A new inline callback each render neither resubscribes nor reports the same problems again.

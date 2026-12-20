@@ -316,3 +316,18 @@ describe("streaming a response", () => {
     expect(getByRole("textbox", { name: "Phone" })).toBeTruthy();
   });
 });
+
+it("revalidates identical JSON when the stream settles and when the host changes the catalog", () => {
+  const errors = vi.fn();
+  const response = JSON.stringify(text);
+  const { container, rerender } = renderResponse(response, { streaming: true, onError: errors });
+  rerender(<GenUI response={response} onError={errors} />);
+  expect(container.textContent).toBe("hi");
+  rerender(<GenUI response={response} catalog={[]} onError={errors} />);
+  expect(container.textContent).toBe("");
+  expect(errors).toHaveBeenCalledTimes(1);
+  rerender(<GenUI response={response} onError={errors} />);
+  expect(container.textContent).toBe("hi");
+  rerender(<GenUI response={JSON.stringify({ type: "Text", text: "bye" })} />);
+  expect(container.textContent).toBe("bye");
+});

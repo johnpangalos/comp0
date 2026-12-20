@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
-import { dataAttr, useControllableState } from "@comp0/core";
+import { dataAttr, useControllableState, useEventCallback } from "@comp0/core";
 import { Autocomplete, type AutocompleteProps } from "../autocomplete/Autocomplete.js";
 import { useFormReset } from "../internal/form-control-state.js";
 import { mayMoveFocus, useBusy } from "../internal/busy.js";
@@ -69,9 +69,9 @@ export function TagPicker({
   if (value !== undefined) assertUniqueValues(value, "value");
   assertUniqueValues(initialValue, "defaultValue");
   const inputRef = useRef<HTMLInputElement>(null);
-  // Options register their labels so tags and announcements keep a readable
-  // name after the option unmounts (selected options render nothing).
-  const [optionLabels, setOptionLabels] = useState<Record<string, string>>({});
+  // Only actions read labels. Keep names after unmount without copying all
+  // earlier entries or re-rendering the picker when results arrive.
+  const [optionLabels] = useState(() => new Map<string, string>());
   const [announcement, setAnnouncement] = useState("");
   // Add/remove actions reach function children, so they must not touch the input ref themselves; they ask for focus here instead.
   const [pendingAction, setPendingAction] = useState<{
@@ -94,12 +94,10 @@ export function TagPicker({
   const busy = useBusy();
 
   const registerOptionLabel = (tagValue: string, label: string) => {
-    setOptionLabels((current) =>
-      current[tagValue] === label ? current : { ...current, [tagValue]: label },
-    );
+    optionLabels.set(tagValue, label);
   };
 
-  const labelFor = (tagValue: string) => optionLabels[tagValue] ?? tagValue;
+  const labelFor = (tagValue: string) => optionLabels.get(tagValue) ?? tagValue;
 
   const addOption = (tagValue: string, label: string) => {
     if (resolvedDisabled) return;
@@ -118,6 +116,7 @@ export function TagPicker({
     setSelected([...selectedValues, tagValue]);
   };
 
+  const selectOption = useEventCallback(addOption);
   const add = (tagValue: string) => addOption(tagValue, labelFor(tagValue));
 
   const remove = (tagValue: string) => {
@@ -188,11 +187,11 @@ export function TagPicker({
       >
         <TagPickerContext
           value={{
-            ...state,
+            value: selectedValues,
             disabled: resolvedDisabled,
             form,
             inputRef,
-            addOption,
+            addOption: selectOption,
             registerOptionLabel,
           }}
         >

@@ -183,3 +183,32 @@ it("expands a folder without rendering the adjacent branch", async () => {
   expect(getByText("first").getAttribute("aria-expanded")).toBe("true");
   expect(getByText("second").getAttribute("aria-expanded")).toBe("false");
 });
+
+it("commits controlled button selection before child layout effects and refreshes handlers", async () => {
+  const observations: string[] = [];
+  function ReadButton({ value }: { value: string }) {
+    useLayoutEffect(() => {
+      observations.push(value + "/" + document.querySelector('[aria-pressed="true"]')?.textContent);
+    }, [value]);
+    return null;
+  }
+  const first = vi.fn();
+  const latest = vi.fn();
+  const buttons = (value: string, change: (selected: boolean) => void) => (
+    <ToggleButtonGroup value={value}>
+      {items.map((key) => (
+        <ToggleButton key={key} value={key} onChange={change}>
+          {key}
+        </ToggleButton>
+      ))}
+      <ReadButton value={value} />
+    </ToggleButtonGroup>
+  );
+  const { rerender, user, getByRole } = setup(buttons("first", first));
+  observations.length = 0;
+  rerender(buttons("second", latest));
+  expect(observations).toEqual(["second/second"]);
+  await user.click(getByRole("button", { name: "third" }));
+  expect(latest).toHaveBeenCalledWith(true);
+  expect(first).not.toHaveBeenCalled();
+});

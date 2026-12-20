@@ -29,14 +29,14 @@ export type TreeGridRowMetadata = {
 export type TreeGridContextValue = {
   activeKey: ValueStore<string>;
   selection: Selection;
-  open: ReadonlySet<string>;
-  rowMetadata: ReadonlyMap<string, TreeGridRowMetadata>;
+  open: Selection;
+  rowMetadata: ValueStore<ReadonlyMap<string, TreeGridRowMetadata>>;
   setActiveKey: (key: string) => void;
   setSelectedKey: (key: string) => void;
   toggleOpen: (value: string) => void;
   rows: Collection<TreeGridRowItem>;
   cells: Collection<TreeGridCellItem>;
-  keyForCell: (element: HTMLTableCellElement) => string | undefined;
+  cellKeys: WeakMap<HTMLTableCellElement, string>;
 };
 
 export const [TreeGridContext, useTreeGridContext, useOptionalTreeGridContext] =

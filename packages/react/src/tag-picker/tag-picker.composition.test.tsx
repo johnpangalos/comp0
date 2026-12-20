@@ -253,3 +253,33 @@ describe("tag picker composition", () => {
     expect(container.querySelectorAll("[role='row']")).toHaveLength(2);
   });
 });
+
+it("remembers a renamed option after results disappear without rendering the picker again", async () => {
+  const renders = vi.fn();
+  const picker = (label?: string) => (
+    <TagPicker defaultValue={["a"]}>
+      {({ remove }) => {
+        renders();
+        return (
+          <>
+            <button onClick={() => remove("a")}>Remove</button>
+            <ListBox aria-label="Results">
+              {label && <TagPickerOption value="a">{label}</TagPickerOption>}
+              <TagPickerOption value="b">Other</TagPickerOption>
+            </ListBox>
+          </>
+        );
+      }}
+    </TagPicker>
+  );
+  // Count production renders without StrictMode replay.
+  const { rerender, user, getByRole, container } = setup(picker("First"), document, {
+    strictMode: false,
+  });
+  expect(renders).toHaveBeenCalledTimes(1);
+  rerender(picker("Renamed"));
+  expect(renders).toHaveBeenCalledTimes(2);
+  rerender(picker());
+  await user.click(getByRole("button", { name: "Remove" }));
+  expect(container.querySelector("[aria-live]")?.textContent).toBe("Removed Renamed.");
+});

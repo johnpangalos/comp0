@@ -1,4 +1,4 @@
-import { act } from "react";
+import { act, Profiler } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { setup } from "../../test/render.js";
 import { pressKey } from "../../test/press-key.js";
@@ -265,4 +265,59 @@ describe("tree grid composition", () => {
     expect(rows[1]!.getAttribute("aria-disabled")).toBe("true");
     expect(rows[1]!.hasAttribute("tabindex")).toBe(false);
   });
+});
+
+it("updates just the changed branch and keeps a single stop when it collapses", async () => {
+  const renders = vi.fn();
+  const { container, user, getByText } = setup(
+    <TreeGrid aria-label="Files">
+      <TreeGridRowGroup>
+        <TreeGridRow value="folder">
+          <TreeGridCell>Folder</TreeGridCell>
+        </TreeGridRow>
+        <TreeGridRow value="leaf" parentValue="folder">
+          <TreeGridCell>Leaf</TreeGridCell>
+        </TreeGridRow>
+        <Profiler id="other" onRender={renders}>
+          <TreeGridRow value="other">
+            <TreeGridCell>Other</TreeGridCell>
+          </TreeGridRow>
+        </Profiler>
+      </TreeGridRowGroup>
+    </TreeGrid>,
+  );
+  const folder = getByText("Folder").closest("tr")!;
+  const leaf = getByText("Leaf").closest("tr")!;
+  act(() => folder.focus());
+  renders.mockClear();
+  await user.keyboard("{ArrowRight}");
+  expect(leaf.hidden).toBe(false);
+  await user.keyboard("{ArrowLeft}");
+  expect(leaf.hidden).toBe(true);
+  expect(renders).not.toHaveBeenCalled();
+  expect(container.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
+  expect(document.activeElement).toBe(folder);
+});
+
+it("navigates registered cells in their current order after a replacement", async () => {
+  const grid = (keys: string[]) => (
+    <TreeGrid aria-label="Files">
+      <TreeGridRowGroup>
+        <TreeGridRow value="row">
+          <TreeGridCell>First</TreeGridCell>
+          <td>Plain</td>
+          {keys.map((key) => (
+            <TreeGridCell key={key}>{key}</TreeGridCell>
+          ))}
+        </TreeGridRow>
+      </TreeGridRowGroup>
+    </TreeGrid>
+  );
+  const { rerender, user, getByText } = setup(grid(["A", "B"]));
+  act(() => getByText("First").focus());
+  rerender(grid(["B", "C"]));
+  await user.keyboard("{ArrowRight}");
+  expect(document.activeElement).toBe(getByText("B"));
+  await user.keyboard("{End}");
+  expect(document.activeElement).toBe(getByText("C"));
 });

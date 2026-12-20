@@ -73,25 +73,25 @@ export function CheckboxGroup({
         .map((item) => item.key),
   });
 
+  const change = (nextValue: string, selected: boolean) => {
+    setSelected((current) => {
+      if (selected) return [...new Set([...current, nextValue])];
+      return current.filter((item) => item !== nextValue);
+    });
+  };
+
+  const control = {
+    name,
+    form: props.form,
+    disabled,
+    collection,
+    onChange: change,
+  };
   const composedRef = useComposedRefs(fieldsetRef, ref);
   const Part = partElement(as, "fieldset");
   return (
     <FieldProvider value={fieldContext}>
-      <CheckboxGroupContext
-        value={{
-          name,
-          form: props.form,
-          selection,
-          disabled,
-          collection,
-          onChange(nextValue, selected) {
-            setSelected((current) => {
-              if (selected) return [...new Set([...current, nextValue])];
-              return current.filter((item) => item !== nextValue);
-            });
-          },
-        }}
-      >
+      <CheckboxGroupContext value={{ selection, control }}>
         <Part
           {...props}
           ref={composedRef}

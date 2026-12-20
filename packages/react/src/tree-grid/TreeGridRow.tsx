@@ -36,9 +36,9 @@ export function TreeGridRow({
   const treeGrid = useTreeGridContext("TreeGridRow");
   const { rows } = treeGrid;
   const resolvedDisabled = Boolean(disabled);
-  const metadata = value ? treeGrid.rowMetadata.get(value) : undefined;
+  const metadata = useStoreSelector(treeGrid.rowMetadata, (rows) => rows.get(value ?? ""));
   const selected = useSelected(treeGrid.selection, value || undefined);
-  const open = Boolean(value && treeGrid.open.has(value));
+  const open = useSelected(treeGrid.open, value);
   const rowRef = useRef<HTMLTableRowElement | null>(null);
   const composedRef = useComposedRefs(rowRef, ref);
   const rowHidden = Boolean(hidden);
@@ -119,7 +119,7 @@ export function TreeGridRow({
           }
           const target = event.target instanceof HTMLElement ? event.target : null;
           const cell = target?.closest<HTMLTableCellElement>('td[role="gridcell"]');
-          const cellKey = cell ? treeGrid.keyForCell(cell) : undefined;
+          const cellKey = cell ? treeGrid.cellKeys.get(cell) : undefined;
           treeGrid.setActiveKey(cellKey ?? treeGridRowKey(value));
           treeGrid.setSelectedKey(value);
           if (metadata?.expandable) treeGrid.toggleOpen(value);

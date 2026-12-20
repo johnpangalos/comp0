@@ -1,5 +1,5 @@
 import { useSelected } from "../internal/selection.js";
-import { useId, useRef, type ComponentProps, type ReactNode } from "react";
+import { memo, useId, useRef, type ComponentProps, type ReactNode } from "react";
 import { dataAttr, mergeProps, useFocusRing, useHover, useControllableState } from "@comp0/core";
 import { visuallyHiddenInputStyle } from "../internal/visually-hidden-input.js";
 import {
@@ -8,7 +8,7 @@ import {
   useStandaloneRadioSynchronization,
 } from "../internal/form-control-state.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
-import { useRadioGroupContext } from "./radio-shared.js";
+import { useRadioGroupContext, type RadioGroupContextValue } from "./radio-shared.js";
 
 export type RadioProps = Omit<ComponentProps<"label">, "onChange" | "children"> &
   AsProp & {
@@ -27,7 +27,23 @@ export type RadioProps = Omit<ComponentProps<"label">, "onChange" | "children"> 
     children?: ReactNode | undefined;
   };
 
-export function Radio({
+export function Radio(props: RadioProps) {
+  const group = useRadioGroupContext();
+  const selected = useSelected(group?.selection, props.value);
+  return (
+    <RadioControl
+      {...props}
+      group={group?.control}
+      selectedFromGroup={group ? selected : undefined}
+    />
+  );
+}
+
+// A new controlled selection changes context for every member. Only pass
+// this member's result across the memo boundary, even for fresh JSX.
+const RadioControl = memo(function RadioControl({
+  group,
+  selectedFromGroup,
   as,
   children,
   name,
@@ -38,12 +54,12 @@ export function Radio({
   onChange,
   inputProps,
   ...props
-}: RadioProps) {
+}: RadioProps & {
+  group: RadioGroupContextValue["control"] | undefined;
+  selectedFromGroup: boolean | undefined;
+}) {
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  const group = useRadioGroupContext();
-  const selected = useSelected(group?.selection, value);
-  const selectedFromGroup = group ? selected : undefined;
   const [checked, setChecked, checkedState] = useControllableState({
     value: checkedProp ?? selectedFromGroup,
     defaultValue: defaultChecked,
@@ -109,4 +125,4 @@ export function Radio({
       </>
     </Part>
   );
-}
+});

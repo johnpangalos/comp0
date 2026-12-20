@@ -8,12 +8,7 @@ import {
   type ComponentProps,
   type KeyboardEvent,
 } from "react";
-import {
-  useCollection,
-  useCollectionNavigation,
-  useComposedRefs,
-  useControllableState,
-} from "@comp0/core";
+import { useCollection, useCollectionNavigation, useComposedRefs } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { FOCUSABLE_SELECTOR } from "../internal/focusable.js";
 import {
@@ -28,7 +23,6 @@ import { useWarnOnce } from "../internal/dev.js";
 import { writingDirection } from "../internal/writing-direction.js";
 
 type MountedRow = TreeGridRowItem & { element: HTMLTableRowElement };
-type MountedCell = TreeGridCellItem & { element: HTMLTableCellElement };
 
 export type TreeGridProps = Omit<ComponentProps<"table">, "defaultValue" | "onChange"> &
   AsProp & {
@@ -67,16 +61,19 @@ export function TreeGrid({
     defaultValue: defaultValue ?? "",
     onChange,
   });
-  const [open, setOpen] = useControllableState<string[]>({
+  const {
+    value: open,
+    change: setOpen,
+    selection: openRows,
+  } = useSelectionState<string[]>({
     value: openProp,
     defaultValue: defaultOpen ?? [],
     onChange: onOpenChange,
   });
   const expanded = new Set(open);
   const activeKey = useValueStore(selected ? treeGridRowKey(selected) : "");
-  const [rowMetadata, setRowMetadata] = useState<ReadonlyMap<string, TreeGridRowMetadata>>(
-    new Map(),
-  );
+  const rowMetadata = useValueStore<ReadonlyMap<string, TreeGridRowMetadata>>(new Map());
+  const [cellKeys] = useState(() => new WeakMap<HTMLTableCellElement, string>());
 
   const rowCollection = useCollection<TreeGridRowItem>();
   const cellCollection = useCollection<TreeGridCellItem>();
@@ -87,10 +84,10 @@ export function TreeGrid({
 
   const orderedRows = () =>
     rowCollection.items().filter((row): row is MountedRow => row.element !== null);
-  const orderedCells = () =>
-    cellCollection.items().filter((cell): cell is MountedCell => cell.element !== null);
-  const visibleRows = () =>
-    orderedRows().filter((row) => rowMetadata.get(row.key)?.visible && !row.disabled);
+  const visibleRows = () => {
+    const metadata = rowMetadata.get();
+    return orderedRows().filter((row) => metadata.get(row.key)?.visible && !row.disabled);
+  };
 
   const ownerRow = (key: string) => {
     if (key.startsWith("row:")) return key.slice(4);
@@ -128,8 +125,18 @@ export function TreeGrid({
     if (next) syncWidgets(rowCollection.get(next), next);
   };
 
-  const keyForCell = (element: HTMLTableCellElement) =>
-    orderedCells().find((cell) => cell.element === element)?.key;
+  // The DOM already orders a row's cells. Ignore unregistered cells and
+  // avoid sorting and filtering the entire grid on each arrow key.
+  const cellsInRow = (element: HTMLTableRowElement, value: string) => {
+    const items: TreeGridCellItem[] = [];
+    for (const cell of element.cells) {
+      const key = cellKeys.get(cell);
+      if (!key) continue;
+      const item = cellCollection.get(key);
+      if (item?.rowValue === value) items.push(item);
+    }
+    return items;
+  };
 
   const setRowOpen = (rowValue: string, nextOpen: boolean) => {
     setOpen((current) => {
@@ -156,7 +163,7 @@ export function TreeGrid({
 
   const focusCell = (cell: HTMLTableCellElement | undefined) => {
     if (!cell) return false;
-    const key = keyForCell(cell);
+    const key = cellKeys.get(cell);
     if (!key) return false;
     activate(key);
     cell.focus();
@@ -166,7 +173,7 @@ export function TreeGrid({
   useEffect(() => {
     if (!selected) return;
     const row = rowCollection.get(selected);
-    if (!row?.element || row.disabled || row.element.hidden) return;
+    if (!row?.element || row.disabled || !rowMetadata.get().get(selected)?.visible) return;
     activate(treeGridRowKey(selected));
   }, [selected]);
 
@@ -223,6 +230,7 @@ export function TreeGrid({
       childrenByParent.set(parentKey, siblings);
     }
     // Walk parents before their children, without recursing down deep chains.
+    const previous = rowMetadata.get();
     const nextMetadata = new Map<string, TreeGridRowMetadata>();
     const parents: (string | undefined)[] = [undefined];
     for (const parentValue of parents) {
@@ -237,35 +245,32 @@ export function TreeGrid({
       for (const [index, row] of siblings.entries()) {
         const expandable = childrenByParent.has(row.key);
         if (expandable) parents.push(row.key);
+        // Preserve the snapshot for rows whose hierarchy did not change.
+        const old = previous.get(row.key);
+        const rowVisible = visible && !row.hidden;
+        if (
+          old &&
+          old.parentValue === parentValue &&
+          old.level === level &&
+          old.position === index + 1 &&
+          old.setSize === siblings.length &&
+          old.expandable === expandable &&
+          old.visible === rowVisible
+        ) {
+          nextMetadata.set(row.key, old);
+          continue;
+        }
         nextMetadata.set(row.key, {
           parentValue,
           level,
           position: index + 1,
           setSize: siblings.length,
           expandable,
-          visible: visible && !row.hidden,
+          visible: rowVisible,
         });
       }
     }
-
-    setRowMetadata((current) => {
-      if (current.size !== nextMetadata.size) return nextMetadata;
-      for (const [rowValue, next] of nextMetadata) {
-        const previous = current.get(rowValue);
-        if (
-          !previous ||
-          previous.parentValue !== next.parentValue ||
-          previous.level !== next.level ||
-          previous.position !== next.position ||
-          previous.setSize !== next.setSize ||
-          previous.expandable !== next.expandable ||
-          previous.visible !== next.visible
-        ) {
-          return nextMetadata;
-        }
-      }
-      return current;
-    });
+    rowMetadata.set(nextMetadata);
 
     const activeCell = cellCollection.get(activeKey.get());
     let activeRow = activeCell ? rowByValue.get(activeCell.rowValue) : undefined;
@@ -286,14 +291,14 @@ export function TreeGrid({
   const context: TreeGridContextValue = {
     activeKey,
     selection,
-    open: expanded,
+    open: openRows,
     rowMetadata,
     setActiveKey: activate,
     setSelectedKey: setSelected,
     toggleOpen,
     rows: rowCollection,
     cells: cellCollection,
-    keyForCell,
+    cellKeys,
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTableElement>) => {
@@ -304,7 +309,10 @@ export function TreeGrid({
     const target = event.target instanceof HTMLElement ? event.target : null;
     const rowElement = target?.closest("tr");
     if (!table || !target || !rowElement || !table.contains(rowElement)) return;
-    const row = rowCollection.items().find((item) => item.element === rowElement);
+    let row = rowCollection.get(rowElement.getAttribute("data-value") ?? "");
+    if (row?.element !== rowElement) {
+      row = rowCollection.items().find((item) => item.element === rowElement);
+    }
     if (!row?.element || row.disabled) return;
     const cellElement = target.closest<HTMLTableCellElement>('td[role="gridcell"]');
     const rowFocused = target === rowElement;
@@ -318,26 +326,25 @@ export function TreeGrid({
       return;
     }
 
-    const rows = visibleRows();
-    const metadata = rowMetadata.get(row.key);
-    const rowCells = orderedCells().filter((cell) => cell.rowValue === row.key);
+    const metadata = rowMetadata.get().get(row.key);
+    const rowCells = cellsInRow(rowElement, row.key);
     const currentCell = rowCells.find((cell) => cell.element === cellElement);
     const rtl = writingDirection(event.currentTarget) === "rtl";
     const expandKey = rtl ? "ArrowLeft" : "ArrowRight";
     const collapseKey = rtl ? "ArrowRight" : "ArrowLeft";
     const verticalKey = (key: string) =>
-      navigate(key, rows, row.key, { orientation: "vertical", typeahead: false });
+      navigate(key, visibleRows(), row.key, { orientation: "vertical", typeahead: false });
     let moved = false;
 
     if (event.key === expandKey) {
       if (rowFocused) {
         // Rows-first APG model: expansion stays in row mode, while a
         // second Right Arrow enters the row's first cell.
-        if (metadata?.expandable && !open.includes(row.key)) {
+        if (metadata?.expandable && !expanded.has(row.key)) {
           setRowOpen(row.key, true);
           moved = true;
         } else {
-          moved = focusCell(rowCells[0]?.element);
+          moved = focusCell(rowCells[0]?.element ?? undefined);
         }
       } else if (currentCell) {
         const next = navigate(event.key, rowCells, currentCell.key, {
@@ -351,7 +358,7 @@ export function TreeGrid({
       }
     } else if (event.key === collapseKey) {
       if (rowFocused) {
-        if (metadata?.expandable && open.includes(row.key)) {
+        if (metadata?.expandable && expanded.has(row.key)) {
           setRowOpen(row.key, false);
           moved = true;
         } else if (metadata?.parentValue) {

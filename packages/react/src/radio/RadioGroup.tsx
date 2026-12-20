@@ -68,20 +68,18 @@ export function RadioGroup({
       element.querySelector<HTMLInputElement>("input[type=radio]:checked")?.value ?? "",
   });
 
+  const control = {
+    name: name ?? generatedName,
+    form: props.form,
+    disabled,
+    required: resolvedRequired,
+    onChange: setSelected,
+  };
   const composedRef = useComposedRefs(fieldsetRef, ref);
   const Part = partElement(as, "fieldset");
   return (
     <FieldProvider value={fieldContext}>
-      <RadioGroupContext
-        value={{
-          name: name ?? generatedName,
-          form: props.form,
-          selection,
-          disabled,
-          required: resolvedRequired,
-          onChange: setSelected,
-        }}
-      >
+      <RadioGroupContext value={{ selection, control }}>
         <Part
           {...props}
           ref={composedRef}

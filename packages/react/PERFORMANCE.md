@@ -347,3 +347,26 @@ Node 24.12.0 ran both packed versions in alternating order over 15 fresh process
 Production Chromium timings exclude paint. The mouse comparison used 35 clicks and checked focus, selection and the one tab stop. Other browser rows use medians of five or seven samples after warmup. Interaction samples average ten actions each. The shared host had variable load, especially when removing most rows at once. Run `pnpm bench selection-and-quotes` to check the component workloads in the development Profiler build.
 
 Tree and GridList pay for subscriptions on mount so unchanged rows can skip repeated updates. Controlled value changes still commit before child layout effects. TextReview first tries the original offset, skips indexing unique quotes and indexes repeated short quotes with complete context within a bounded per-passage budget. A header inserted above the passage shifts every anchor in these tests. The Sankey result depends on the order of the links. Once a backward link is accepted, later links still require the ordered cycle checks.
+
+## Result replacement, branch visibility and controlled groups in next.34
+
+Production Chromium medians in milliseconds, including layout for updates and excluding paint. Each run alternated the next.33 source and the candidate after a warmup pair. The TagPicker and TreeGrid rows use five pairs and the controlled groups use seven. Repeated interactions average ten actions after two warmup actions. Run `pnpm bench results-and-branches` for the related development Profiler cases.
+
+| Operation                                                    | next.33 | next.34 |
+| ------------------------------------------------------------ | ------: | ------: |
+| TagPicker, first 1,000 options                               |  129.70 |   30.00 |
+| TagPicker, replace all 1,000 options with new keys           |  486.00 |   43.40 |
+| TagPicker, add one tag repeatedly with 1,000 options         |   19.49 |   16.73 |
+| TagPicker, remove that tag                                   |   17.05 |   16.43 |
+| TreeGrid, open one branch in 500 rows of eight cells         |   54.64 |    5.03 |
+| TreeGrid, close one branch                                   |   52.05 |    4.18 |
+| TreeGrid, move one cell right in 500 rows of twelve cells    |    5.31 |    2.50 |
+| ToggleButtonGroup, change selection with 500 rebuilt buttons |    5.52 |    0.90 |
+| RadioGroup, change selection with 500 rebuilt radios         |    6.56 |    1.54 |
+| CheckboxGroup, change selection with 500 rebuilt boxes       |    7.02 |    1.38 |
+
+TagPicker registers labels in a map used by actions, preserving announcements after options disappear. Repeated add and remove timings varied across runs. Replacing entire result sets saves the most time because each new label previously copied all earlier entries.
+
+TreeGrid reuses unchanged row metadata and finds registered cells in the current row. The branch tests use keyboard input on alternating parent and child rows, with one child per parent. A parent supplying a new controlled open list still changes the selection context.
+
+A controlled group passes just the member’s selected state and shared control settings into a memoized control. This costs more on some initial renders. Before forced layout, mounting 500 toggles took 5.6 ms and 7.5 ms respectively in the rebuilt case, and radios took 10.8 ms and 14.3 ms. Changing the selection still updates the DOM before child layout effects.

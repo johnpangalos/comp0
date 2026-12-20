@@ -1,8 +1,8 @@
 import { type RefObject } from "react";
 import { createRequiredContext } from "../internal/context.js";
-import { type TagPickerState } from "./TagPicker.js";
 
-export type TagPickerContextValue = TagPickerState & {
+export type TagPickerContextValue = {
+  value: readonly string[];
   disabled: boolean;
   form: string | undefined;
   inputRef: RefObject<HTMLInputElement | null>;

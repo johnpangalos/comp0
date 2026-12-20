@@ -1,5 +1,5 @@
 import { useStoreSelector } from "../internal/value-store.js";
-import { use, useId, useLayoutEffect, useRef, type ComponentProps, type FocusEvent } from "react";
+import { use, useId, type ComponentProps, type FocusEvent } from "react";
 import { useComposedRefs } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { TreeGridRowContext, useTreeGridContext } from "./tree-grid-shared.js";
@@ -11,18 +11,18 @@ export function TreeGridCell({ as, onFocus, ref, ...props }: TreeGridCellProps) 
   const row = use(TreeGridRowContext);
   const generatedId = useId().replace(/:/g, "");
   const key = `tree-grid-cell-${generatedId}`;
-  const cellRef = useRef<HTMLTableCellElement | null>(null);
-  const composedRef = useComposedRefs(cellRef, ref);
-  const { cells } = treeGrid;
-
-  useLayoutEffect(() => {
-    const element = cellRef.current;
-    if (!row.value || !element) return;
-    cells.register({ key, textValue: "", element, rowValue: row.value });
+  const { cells, cellKeys } = treeGrid;
+  const rowValue = row.value;
+  const register = (element: HTMLTableCellElement | null) => {
+    if (!rowValue || !element) return;
+    cellKeys.set(element, key);
+    cells.register({ key, textValue: "", element, rowValue });
     return () => {
+      cellKeys.delete(element);
       cells.unregister(key, element);
     };
-  }, [cells, key, row.value]);
+  };
+  const composedRef = useComposedRefs(register, ref);
 
   const active = useStoreSelector(treeGrid.activeKey, (activeKey) => activeKey === key);
   let tabIndex: number | undefined;
