@@ -81,6 +81,7 @@ function isWidget(element: HTMLElement) {
  * table nested in it. A nested grid keeps its own widgets under its own tab stop.
  */
 export function cellWidgets(cell: HTMLTableCellElement) {
+  if (!cell.firstElementChild) return [];
   const grid = gridOf(cell);
   return [...cell.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)].filter(
     (element) => isWidget(element) && ownerCell(element, grid) === cell,
@@ -220,6 +221,7 @@ export function moveStop(grid: Element, stop: HTMLElement) {
  */
 function repairCell(grid: Element, cell: HTMLTableCellElement, stop: HTMLElement | null) {
   writeTabIndex(cell, cell === stop ? 0 : -1);
+  if (!cell.firstElementChild) return;
   for (const widget of cellWidgets(cell)) writeTabIndex(widget, widget === stop ? 0 : -1);
   // A widget that stopped counting (now disabled or hidden) may still carry the old stop.
   for (const element of cell.querySelectorAll<HTMLElement>("[tabindex='0']")) {
@@ -479,9 +481,6 @@ function inheritor(grid: Element, records: readonly MutationRecord[]) {
  * when it or an ancestor is in the set of added nodes.
  */
 export function normalize(grid: Element, records: readonly MutationRecord[] = []) {
-  const cells = ownedCells(grid);
-  const first = cells[0];
-  if (!first) return;
   const removed = new Set<Node>();
   const added = new Set<Node>();
   const targets = new Set<Element>();
@@ -519,6 +518,11 @@ export function normalize(grid: Element, records: readonly MutationRecord[] = []
   const live = kept.filter(({ cell }) => !pending(cell));
   const active = grid.ownerDocument.activeElement;
   const focused = active ? focusStop(grid, active) : null;
+  // Most changes leave a usable stop. Enumerate the grid only when it lost one.
+  function fallback() {
+    const cells = ownedCells(grid);
+    return cells.find(shown) ?? cells[0];
+  }
   const stopCell =
     (focused ? ownerCell(focused, grid) : null) ??
     inheritor(grid, records) ??
@@ -526,8 +530,8 @@ export function normalize(grid: Element, records: readonly MutationRecord[] = []
     likeliest(live)?.cell ??
     likeliest(kept)?.cell ??
     holders.find(({ element, cell }) => element === cell && shown(cell))?.cell ??
-    cells.find(shown) ??
-    first;
+    fallback();
+  if (!stopCell) return;
   const stop = focused ?? primaryStop(stopCell);
 
   if (!pending(stopCell)) repairCell(grid, stopCell, stop);

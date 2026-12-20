@@ -50,22 +50,67 @@ export function selectionAnchor(content: HTMLElement, selection: Selection) {
   return createTextAnchor(content.textContent ?? "", start, start + selected.toString().length);
 }
 
-function resolveOffset(text: string, anchor: TextReviewAnchor) {
+// Index a shifted quote only on its second lookup, and only for this passage.
+// A complete context beats every partial match. Two identical contexts tie.
+function contextLookup(text: string) {
+  const seen = new Set<string>();
+  const indexes = new Map<string, Map<string, number | null>>();
+  // Bound both the number and size of retained phrases for arbitrary input.
+  let remaining = 16384;
+  return ({ exact, prefix, suffix }: TextReviewAnchor) => {
+    if (prefix.length !== contextLength || suffix.length !== contextLength || exact.length > 128)
+      return undefined;
+    let hits = indexes.get(exact);
+    if (!hits) {
+      if (!remaining) return undefined;
+      if (!seen.has(exact)) {
+        if (seen.size < 1024) seen.add(exact);
+        return undefined;
+      }
+      hits = new Map();
+      for (let at = text.indexOf(exact); at >= 0; at = text.indexOf(exact, at + 1)) {
+        const end = at + exact.length + contextLength;
+        if (at < contextLength || end > text.length) continue;
+        // A partial index cannot establish uniqueness. Fall back to the full scan.
+        if (!remaining) return undefined;
+        remaining--;
+        const phrase = text.slice(at - contextLength, end);
+        hits.set(phrase, hits.has(phrase) ? null : at);
+      }
+      indexes.set(exact, hits);
+    }
+    return hits.get(prefix + exact + suffix);
+  };
+}
+
+function resolveOffset(
+  text: string,
+  anchor: TextReviewAnchor,
+  lookup: ReturnType<typeof contextLookup>,
+) {
   const { exact, start, end, prefix, suffix } = anchor;
   if (!exact.trim()) return null;
   if (
     start >= 0 &&
     text.slice(start, end) === exact &&
-    text.slice(0, start).endsWith(prefix) &&
+    text.endsWith(prefix, start) &&
     text.startsWith(suffix, end)
   ) {
     return start;
   }
 
+  // A unique occurrence wins regardless of context and needs no index.
+  const first = text.indexOf(exact);
+  if (first < 0) return null;
+  if (text.indexOf(exact, first + 1) < 0) return first;
+
+  const match = lookup(anchor);
+  if (match !== undefined) return match;
+
   let best: number | null = null;
   let bestScore = -1;
-  for (let offset = text.indexOf(exact); offset >= 0; offset = text.indexOf(exact, offset + 1)) {
-    const prefixMatches = text.slice(0, offset).endsWith(prefix);
+  for (let offset = first; offset >= 0; offset = text.indexOf(exact, offset + 1)) {
+    const prefixMatches = text.endsWith(prefix, offset);
     const suffixMatches = text.startsWith(suffix, offset + exact.length);
     const score = (prefixMatches ? prefix.length : 0) + (suffixMatches ? suffix.length : 0);
     if (score > bestScore) {
@@ -90,12 +135,24 @@ export function textRangeResolver(content: HTMLElement, text: string) {
     length = end;
   }
 
+  function nodeAt(offset: number) {
+    let low = 0;
+    let high = nodes.length;
+    while (low < high) {
+      const middle = Math.floor((low + high) / 2);
+      if (nodes[middle]!.end <= offset) low = middle + 1;
+      else high = middle;
+    }
+    return nodes[low];
+  }
+
+  const lookup = contextLookup(text);
   return (anchor: TextReviewAnchor) => {
-    const start = resolveOffset(text, anchor);
+    const start = resolveOffset(text, anchor, lookup);
     if (start === null || start < 0) return null;
     const end = start + anchor.exact.length;
-    const first = nodes.find((entry) => entry.end > start);
-    const last = nodes.find((entry) => entry.end >= end);
+    const first = nodeAt(start);
+    const last = nodeAt(end - 1);
     if (!first || !last) return null;
 
     const range = document.createRange();

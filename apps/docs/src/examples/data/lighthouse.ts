@@ -260,7 +260,16 @@ export function scene(view: View) {
   }
 
   function paint(image: ImageData, depths: Float32Array, layer: typeof triangles) {
+    // Pack each face once in the canvas's native RGBA byte order.
+    const pixels = new Uint32Array(image.data.buffer, image.data.byteOffset, width * height);
+    const rgba = new Uint8Array(4);
+    const packed = new Uint32Array(rgba.buffer);
+    rgba[3] = 255;
     for (const t of layer) {
+      rgba[0] = t.color >> 16;
+      rgba[1] = t.color >> 8;
+      rgba[2] = t.color;
+      const color = packed[0]!;
       const left = Math.max(0, Math.ceil(Math.min(t.u.x, t.v.x, t.w.x)));
       const right = Math.min(width - 1, Math.max(t.u.x, t.v.x, t.w.x));
       const top = Math.max(0, Math.ceil(Math.min(t.u.y, t.v.y, t.w.y)));
@@ -282,10 +291,7 @@ export function scene(view: View) {
           const depth = depthAt(t, x, y);
           if (depth <= depths[index]!) continue;
           depths[index] = depth;
-          image.data[index * 4] = t.color >> 16;
-          image.data[index * 4 + 1] = (t.color >> 8) & 255;
-          image.data[index * 4 + 2] = t.color & 255;
-          image.data[index * 4 + 3] = 255;
+          pixels[index] = color;
         }
       }
     }

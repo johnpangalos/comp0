@@ -84,7 +84,9 @@ export function periodLabel(unit: Period, value: string, locale?: string) {
     monday,
     sunday,
   );
-  return value.slice(5) + " · " + range;
+  // ICU versions disagree on thin spaces around the range separator. Normalize
+  // just that punctuation so the server and browser hydrate the same label.
+  return value.slice(5) + " · " + range.replace(/\u2009(?=–)|(?<=–)\u2009/g, " ");
 }
 
 type Limits = { min: string; max: string };

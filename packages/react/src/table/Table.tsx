@@ -44,12 +44,20 @@ export function Table({
   const valuedRows = useCollection();
   const anchorRef = useRef<string | null>(null);
 
+  // Match a row in constant time without trusting a nested or consumer-owned row.
+  const rowValue = (row: Element | null) => {
+    const key = row?.getAttribute("data-value");
+    if (key != null && valuedRows.get(key)?.element === row) return key;
+    // A custom row component may forward its ref but omit the attribute.
+    return valuedRows.items().find((item) => item.element === row)?.key;
+  };
+
   // Rows with a value register into their own collection, which keeps them in
   // document order for range selection.
-  const rangeBetween = (anchorValue: string, target: Element | null) => {
+  const rangeBetween = (anchorValue: string, target: string) => {
     const keys = valuedRows.items().map((row) => row.key);
     const from = keys.indexOf(anchorValue);
-    const to = keys.indexOf(valuedRows.items().find((row) => row.element === target)?.key ?? "");
+    const to = keys.indexOf(target);
     if (from === -1 || to === -1) return [];
     const [low, high] = from < to ? [from, to] : [to, from];
     return keys.slice(low, high + 1);
@@ -90,10 +98,10 @@ export function Table({
           if (event.defaultPrevented) return;
           const target = event.target instanceof Element ? event.target : null;
           const row = cellOf(target)?.parentElement ?? target?.closest("tr") ?? null;
-          const value = valuedRows.items().find((item) => item.element === row)?.key;
+          const value = rowValue(row);
           if (!row || !value) return;
           if (event.shiftKey && onRangeSelect && anchorRef.current) {
-            onRangeSelect(rangeBetween(anchorRef.current, row));
+            onRangeSelect(rangeBetween(anchorRef.current, value));
             return;
           }
           anchorRef.current = value;
@@ -111,8 +119,7 @@ export function Table({
           const cell = cellOf(event.target);
           if (!table || !cell) return;
           const row = cell.parentElement as HTMLTableRowElement;
-          const rows = [...table.rows];
-          const rowIndex = rows.indexOf(row);
+          const rows = table.rows;
           const focused = event.target instanceof HTMLElement ? event.target : cell;
           // APG grid pattern: Left/Right walk each cell and the widgets
           // inside it, Up/Down move by column, Home/End travel the row, and
@@ -125,10 +132,10 @@ export function Table({
             const rightStep = writingDirection(event.currentTarget) === "rtl" ? -1 : 1;
             next = stops[index + (event.key === "ArrowRight" ? rightStep : -rightStep)];
           } else if (event.key === "ArrowDown") {
-            const below = rows[rowIndex + 1]?.cells[cell.cellIndex];
+            const below = rows[row.rowIndex + 1]?.cells[cell.cellIndex];
             if (below) next = primaryStop(below);
           } else if (event.key === "ArrowUp") {
-            const above = rows[rowIndex - 1]?.cells[cell.cellIndex];
+            const above = rows[row.rowIndex - 1]?.cells[cell.cellIndex];
             if (above) next = primaryStop(above);
           } else if (event.key === "Home" && event.ctrlKey) {
             const first = rows[0]?.cells[0];
@@ -137,7 +144,7 @@ export function Table({
             const first = row.cells[0];
             if (first) next = primaryStop(first);
           } else if (event.key === "End" && event.ctrlKey) {
-            const lastRow = rows.at(-1);
+            const lastRow = rows[rows.length - 1];
             const last = lastRow?.cells[lastRow.cells.length - 1];
             if (last) next = primaryStop(last);
           } else if (event.key === "End") {
@@ -149,20 +156,16 @@ export function Table({
           const stop = focusStop(table, next);
           if (stop) moveStop(table, stop);
           next.focus();
-          const nextCell = cellOf(next);
-          const landedRow = nextCell?.parentElement ?? null;
-          const landedValue = valuedRows.items().find((item) => item.element === landedRow)?.key;
+          if (!verticalKey && event.key !== "Home" && event.key !== "End") return;
+          const landedValue = rowValue(cellOf(next)?.parentElement ?? null);
           if (extending) {
-            const rowValue = valuedRows.items().find((item) => item.element === row)?.key;
-            anchorRef.current = anchorRef.current ?? rowValue ?? landedValue ?? null;
+            anchorRef.current = anchorRef.current ?? rowValue(row) ?? landedValue ?? null;
             if (anchorRef.current && landedValue) {
-              onRangeSelect?.(rangeBetween(anchorRef.current, landedRow));
+              onRangeSelect?.(rangeBetween(anchorRef.current, landedValue));
             }
             return;
           }
-          if (verticalKey || event.key === "Home" || event.key === "End") {
-            if (landedValue) anchorRef.current = landedValue;
-          }
+          if (landedValue) anchorRef.current = landedValue;
         }}
       >
         {children}

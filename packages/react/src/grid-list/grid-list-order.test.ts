@@ -1,10 +1,10 @@
+import { sameOrder } from "../internal/same-order.js";
 import { describe, expect, it } from "vitest";
 import {
   insertionSlot,
   orderAfterDrop,
   orderAfterStep,
   retargetKeyboardMove,
-  sameOrder,
 } from "./grid-list-order.js";
 
 const order = ["a", "b", "c", "d"];

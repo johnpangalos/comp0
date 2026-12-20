@@ -338,6 +338,30 @@ describe("chart data validation", () => {
     expect(tableRows(container)).toEqual(["BC2", "AB1", "AB3"]);
   });
 
+  it("checks forward links for cycles after accepting a backward link", () => {
+    const error = spyOnErrors();
+    const { container } = render(
+      <SankeyChart
+        nodes={["X", "Y", "Z"].map((id) => ({ id, label: id }))}
+        links={[
+          { source: "Z", target: "X", value: 1 },
+          { source: "X", target: "Y", value: 2 },
+          { source: "Y", target: "Z", value: 3 },
+          { source: "X", target: "Z", value: 4 },
+        ]}
+        nodeLabel="Step"
+        valueLabel="People"
+      >
+        <ChartTable />
+      </SankeyChart>,
+    );
+    expect(tableRows(container)).toEqual(["ZX1", "XY2"]);
+    expect(messages(error)).toEqual([
+      expect.stringContaining('from "Y" to "Z" would close a cycle'),
+      expect.stringContaining('from "X" to "Z" would close a cycle'),
+    ]);
+  });
+
   it("breaks sankey cycles by skipping the link that closes them", () => {
     const error = spyOnErrors();
     const { container } = render(

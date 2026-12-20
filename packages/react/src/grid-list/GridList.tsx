@@ -1,8 +1,9 @@
 import { type ComponentProps, type DragEvent, type KeyboardEvent } from "react";
-import { dataAttr, useComposedRefs, useControllableState } from "@comp0/core";
+import { dataAttr, useComposedRefs } from "@comp0/core";
 import { useCollectionPass } from "../internal/collection-pass.js";
 import { useCollectionFocusRecovery } from "../internal/collection-focus-recovery.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
+import { useItemSelection } from "../internal/tab-stop.js";
 import { VisuallyHidden } from "../visually-hidden/VisuallyHidden.js";
 import { groupDndContext, groupDropPreviewLabel } from "./grid-list-group-dnd.js";
 import {
@@ -58,14 +59,14 @@ export function GridList({
       `GridList "${name}" cannot use onReorder or canReorder inside GridListReorderGroup because the group owns its complete order.`,
     );
   }
-  const [selected, setSelected] = useControllableState({
+  const [selection, setSelected] = useItemSelection({
     value,
     defaultValue: defaultValue ?? "",
     onChange,
   });
   const { collection, context, seed, activateRow, focusRow, refocusAfterReorder } = useGridListRows(
     {
-      selected,
+      selection,
       select: setSelected,
       name,
       group: reorderGroup,

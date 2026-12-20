@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useControllableState, type ControllableStateOptions } from "@comp0/core";
+import { sameOrder } from "./same-order.js";
 import { createValueStore, useOptionalStoreSelector, type ValueStore } from "./value-store.js";
 
 export type Selection = ValueStore<ReadonlySet<string>>;
@@ -27,7 +28,13 @@ export function useSelectionState<T extends string | string[]>(
     controlled,
     selection: createValueStore(selectionKeys(value)),
   }));
-  if (controlled !== source.controlled) {
+  // Parent renders often recreate the same list. Keep the existing subscriptions
+  // until the controlled values change, including switches to uncontrolled state.
+  const previous = source.controlled;
+  if (
+    controlled !== previous &&
+    !(Array.isArray(previous) && Array.isArray(controlled) && sameOrder(previous, controlled))
+  ) {
     setSource({ controlled, selection: createValueStore(selectionKeys(value)) });
   }
   const { selection } = source;

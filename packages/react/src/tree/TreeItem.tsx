@@ -61,7 +61,7 @@ function TreeItemPart({
   const resolvedDisabled = Boolean(disabled);
   const unavailable = resolvedDisabled || collapsed;
   const selected = useStoreSelector(tree.selection, (item) => item.value === value);
-  const open = tree.open.includes(value);
+  const open = useStoreSelector(tree.open, (keys) => keys.has(value));
   const ariaLabel = props["aria-label"];
   const elementRef = useRef<HTMLDivElement | null>(null);
   const itemRef = useComposedRefs(elementRef, ref);

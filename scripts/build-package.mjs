@@ -51,3 +51,26 @@ const packageName = JSON.parse(
   await readFile(path.join(packageDirectory, "package.json"), "utf8"),
 ).name;
 console.log(`Built ${packageName}: ${files.length} files, ${compiledFiles} React-compiled.`);
+
+// Native Node follows every re-export in the component library, even for one Button.
+// Bundle the compiled modules once. Library mode keeps process.env.NODE_ENV dynamic
+// for development warnings. Browser bundlers still get the individual modules.
+if (packageName === "@comp0/react") {
+  const { build } = await import("vite");
+  await build({
+    configFile: false,
+    publicDir: false,
+    build: {
+      emptyOutDir: false,
+      lib: {
+        entry: path.join(outputDirectory, "index.js"),
+        formats: ["es"],
+        fileName: () => "node.mjs",
+      },
+      rolldownOptions: {
+        external: [/^react(?:-dom)?(\/|$)/, "@comp0/core"],
+        output: { keepNames: true },
+      },
+    },
+  });
+}

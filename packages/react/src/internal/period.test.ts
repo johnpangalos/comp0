@@ -58,3 +58,15 @@ it("respects partial pages, reversed writing direction and page boundaries", () 
   expect(periodNavigation(page, "PageDown", false, "ltr")).toBe("2027-01");
   expect(page.previous).toBeUndefined();
 });
+
+it("normalizes thin spaces only around the week range separator", () => {
+  const range = vi.spyOn(Intl.DateTimeFormat.prototype, "formatRange");
+  try {
+    range.mockReturnValue("28\u2009Dec\u2009–\u20093 Jan");
+    expect(periodLabel("week", "2026-W53", "en-GB")).toBe("W53 · 28\u2009Dec – 3 Jan");
+    range.mockReturnValue("28 Dec–3 Jan");
+    expect(periodLabel("week", "2026-W53", "en-GB")).toBe("W53 · 28 Dec–3 Jan");
+  } finally {
+    range.mockRestore();
+  }
+});

@@ -1,10 +1,5 @@
+import { sameOrder } from "../internal/same-order.js";
 import { type GridListDropTarget } from "./grid-list-shared.js";
-
-/** Pure order arithmetic for reordering the rows of one list. */
-
-export function sameOrder(left: readonly string[], right: readonly string[]) {
-  return left.length === right.length && left.every((value, index) => value === right[index]);
-}
 
 /** The order after moving `moved` one step, or null when it is already at that edge. */
 export function orderAfterStep(order: readonly string[], moved: string, delta: -1 | 1) {

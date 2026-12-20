@@ -59,7 +59,6 @@ export function TextReview({
       if (!content) return;
       const next = content.textContent ?? "";
       setText(next);
-      setRevision((current) => current + 1);
       setSelection((current) => {
         if (current && next.slice(current.start, current.end) !== current.exact) return null;
         return current;
@@ -67,7 +66,12 @@ export function TextReview({
     }
 
     refresh();
-    const observer = new MutationObserver(refresh);
+    // Attaching a passage already resolves the ranges through the content dependency.
+    // Later markup changes need a new range even when the text stayed the same.
+    const observer = new MutationObserver(() => {
+      refresh();
+      setRevision((current) => current + 1);
+    });
     observer.observe(content, { subtree: true, childList: true, characterData: true });
 
     function onSelectionChange() {

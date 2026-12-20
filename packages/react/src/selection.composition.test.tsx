@@ -1,8 +1,13 @@
-import { Profiler } from "react";
+import { Profiler, useLayoutEffect } from "react";
 import { expect, it, vi } from "vitest";
 import { setup } from "../test/render.js";
 import { Checkbox } from "./checkbox/Checkbox.js";
 import { CheckboxGroup } from "./checkbox/CheckboxGroup.js";
+import { GridList } from "./grid-list/GridList.js";
+import { GridListItem } from "./grid-list/GridListItem.js";
+import { Tree } from "./tree/Tree.js";
+import { TreeGroup } from "./tree/TreeGroup.js";
+import { TreeItem } from "./tree/TreeItem.js";
 import { ToggleButton } from "./toggle-button/ToggleButton.js";
 import { ToggleButtonGroup } from "./toggle-button/ToggleButtonGroup.js";
 import { Autocomplete } from "./autocomplete/Autocomplete.js";
@@ -97,4 +102,84 @@ it("moves virtual focus between two options and clears the text area when its ta
   );
   rerender(search(["first", "third"]));
   expect(input.hasAttribute("aria-activedescendant")).toBe(false);
+});
+
+it("keeps subscribers when a parent recreates the same selection and commits changed values before child effects", () => {
+  const renders = vi.fn();
+  const observations: string[] = [];
+  function ReadSelection({ value }: { value: string }) {
+    useLayoutEffect(() => {
+      const field = document.querySelector<HTMLInputElement>("input:checked");
+      observations.push(value + "/" + field?.value);
+    }, [value]);
+    return null;
+  }
+  const boxes = (
+    <Profiler id="boxes" onRender={renders}>
+      {items.map((value) => (
+        <Checkbox key={value} value={value}>
+          {value}
+        </Checkbox>
+      ))}
+    </Profiler>
+  );
+  const group = (value: string) => (
+    <CheckboxGroup value={[value]}>
+      {boxes}
+      <ReadSelection value={value} />
+    </CheckboxGroup>
+  );
+  const { rerender } = setup(group("first"));
+  renders.mockClear();
+  rerender(group("first"));
+  expect(renders).not.toHaveBeenCalled();
+  observations.length = 0;
+  rerender(group("third"));
+  expect(observations).toEqual(["third/third"]);
+});
+
+it("selects a grid row without rendering unrelated rows", async () => {
+  const renders = vi.fn();
+  const { user, getByText, container } = setup(
+    <GridList aria-label="Files" defaultValue="first">
+      <GridListItem value="first">first</GridListItem>
+      <GridListItem value="second">second</GridListItem>
+      <Profiler id="other" onRender={renders}>
+        <GridListItem value="third">third</GridListItem>
+      </Profiler>
+    </GridList>,
+  );
+  renders.mockClear();
+  await user.click(getByText("second"));
+  expect(renders).not.toHaveBeenCalled();
+  expect(container.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
+  expect(container.querySelector('[aria-selected="true"]')).toBe(document.activeElement);
+});
+
+it("expands a folder without rendering the adjacent branch", async () => {
+  const renders = vi.fn();
+  const { user, getByText, container } = setup(
+    <Tree aria-label="Files">
+      <TreeItem value="first">
+        first
+        <TreeGroup>
+          <TreeItem value="a">A</TreeItem>
+        </TreeGroup>
+      </TreeItem>
+      <Profiler id="other" onRender={renders}>
+        <TreeItem value="second">
+          second
+          <TreeGroup>
+            <TreeItem value="b">B</TreeItem>
+          </TreeGroup>
+        </TreeItem>
+      </Profiler>
+    </Tree>,
+  );
+  renders.mockClear();
+  await user.click(getByText("first"));
+  expect(renders).not.toHaveBeenCalled();
+  expect(container.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
+  expect(getByText("first").getAttribute("aria-expanded")).toBe("true");
+  expect(getByText("second").getAttribute("aria-expanded")).toBe("false");
 });

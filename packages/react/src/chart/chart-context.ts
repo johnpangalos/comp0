@@ -1,3 +1,4 @@
+import { sameOrder } from "../internal/same-order.js";
 import { type Warn } from "../internal/dev.js";
 import {
   type BoxPlotChartValue,
@@ -39,10 +40,6 @@ export function labelOr(
 
 function skipped(warn: Warn, chartName: string, key: string, message: string) {
   warn(`${chartName}:${key}`, `${chartName} ${message} It was skipped.`);
-}
-
-function sameOrderedLabels(first: readonly string[], second: readonly string[]) {
-  return first.length === second.length && first.every((label, index) => label === second[index]);
 }
 
 function validCategoricalValues(
@@ -256,7 +253,7 @@ export function stackedChartContext(
       );
       continue;
     }
-    if (expectedSegments !== undefined && !sameOrderedLabels(segmentLabels, expectedSegments)) {
+    if (expectedSegments !== undefined && !sameOrder(segmentLabels, expectedSegments)) {
       skipped(
         warn,
         chartName,
@@ -495,6 +492,9 @@ export function sankeyChartContext(
     validNodes.push(node);
   }
   const checkCycles = mayContainCycle(ids, links);
+  // Even a single bad link at the end can send the whole graph through the
+  // ordered checks. Until a backward link is accepted, forward links are safe.
+  let allForward = true;
   const outgoing = new Map<string, string[]>();
   const validLinks: SankeyChartLinkValue[] = [];
   for (const [index, link] of links.entries()) {
@@ -526,16 +526,18 @@ export function sankeyChartContext(
       );
       continue;
     }
-    if (checkCycles && closesCycle(outgoing, link.source, link.target)) {
-      skipped(
-        warn,
-        "SankeyChart",
-        `cycle:${key}`,
-        `link from "${link.source}" to "${link.target}" would close a cycle; links must form an acyclic flow from left to right.`,
-      );
-      continue;
-    }
     if (checkCycles) {
+      const forward = ids.get(link.source)! < ids.get(link.target)!;
+      if ((!allForward || !forward) && closesCycle(outgoing, link.source, link.target)) {
+        skipped(
+          warn,
+          "SankeyChart",
+          `cycle:${key}`,
+          `link from "${link.source}" to "${link.target}" would close a cycle; links must form an acyclic flow from left to right.`,
+        );
+        continue;
+      }
+      if (!forward) allForward = false;
       const targets = outgoing.get(link.source);
       if (targets) targets.push(link.target);
       else outgoing.set(link.source, [link.target]);

@@ -1,9 +1,10 @@
 import { useState, type ComponentProps, type FocusEvent, type KeyboardEvent } from "react";
-import { useCollection, useCollectionNavigation, useControllableState } from "@comp0/core";
+import { useCollection, useCollectionNavigation } from "@comp0/core";
 import { useCollectionPass, useCollectionSeed } from "../internal/collection-pass.js";
 import { useCollectionFocusRecovery } from "../internal/collection-focus-recovery.js";
 import { useOrderedCollection } from "../internal/ordered-collection.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
+import { useSelectionState } from "../internal/selection.js";
 import { useItemSelection, useTabStopStore } from "../internal/tab-stop.js";
 import {
   createTreeShape,
@@ -48,7 +49,7 @@ export function Tree({
     defaultValue: defaultValue ?? "",
     onChange,
   });
-  const [open, setOpen] = useControllableState<string[]>({
+  const { selection: open, change: setOpen } = useSelectionState<string[]>({
     value: openProp,
     defaultValue: defaultOpen ?? [],
     onChange: onOpenChange,
@@ -172,7 +173,7 @@ export function Tree({
                   return;
                 }
                 event.preventDefault();
-                if (!open.includes(current.key)) {
+                if (!open.get().has(current.key)) {
                   setItemOpen(current.key, true);
                   return;
                 }
@@ -184,7 +185,7 @@ export function Tree({
               }
               if (event.key === collapseKey) {
                 const expandable = currentElement.querySelector('[role="group"]') !== null;
-                if (expandable && open.includes(current.key) && !current.disabled) {
+                if (expandable && open.get().has(current.key) && !current.disabled) {
                   event.preventDefault();
                   setItemOpen(current.key, false);
                   return;

@@ -237,6 +237,19 @@ if (typeof core.useControllableState !== "function" || typeof react.Button !== "
   throw new Error("Packed root exports are not executable.");
 }
 
+const entry = import.meta.resolve("@comp0/react");
+if (!entry.endsWith("/dist/node.mjs")) throw new Error("Missing bundled Node entry.");
+const modules = await import(new URL("./index.js", entry));
+if (JSON.stringify(Object.keys(react)) !== JSON.stringify(Object.keys(modules))) {
+  throw new Error("The Node and browser entry points expose different components.");
+}
+
+for (const name of Object.keys(react)) {
+  if (typeof react[name] === "function" && react[name].name !== modules[name].name) {
+    throw new Error("The Node bundle renamed " + name + ".");
+  }
+}
+
 const genui = await import("@comp0/genui");
 if (typeof genui.GenUI !== "function" || genui.catalog.length === 0) {
   throw new Error("Packed @comp0/genui root exports are not executable.");

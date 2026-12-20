@@ -321,3 +321,29 @@ The Sankey rows use the same 1,000 nodes and 9,900 links. Reversing the input or
 Interaction samples average ten actions after two warmup actions. Subscribing each item to its selected state adds setup work. The 500-leaf Tree took 15.6 ms to mount before and 21.6 ms after. Controlled updates still follow the parent’s accepted value. The selection composition tests check rejected proposals, resets, virtual focus and which siblings rendered.
 
 Date labels reuse formatters across cells and renders. A collection seed records its first enabled item as items arrive, including when a later boundary supplies the first enabled option. Enabled lists already found their first option quickly. Inventory indexes rectangles up to 64 cells per item and falls back to rectangle scans for larger spans or unsafe grid dimensions.
+
+## Server imports and large collections in next.33
+
+Node loads one bundled React entry instead of following 583 package modules. The browser entry still exposes the individual modules to bundlers. Both entries share React and core as external dependencies and expose the same 378 names. The Node bundle adds about 256 kB to the compressed package download.
+
+| Operation                                                               | next.32 (ms) | next.33 (ms) |
+| ----------------------------------------------------------------------- | -----------: | -----------: |
+| Node import, React and the server renderer already loaded               |       321.60 |        36.84 |
+| Import through first Button HTML                                        |       326.63 |        41.84 |
+| Full Node process through one Button and exit                           |       394.16 |       114.72 |
+| GridList mount, 500 rows                                                |         6.50 |         9.50 |
+| GridList pointer down through selected attribute change                 |         6.20 |         1.70 |
+| Tree mount, 500 open folders with one child each                        |        60.40 |        66.50 |
+| Tree collapse one folder                                                |        21.23 |         2.21 |
+| Tree expand one of 500 closed folders                                   |        22.44 |         1.54 |
+| CheckboxGroup receive an equal one-value array with 500 stable children |         6.80 |         0.40 |
+| TextReview mount with 500 shifted notes over ten repeating verbs        |        23.60 |         2.10 |
+| TextReview refresh with 500 shifted unique numbers                      |         3.50 |         3.40 |
+| Table ArrowDown, 500 rows of four cells                                 |         0.56 |         0.23 |
+| Sankey with a final cyclic link, 500 nodes and 4,900 reversed links     |       217.70 |        20.90 |
+
+Node 24.12.0 ran both packed versions in alternating order over 15 fresh processes after warmup, with the persistent compilation cache disabled. Warm Button renders took about 0.04 ms in either package. All 147 docs examples produced identical HTML across the two next.33 entry points.
+
+Production Chromium timings exclude paint. The mouse comparison used 35 clicks and checked focus, selection and the one tab stop. Other browser rows use medians of five or seven samples after warmup. Interaction samples average ten actions each. The shared host had variable load, especially when removing most rows at once. Run `pnpm bench selection-and-quotes` to check the component workloads in the development Profiler build.
+
+Tree and GridList pay for subscriptions on mount so unchanged rows can skip repeated updates. Controlled value changes still commit before child layout effects. TextReview first tries the original offset, skips indexing unique quotes and indexes repeated short quotes with complete context within a bounded per-passage budget. A header inserted above the passage shifts every anchor in these tests. The Sankey result depends on the order of the links. Once a backward link is accepted, later links still require the ordered cycle checks.
