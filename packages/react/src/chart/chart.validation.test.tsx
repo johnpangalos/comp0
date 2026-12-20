@@ -54,6 +54,35 @@ describe("chart data validation", () => {
     vi.restoreAllMocks();
   });
 
+  it("assigns the longest incoming path and preserves node and link order", () => {
+    const nodes = ["end", "second", "first", "start"].map((id) => ({ id, label: id }));
+    const links = [
+      { source: "first", target: "end", value: 1 },
+      { source: "start", target: "end", value: 1 },
+      { source: "start", target: "first", value: 1 },
+      { source: "start", target: "second", value: 1 },
+    ];
+    const { container } = render(
+      <SankeyChart nodes={nodes} links={links} nodeLabel="Stage" valueLabel="Value">
+        <SankeyChartPlot aria-label="Paths">
+          {(state) => (
+            <text>
+              {state.nodes
+                .map(
+                  (node) =>
+                    node.value.id + node.layer + node.incoming.map((link) => link.source).join("+"),
+                )
+                .join(",")}
+            </text>
+          )}
+        </SankeyChartPlot>
+      </SankeyChart>,
+    );
+    expect(container.querySelector("text")?.textContent).toBe(
+      "start0,second1start,first1start,end2first+start",
+    );
+  });
+
   it("skips malformed categorical values and falls back for blank labels", () => {
     const error = spyOnErrors();
     const { container } = render(

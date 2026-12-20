@@ -1,3 +1,4 @@
+import { useStoreSelector } from "../internal/value-store.js";
 import { type ComponentProps } from "react";
 import { dataAttr } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
@@ -11,7 +12,7 @@ export type TabPanelProps = Omit<ComponentProps<"div">, "id"> &
 
 export function TabPanel({ as, value, ...props }: TabPanelProps) {
   const tabs = useTabsContext("TabPanel");
-  const selected = tabs.selectedKey === value;
+  const selected = useStoreSelector(tabs.selection, (item) => item.value === value);
   const { tabId, panelId } = tabPairIds(tabs.baseId, value);
 
   const Part = partElement(as, "div");

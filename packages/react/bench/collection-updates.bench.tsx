@@ -6,6 +6,8 @@ import {
   CarouselViewport,
   ListBox,
   ListBoxOption,
+  SankeyChart,
+  SankeyChartPlot,
   Steps,
   StepsItem,
   StepsList,
@@ -39,6 +41,40 @@ function sample(size: number) {
   const clear = view.render(search(""));
   expect(view.container.querySelectorAll('[role="option"]')).toHaveLength(size);
   view.unmount();
+
+  const list = mountMeasured();
+  list.render(options);
+  const remove = list.render(
+    <ListBox aria-label="Items">
+      {items.slice(size * 0.9).map((value) => (
+        <ListBoxOption key={value} value={value}>
+          {value}
+        </ListBoxOption>
+      ))}
+    </ListBox>,
+  );
+  expect(list.container.querySelectorAll('[role=option][tabindex="0"]')).toHaveLength(1);
+  const restore = list.render(options);
+  list.unmount();
+
+  const chart = mountMeasured();
+  const nodes = items.map((id) => ({ id, label: id }));
+  const links = items.slice(10).flatMap((target, i) =>
+    Array.from({ length: 10 }, (_, column) => ({
+      source: items[Math.floor(i / 10) * 10 + column]!,
+      target,
+      value: 1,
+    })),
+  );
+  const sankey = chart.render(
+    <SankeyChart nodes={nodes} links={links} nodeLabel="Stage" valueLabel="Value">
+      <SankeyChartPlot aria-label="Flow" />
+    </SankeyChart>,
+  );
+  expect(chart.container.querySelectorAll('[data-comp0="sankey-chart-links"] path')).toHaveLength(
+    links.length,
+  );
+  chart.unmount();
 
   const tree = mountMeasured();
   tree.render(
@@ -79,6 +115,9 @@ function sample(size: number) {
   return {
     "Autocomplete filter to 10%": narrow,
     "Autocomplete clear filter": clear,
+    "ListBox remove 90%": remove,
+    "ListBox restore": restore,
+    "Sankey dense mount": sankey,
     "Tree unmount": closeTree,
     "Carousel unmount": closeCarousel,
     "Steps unmount": steps.unmount(),

@@ -1,3 +1,4 @@
+import { useStoreSelector } from "../internal/value-store.js";
 import {
   useId,
   useLayoutEffect,
@@ -67,12 +68,12 @@ export function ComboboxOption({
     };
   }, [collection, value]);
   useLayoutEffect(() => {
-    if (!visible && activeKey === value) setActiveKey("");
+    if (!visible && activeKey.get() === value) setActiveKey("");
   }, [activeKey, setActiveKey, value, visible]);
+  const active = useStoreSelector(activeKey, (key) => key === value && !resolvedDisabled);
   const composedRef = useComposedRefs(element, ref);
   if (!visible) return null;
   const selected = combo.selectedKey === value;
-  const active = activeKey === value && !resolvedDisabled;
 
   const Part = partElement(as, "div");
   return (

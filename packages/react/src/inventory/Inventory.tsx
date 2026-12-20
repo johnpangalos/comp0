@@ -1,3 +1,4 @@
+import { createValueStore, useStoreSelector } from "../internal/value-store.js";
 import { useRef, useState, type ComponentProps, type KeyboardEvent } from "react";
 import { dataAttr, useComposedRefs, useControllableState } from "@comp0/core";
 import { useWarnOnce } from "../internal/dev.js";
@@ -54,7 +55,9 @@ export function Inventory({
   for (const problem of problems) warn(problem.key, problem.message);
   const rootRef = useRef<HTMLOListElement | null>(null);
   const composedRef = useComposedRefs(rootRef, ref);
-  const [focusedValue, setFocusedValue] = useState(layout[0]?.value ?? "");
+  const entries = new Map(layout.map((entry) => [entry.value, entry]));
+  const [focus, resetFocus] = useState(() => createValueStore(layout[0]?.value ?? ""));
+  const validFocus = useStoreSelector(focus, (key) => entries.has(key) || (!key && !entries.size));
   const session = useInventorySession();
   const gesture = { layout, setLayout, columns, rows, canChange, session };
   const keyboard = useInventoryKeyboard(gesture);
@@ -62,21 +65,18 @@ export function Inventory({
 
   // Reset during render, not after commit, so no commit renders without a tab stop. Resetting the
   // state (rather than deriving a fallback) keeps the stop put if the removed item comes back.
-  if (!layout.some((entry) => entry.value === focusedValue)) {
-    const firstValue = layout[0]?.value ?? "";
-    if (firstValue !== focusedValue) setFocusedValue(firstValue);
-  }
+  if (!validFocus) resetFocus(() => createValueStore(layout[0]?.value ?? ""));
 
   const context = {
     activeValue: session.activeValue,
     columns,
-    focusedValue,
+    focus,
     interaction: session.interaction,
-    layout,
+    entries,
     previewEntry: session.previewEntry,
     previewInvalid: session.previewInvalid,
     rows,
-    setFocusedValue,
+
     keyboard,
     pointer,
   };
@@ -114,9 +114,7 @@ export function Inventory({
     const next = items.find((candidate) => candidate.dataset["value"] === nextValue);
     if (!nextValue || !next) return;
     event.preventDefault();
-    item.tabIndex = -1;
-    next.tabIndex = 0;
-    setFocusedValue(nextValue);
+    focus.set(nextValue);
     next.focus();
   };
 

@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
+import { createValueStore, useStoreSelector, type ValueStore } from "../internal/value-store.js";
 import { createRequiredContext } from "../internal/context.js";
 import { type ChartValueDetails } from "./chart-value-details.js";
 
@@ -8,11 +9,18 @@ export type ActiveChartValue = {
   element: SVGGElement;
 };
 
-type ChartInteractionContextValue = {
+type Interaction = {
   active: ActiveChartValue | null;
-  contentId: string;
   dismissedKey: string | null;
   hoveredKey: string | null;
+};
+
+const empty: Interaction = { active: null, hoveredKey: null, dismissedKey: null };
+const outsideChart = createValueStore(empty);
+
+type ChartInteractionContextValue = {
+  state: ValueStore<Interaction>;
+  contentId: string;
   triggerId: string;
   cancelHoverClear: () => void;
   clearFocused: (key: string) => void;
@@ -26,7 +34,8 @@ export const [ChartInteractionContext, useChartInteraction, useOptionalChartInte
   createRequiredContext<ChartInteractionContextValue>("a chart root");
 
 export function useActiveChartValue() {
-  return useOptionalChartInteraction()?.active?.details ?? null;
+  const state = useOptionalChartInteraction()?.state ?? outsideChart;
+  return useStoreSelector(state, (value) => value.active?.details ?? null);
 }
 
 export type ChartInteractionProviderProps = {
@@ -36,49 +45,58 @@ export type ChartInteractionProviderProps = {
 /** Tracks the hovered and focused chart value so ChartTooltip can follow whichever was reached last. */
 export function ChartInteractionProvider({ children }: ChartInteractionProviderProps) {
   const generatedId = useId();
-  const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const [focused, setFocusedValue] = useState<ActiveChartValue | null>(null);
-  const [hovered, setHoveredValue] = useState<ActiveChartValue | null>(null);
-  const [lastInteraction, setLastInteraction] = useState<"focus" | "hover">("focus");
-  const [dismissedKey, setDismissedKey] = useState<string | null>(null);
-  let active = focused ?? hovered;
-  if (lastInteraction === "hover") active = hovered ?? focused;
+  const [context] = useState(() => createInteraction(generatedId));
+  useEffect(() => context.cancelHoverClear, [context]);
+  return <ChartInteractionContext value={context}>{children}</ChartInteractionContext>;
+}
 
-  const cancelHoverClear = () => {
-    clearTimeout(hoverTimer.current);
-  };
-  const context: ChartInteractionContextValue = {
-    active,
+function createInteraction(generatedId: string): ChartInteractionContextValue {
+  const state = createValueStore(empty);
+  let hoverTimer: ReturnType<typeof setTimeout> | undefined;
+  let focused: ActiveChartValue | null = null;
+  let hovered: ActiveChartValue | null = null;
+  let dismissedKey: string | null = null;
+  function publish(active: ActiveChartValue | null) {
+    state.set({ active, hoveredKey: hovered?.key ?? null, dismissedKey });
+  }
+  function activate(value: ActiveChartValue) {
+    if (dismissedKey === value.key) dismissedKey = null;
+    publish(value);
+  }
+  return {
+    state,
     contentId: `${generatedId}-chart-tooltip`,
-    dismissedKey,
-    hoveredKey: hovered?.key ?? null,
     triggerId: `${generatedId}-chart-value`,
-    cancelHoverClear,
+    cancelHoverClear() {
+      clearTimeout(hoverTimer);
+    },
     clearFocused(key) {
-      setFocusedValue((current) => (current?.key === key ? null : current));
+      if (focused?.key !== key) return;
+      focused = null;
+      publish(hovered);
     },
     dismissActive() {
-      if (active) setDismissedKey(active.key);
+      const { active } = state.get();
+      if (!active) return;
+      dismissedKey = active.key;
+      publish(active);
     },
     scheduleHoverClear(key) {
-      clearTimeout(hoverTimer.current);
-      hoverTimer.current = setTimeout(() => {
-        setHoveredValue((current) => (current?.key === key ? null : current));
+      clearTimeout(hoverTimer);
+      hoverTimer = setTimeout(() => {
+        if (hovered?.key !== key) return;
+        hovered = null;
+        publish(focused);
       }, 150);
     },
     setFocused(value) {
-      setDismissedKey((current) => (current === value.key ? null : current));
-      setLastInteraction("focus");
-      setFocusedValue(value);
+      focused = value;
+      activate(value);
     },
     setHovered(value) {
-      clearTimeout(hoverTimer.current);
-      setDismissedKey((current) => (current === value.key ? null : current));
-      setLastInteraction("hover");
-      setHoveredValue(value);
+      clearTimeout(hoverTimer);
+      hovered = value;
+      activate(value);
     },
   };
-  useEffect(() => () => clearTimeout(hoverTimer.current), []);
-
-  return <ChartInteractionContext value={context}>{children}</ChartInteractionContext>;
 }

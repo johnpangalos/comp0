@@ -1,5 +1,6 @@
 import { useLayoutEffect, useState } from "react";
 import { createCollection, type Collection, type CollectionItem } from "@comp0/core";
+import { useCollectionBatch } from "./collection-batch.js";
 import { type OrderedCollectionSeed } from "./collection-pass.js";
 
 /**
@@ -23,7 +24,9 @@ export type OrderedCollection = {
   verify: (key: string) => void;
 };
 
-type OwnedOrderedCollection = OrderedCollection & { activate: () => () => void };
+type OwnedOrderedCollection = OrderedCollection & {
+  activate: (schedule: ReturnType<typeof useCollectionBatch>) => () => void;
+};
 
 /**
  * `seeds` answer on the server and while hydrating; once items have registered, their elements
@@ -32,13 +35,16 @@ type OwnedOrderedCollection = OrderedCollection & { activate: () => () => void }
 export function createOrderedCollection(...seeds: OrderedCollectionSeed[]): OwnedOrderedCollection {
   const collection = createCollection();
   const listeners = new Set<() => void>();
-  let active = true;
+  let schedule: ReturnType<typeof useCollectionBatch> | undefined;
   let order: CollectionItem[] | null = null;
   let positions = new Map<string, number>();
+  const publish = () => {
+    for (const listener of listeners) listener();
+  };
   const notify = () => {
     order = null;
-    if (!active) return;
-    for (const listener of listeners) listener();
+    if (schedule) schedule(publish);
+    else publish();
   };
   // The store owns its collection, so listening for the store's whole life leaks nothing.
   collection.subscribe(notify);
@@ -55,15 +61,11 @@ export function createOrderedCollection(...seeds: OrderedCollectionSeed[]): Owne
   };
   return {
     collection,
-    activate() {
-      // Layout cleanup runs before the children unregister. Invalidate the cache but
-      // don't make subscribers sort a shrinking list. Activity can reconnect it later.
-      if (!active) {
-        active = true;
-        notify();
-      }
+    activate(batch) {
+      schedule = batch;
+      publish();
       return () => {
-        active = false;
+        schedule = () => {};
       };
     },
     subscribe(listener) {
@@ -87,7 +89,8 @@ export function createOrderedCollection(...seeds: OrderedCollectionSeed[]): Owne
 }
 
 export function useOrderedCollection(...seeds: OrderedCollectionSeed[]): OrderedCollection {
+  const schedule = useCollectionBatch();
   const [store] = useState(() => createOrderedCollection(...seeds));
-  useLayoutEffect(() => store.activate(), [store]);
+  useLayoutEffect(() => store.activate(schedule), [store, schedule]);
   return store;
 }

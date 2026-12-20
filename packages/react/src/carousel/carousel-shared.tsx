@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { type OrderedCollectionSeed } from "../internal/collection-pass.js";
 import { createRequiredContext } from "../internal/context.js";
+import { type ValueStore } from "../internal/value-store.js";
 import { type OrderedCollection } from "../internal/ordered-collection.js";
 
 export type CarouselContextValue = {
@@ -24,6 +25,13 @@ export type CarouselContextValue = {
   setStopped: (stopped: boolean) => void;
 };
 
+type SlideContextValue = Pick<CarouselContextValue, "slides" | "seed" | "renderOrder"> & {
+  index: ValueStore<number>;
+  value: number | undefined;
+};
+
+export const [SlideContext, useSlideContext] = createRequiredContext<SlideContextValue>("Carousel");
+
 export const [CarouselContext, useCarouselContext] =
   createRequiredContext<CarouselContextValue>("Carousel");
 
@@ -31,7 +39,7 @@ export const [CarouselContext, useCarouselContext] =
  * How many slides the carousel has: from the collection pass on the server and while
  * hydrating, then from registration.
  */
-export function useSlideCount(carousel: CarouselContextValue) {
+export function useSlideCount(carousel: Pick<CarouselContextValue, "slides" | "seed">) {
   const { slides, seed } = carousel;
   return useSyncExternalStore(slides.subscribe, slides.size, seed.size);
 }

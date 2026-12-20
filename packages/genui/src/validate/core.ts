@@ -56,6 +56,7 @@ const failed: Checked = { ok: false };
 const accepted = (value: unknown): Checked => ({ ok: true, value });
 
 type Context = {
+  leaves: WeakMap<object, ValidNode> | undefined;
   index: ReadonlyMap<string, CatalogSpec>;
   open: ReadonlySet<string>;
   reporting: boolean;
@@ -639,6 +640,13 @@ function validateNodeAt(value: unknown, path: string, context: Context): ValidNo
       }
       return undefined;
     }
+    // A cached leaf still counts toward both limits. Only closed parser objects are
+    // shared across prefixes. Bindings, expressions and nested nodes need a fresh walk.
+    const cached = context.leaves?.get(value);
+    if (cached && cached.key === path && cached.entry === entry) return cached;
+    const nodes = context.nodes;
+    const declarations = context.declarations.length;
+    const expressions = context.expressions.length;
     context.component = entry.name;
     const props: Record<string, unknown> = {};
     // A component without everything its schema requires is withheld: it would be a control
@@ -669,7 +677,18 @@ function validateNodeAt(value: unknown, path: string, context: Context): ValidNo
         );
       }
     }
-    return withheld ? undefined : new ValidNode(path, entry, props);
+    if (withheld) return undefined;
+    const node = new ValidNode(path, entry, props);
+    if (
+      context.leaves &&
+      !context.open.has(path) &&
+      nodes === context.nodes &&
+      declarations === context.declarations.length &&
+      expressions === context.expressions.length
+    ) {
+      context.leaves.set(value, node);
+    }
+    return node;
   } finally {
     context.component = outerComponent;
     context.depth -= 1;
@@ -702,11 +721,13 @@ function toParse(input: unknown, complete: boolean): PartialParse {
 export function validateWith(
   input: unknown,
   options: ValidateOptions & { catalog: readonly CatalogSpec[] },
+  leaves?: WeakMap<object, ValidNode>,
 ): ValidatedResponse {
   const complete = options.complete ?? true;
   const { catalog } = options;
   const parsed = toParse(input, complete);
   const context: Context = {
+    leaves: complete ? undefined : leaves,
     index: indexOf(catalog),
     open: parsed.open,
     reporting: complete,

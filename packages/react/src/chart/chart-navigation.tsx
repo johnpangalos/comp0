@@ -1,5 +1,6 @@
 import { useCollection, type Collection, type CollectionItem } from "@comp0/core";
 import { useState, type ReactNode } from "react";
+import { useValueStore, type ValueStore } from "../internal/value-store.js";
 import { createRequiredContext } from "../internal/context.js";
 
 type ChartNavigationContextValue = {
@@ -9,8 +10,8 @@ type ChartNavigationContextValue = {
   loop: boolean;
   overlayElement: SVGGElement | null;
   orientation: "horizontal" | "vertical" | "both";
-  setTabStopIndex: (index: number) => void;
-  tabStopIndex: number;
+  count: number;
+  tabStopIndex: ValueStore<number>;
 };
 
 export const [ChartNavigationContext, useChartNavigation] =
@@ -35,9 +36,9 @@ export function ChartNavigationProvider({
   paintActiveLast = true,
 }: ChartNavigationProviderProps) {
   const collection = useCollection<CollectionItem<SVGElement>>();
-  const [tabStopIndex, setTabStopIndex] = useState(0);
+  const tabStopIndex = useValueStore(0);
   const [overlayElement, setOverlayElement] = useState<SVGGElement | null>(null);
-  const resolvedTabStopIndex = tabStopIndex < count ? tabStopIndex : 0;
+
   return (
     <ChartNavigationContext
       value={{
@@ -46,8 +47,8 @@ export function ChartNavigationProvider({
         loop,
         overlayElement,
         orientation,
-        setTabStopIndex,
-        tabStopIndex: resolvedTabStopIndex,
+        count,
+        tabStopIndex,
       }}
     >
       {children}

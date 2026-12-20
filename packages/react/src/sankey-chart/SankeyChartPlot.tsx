@@ -111,25 +111,40 @@ export type SankeyChartPlotProps = Omit<
 export function SankeyChartPlot({ children, ref, ...props }: SankeyChartPlotProps) {
   const context = useChartKind("SankeyChartPlot", "SankeyChart", "sankey");
   const warn = useWarnOnce();
-  const incomingByNode = new Map(
-    context.nodes.map((node) => [node.id, context.links.filter((link) => link.target === node.id)]),
-  );
-  const outgoingByNode = new Map(
-    context.nodes.map((node) => [node.id, context.links.filter((link) => link.source === node.id)]),
-  );
-  const layers = new Map(context.nodes.map((node) => [node.id, 0]));
-  for (let pass = 0; pass < context.nodes.length; pass += 1) {
-    for (const link of context.links) {
-      layers.set(
-        link.target,
-        Math.max(layers.get(link.target) ?? 0, (layers.get(link.source) ?? 0) + 1),
-      );
+  // Validation rejects cycles and missing endpoints. Visit each node once, after
+  // its last predecessor, so its longest path from a source is already known.
+  const incomingByNode = new Map<string, SankeyChartLinkValue[]>();
+  const outgoingByNode = new Map<string, SankeyChartLinkValue[]>();
+  for (const { id } of context.nodes) {
+    incomingByNode.set(id, []);
+    outgoingByNode.set(id, []);
+  }
+  for (const link of context.links) {
+    incomingByNode.get(link.target)!.push(link);
+    outgoingByNode.get(link.source)!.push(link);
+  }
+  const remaining = new Map<string, number>();
+  const layers = new Map<string, number>();
+  const ready: string[] = [];
+  for (const [id, links] of incomingByNode) {
+    remaining.set(id, links.length);
+    layers.set(id, 0);
+    if (!links.length) ready.push(id);
+  }
+  let maximumLayer = 0;
+  for (const id of ready) {
+    const next = layers.get(id)! + 1;
+    for (const { target } of outgoingByNode.get(id)!) {
+      layers.set(target, Math.max(layers.get(target)!, next));
+      maximumLayer = Math.max(maximumLayer, next);
+      const count = remaining.get(target)! - 1;
+      remaining.set(target, count);
+      if (count === 0) ready.push(target);
     }
   }
-  const maximumLayer = Math.max(0, ...layers.values());
-  const nodesByLayer = Array.from({ length: maximumLayer + 1 }, (_, layer) =>
-    context.nodes.filter((node) => layers.get(node.id) === layer),
-  );
+  // Keep the author's order within each layer, independent of link order.
+  const nodesByLayer = Array.from({ length: maximumLayer + 1 }, (): SankeyChartNodeValue[] => []);
+  for (const node of context.nodes) nodesByLayer[layers.get(node.id)!]!.push(node);
   const nodeTotals = new Map(
     context.nodes.map((node) => {
       const incoming = (incomingByNode.get(node.id) ?? []).reduce(

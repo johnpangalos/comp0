@@ -88,6 +88,8 @@ function setOwn(target: Record<string, JsonValue>, key: string, value: JsonValue
 const none = Symbol("none");
 type Read = JsonValue | typeof none;
 
+type ClosedObjects = Map<number, { end: number; value: JsonValue }>;
+
 class Reader {
   readonly open = new Set<string>();
   readonly issues: ParseIssue[] = [];
@@ -98,6 +100,7 @@ class Reader {
   constructor(
     readonly text: string,
     readonly final: boolean,
+    readonly closed?: ClosedObjects,
   ) {}
 
   fail(path: string, message: string) {
@@ -129,7 +132,21 @@ class Reader {
       return none;
     }
     const character = this.text[this.position]!;
-    if (character === "{") return this.readObject(path, depth);
+    if (character === "{") {
+      if (!this.closed) return this.readObject(path, depth);
+      const start = this.position;
+      const cached = this.closed.get(start);
+      if (cached) {
+        this.position = cached.end;
+        return cached.value;
+      }
+      const issues = this.issues.length;
+      const value = this.readObject(path, depth);
+      if (!this.stopped && value !== none && this.issues.length === issues) {
+        this.closed.set(start, { end: this.position, value });
+      }
+      return value;
+    }
     if (character === "[") return this.readArray(path, depth);
     if (character === '"') return this.readString(path);
     if (character === "-" || (character >= "0" && character <= "9")) return this.readNumber(path);
@@ -393,10 +410,30 @@ function unfence(text: string): { start: number; end: number } {
  * Markdown code fence. Never throws.
  */
 export function parsePartialJson(text: string, options: ParseOptions = {}): PartialParse {
-  const final = options.final === true;
+  return parse(text, options.final === true);
+}
+
+/** Per stream, a closed object in an unchanged prefix cannot grow or move. Compare
+ * after removing fences so a closing fence cannot silently shift offsets. */
+export function createPrefixParser() {
+  const closed: ClosedObjects = new Map();
+  const cache = { text: "", closed };
+  return (text: string) => parse(text, false, cache);
+}
+
+function parse(
+  text: string,
+  final: boolean,
+  cache?: { text: string; closed: ClosedObjects },
+): PartialParse {
   const clipped = text.length > maxJsonLength ? text.slice(0, maxJsonLength) : text;
   const { start, end } = unfence(clipped);
-  const reader = new Reader(clipped.slice(start, end), final);
+  const source = clipped.slice(start, end);
+  if (cache) {
+    if (!source.startsWith(cache.text)) cache.closed.clear();
+    cache.text = source;
+  }
+  const reader = new Reader(source, final, cache?.closed);
   if (clipped.length < text.length) {
     reader.issues.push({
       path: "",

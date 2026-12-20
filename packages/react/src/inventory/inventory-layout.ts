@@ -35,9 +35,30 @@ export function fits(entry: InventoryLayoutEntry, columns: number, rows: number)
   );
 }
 
+// Single-cell grids need one sparse lookup per placement. Keep rectangle scans for
+// arbitrary spans so a huge item never allocates memory proportional to its area.
+function occupancy(layout: InventoryLayout, columns: number, rows: number) {
+  const placed: InventoryLayout = [];
+  const cells = new Map<number, InventoryLayoutEntry>();
+  const single =
+    Number.isSafeInteger(columns * rows) &&
+    layout.every((entry) => entry.columnSpan === 1 && entry.rowSpan === 1);
+  const position = (entry: InventoryLayoutEntry) => (entry.row - 1) * columns + entry.column;
+  return {
+    add(entry: InventoryLayoutEntry) {
+      if (single) cells.set(position(entry), entry);
+      else placed.push(entry);
+    },
+    conflict(entry: InventoryLayoutEntry) {
+      if (single) return cells.get(position(entry));
+      return placed.find((other) => overlaps(entry, other));
+    },
+  };
+}
+
 function firstAvailablePosition(
   entry: InventoryLayoutEntry,
-  occupied: InventoryLayoutEntry[],
+  occupied: ReturnType<typeof occupancy>,
   columns: number,
   rows: number,
 ) {
@@ -49,7 +70,7 @@ function firstAvailablePosition(
       row: Math.floor(index / columns) + 1,
     };
     if (!fits(candidate, columns, rows)) continue;
-    if (!occupied.some((placed) => overlaps(candidate, placed))) return candidate;
+    if (!occupied.conflict(candidate)) return candidate;
   }
   return undefined;
 }
@@ -63,19 +84,20 @@ export function resolveInventoryLayout(
 ) {
   if (!fits(proposed, columns, rows)) return undefined;
   const resolved = new Map<string, InventoryLayoutEntry>([[value, proposed]]);
-  const occupied = [proposed];
+  const occupied = occupancy([...layout, proposed], columns, rows);
+  occupied.add(proposed);
   const remaining = layout
     .filter((entry) => entry.value !== value)
     .sort((first, second) => first.row - second.row || first.column - second.column);
 
   for (const entry of remaining) {
     let next = entry;
-    if (occupied.some((placed) => overlaps(next, placed))) {
+    if (occupied.conflict(next)) {
       const available = firstAvailablePosition(entry, occupied, columns, rows);
       if (!available) return undefined;
       next = available;
     }
-    occupied.push(next);
+    occupied.add(next);
     resolved.set(next.value, next);
   }
 
@@ -117,6 +139,7 @@ export function sanitizeInventoryLayout(layout: InventoryLayout, columns: number
   const safeRows = positiveInteger(rows);
 
   const kept: InventoryLayout = [];
+  const occupied = occupancy(layout, safeColumns, safeRows);
   const seen = new Set<string>();
   for (const entry of layout) {
     if (seen.has(entry.value)) {
@@ -149,7 +172,7 @@ export function sanitizeInventoryLayout(layout: InventoryLayout, columns: number
       });
       continue;
     }
-    const conflict = kept.find((other) => overlaps(entry, other));
+    const conflict = occupied.conflict(entry);
     if (conflict) {
       problems.push({
         key: `Inventory:overlap:${conflict.value}:${entry.value}`,
@@ -157,6 +180,7 @@ export function sanitizeInventoryLayout(layout: InventoryLayout, columns: number
       });
       continue;
     }
+    occupied.add(entry);
     kept.push(entry);
   }
   return { layout: kept, columns: safeColumns, rows: safeRows, problems };

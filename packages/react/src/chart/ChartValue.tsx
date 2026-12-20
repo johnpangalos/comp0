@@ -1,3 +1,4 @@
+import { useStoreSelector } from "../internal/value-store.js";
 import { useId, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { composeRefs, dataAttr, useCollectionNavigation } from "@comp0/core";
@@ -35,7 +36,11 @@ export function ChartValue({
   const generatedId = useId();
   const interaction = useChartInteraction("ChartValue");
   const navigation = useChartNavigation("ChartValue");
-  const active = interaction.active?.key === generatedId;
+  const active = useStoreSelector(interaction.state, (state) => state.active?.key === generatedId);
+  const tabStop = useStoreSelector(navigation.tabStopIndex, (index) => {
+    if (index >= navigation.count) return details.index === 0;
+    return details.index === index;
+  });
   const valueId = id ?? generatedId;
 
   const navigate = useCollectionNavigation();
@@ -93,14 +98,14 @@ export function ChartValue({
         ref={markRef}
         id={valueId}
         role="img"
-        tabIndex={details.index === navigation.tabStopIndex ? 0 : -1}
+        tabIndex={tabStop ? 0 : -1}
         aria-label={details.label}
         style={style}
         data-active={dataAttr(active)}
         onFocus={(event) => {
           onFocus?.(event);
           if (event.defaultPrevented) return;
-          navigation.setTabStopIndex(details.index);
+          navigation.tabStopIndex.set(details.index);
           interaction.setFocused({ key: generatedId, details, element: event.currentTarget });
         }}
         onBlur={(event) => {

@@ -7,6 +7,9 @@ import { createGenUIStore, type GenUIState, type GenUIStore } from "../state/sto
 import { toolCaller } from "../tools/http.js";
 import { type ToolCaller } from "../tools/tools.js";
 import { type GenUIError } from "../validate/errors.js";
+import { createPrefixParser } from "../json/parse.js";
+import { validateWith } from "../validate/core.js";
+import { type ValidNode } from "../validate/values.js";
 import { validateResponse, type ValidatedResponse } from "../validate/validate.js";
 import { GenUIContext, type GenUIAction } from "./context.js";
 import { NodeView } from "./node.js";
@@ -36,6 +39,13 @@ export type GenUIProps = {
   /** Host views the model can place by name with `{ "type": "Slot", "name": ... }`. */
   slots?: Readonly<Record<string, ReactNode>> | undefined;
 };
+
+function createStreamValidator() {
+  const parse = createPrefixParser();
+  const leaves = new WeakMap<object, ValidNode>();
+  return (source: string) =>
+    validateWith(parse(source), { catalog: defaultCatalog, complete: false }, leaves);
+}
 
 const noSlots: Readonly<Record<string, ReactNode>> = {};
 
@@ -96,9 +106,19 @@ export function GenUI({
   const shown = useStreamingResponse(response, streaming);
   const known = Object.keys(initialState ?? {});
   const blank = shown === null || shown === undefined || shown === "";
-  const validated = blank
-    ? emptyResponse
-    : validateResponse(shown, { catalog, complete: !streaming, known });
+  // Retain closed children across frames, then release the parser and its source text.
+  const validatePrefix = useMemo(() => {
+    if (streaming && catalog === defaultCatalog) return createStreamValidator();
+    return undefined;
+  }, [streaming, catalog]);
+  let validated = emptyResponse;
+  if (!blank) {
+    if (validatePrefix && typeof shown === "string") {
+      validated = validatePrefix(shown);
+    } else {
+      validated = validateResponse(shown, { catalog, complete: !streaming, known });
+    }
+  }
 
   // A new inline callback each render neither resubscribes nor reports the same problems again.
   const reportState = useEffectEvent((state: GenUIState) => onStateChange?.(state));
@@ -122,7 +142,7 @@ export function GenUI({
   const context = {
     store,
     streaming,
-    bindings: validated.bindings,
+    bindings: validated.bindings.size ? validated.bindings : emptyResponse.bindings,
     call: caller,
     slots,
     act: (action: GenUIAction) => {

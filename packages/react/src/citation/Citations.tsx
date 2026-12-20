@@ -1,3 +1,4 @@
+import { useCollectionBatch } from "../internal/collection-batch.js";
 import { useId, useLayoutEffect, useState, type ReactNode } from "react";
 import { useCollection } from "@comp0/core";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
@@ -13,6 +14,7 @@ export type CitationsProps = RootProps<{
  */
 export function Citations({ as, children, ...props }: CitationsProps) {
   const baseId = useId();
+  const schedule = useCollectionBatch();
   const collection = useCollection();
   const [sources, setSources] = useState<CitationSource[]>([]);
 
@@ -35,8 +37,8 @@ export function Citations({ as, children, ...props }: CitationsProps) {
       });
     };
     syncSources();
-    return collection.subscribe(syncSources);
-  }, [collection]);
+    return collection.subscribe(() => schedule(syncSources));
+  }, [collection, schedule]);
 
   const Root = rootElement(as);
   return (

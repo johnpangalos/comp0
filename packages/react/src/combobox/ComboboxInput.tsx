@@ -23,6 +23,11 @@ export function ComboboxInput({
 }: ComboboxInputProps) {
   const combobox = useComboboxContext("ComboboxInput");
   const { collection, popover } = combobox;
+  const activeKey = useSyncExternalStore(
+    combobox.activeKey.subscribe,
+    combobox.activeKey.get,
+    combobox.activeKey.get,
+  );
   const field = useFieldContext();
   const navigate = useCollectionNavigation();
   const composedRef = useComposedRefs(ref, popover.setTriggerElement, combobox.inputRef);
@@ -35,7 +40,7 @@ export function ComboboxInput({
     collection.subscribe,
     () => {
       if (!popover.open) return undefined;
-      const active = collection.get(combobox.activeKey);
+      const active = collection.get(activeKey);
       return active?.disabled ? undefined : active?.id;
     },
     () => undefined,
@@ -82,7 +87,7 @@ export function ComboboxInput({
           return;
         }
         if (event.key === "Enter") {
-          const active = collection.get(combobox.activeKey);
+          const active = collection.get(activeKey);
           if (!active || active.disabled) return;
           event.preventDefault();
           combobox.setSelectedKey(active.key);
@@ -103,7 +108,7 @@ export function ComboboxInput({
         // Modified arrows belong to native text editing too.
         if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
         if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-        const next = navigate(event.key, collection.items(), combobox.activeKey || undefined, {
+        const next = navigate(event.key, collection.items(), activeKey || undefined, {
           orientation: "vertical",
           typeahead: false,
         });

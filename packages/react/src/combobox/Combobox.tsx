@@ -1,4 +1,6 @@
-import { useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useValueStore } from "../internal/value-store.js";
+import { useCollectionBatch } from "../internal/collection-batch.js";
+import { useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { dataAttr, useCollection, useControllableState } from "@comp0/core";
 import { fieldFeedback, useFieldIds } from "../field/field-shared.js";
 import { FieldProvider } from "../field/FieldProvider.js";
@@ -71,7 +73,9 @@ export function Combobox({
     triggerId: ids.controlId,
     contentId: `${ids.controlId}-listbox`,
   });
-  const [activeKey, setActiveKey] = useState("");
+  const activeKey = useValueStore("");
+  const setActiveKey = activeKey.set;
+  const schedule = useCollectionBatch();
   const collection = useCollection();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const resolvedDisabled = Boolean(disabled);
@@ -116,14 +120,20 @@ export function Combobox({
     allowEmptyCollection || inputValue === "" || filter(textValue, inputValue);
   useLayoutEffect(() => {
     if (!autoHighlight || !popover.open) return;
+    let active = true;
     const highlightFirst = () => {
+      if (!active) return;
       const first = collection.enabledItems()[0];
       setActiveKey(first?.key ?? "");
       first?.element?.scrollIntoView?.({ block: "nearest" });
     };
     highlightFirst();
-    return collection.subscribe(highlightFirst);
-  }, [autoHighlight, collection, inputValue, popover.open]);
+    const unsubscribe = collection.subscribe(() => schedule(highlightFirst));
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [autoHighlight, collection, inputValue, popover.open, schedule, setActiveKey]);
   let displayValue = inputValue;
   if (displayValue === "" && selected) displayValue = selectedText;
   const { controlId, descriptionId, errorId, labelId } = ids;

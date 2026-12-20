@@ -1,3 +1,4 @@
+import { useCollectionBatch } from "../internal/collection-batch.js";
 import { useLayoutEffect, useState, type ComponentProps, type KeyboardEvent } from "react";
 import { dataAttr, useCollection } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
@@ -19,6 +20,7 @@ export type FeedProps = ComponentProps<"div"> &
  * the feed so keyboard users can escape an infinite scroll.
  */
 export function Feed({ as, busy, total, onKeyDown, ...props }: FeedProps) {
+  const schedule = useCollectionBatch();
   const collection = useCollection();
   const [order, setOrder] = useState<string[]>([]);
 
@@ -35,8 +37,8 @@ export function Feed({ as, busy, total, onKeyDown, ...props }: FeedProps) {
       });
     };
     syncOrder();
-    return collection.subscribe(syncOrder);
-  }, [collection]);
+    return collection.subscribe(() => schedule(syncOrder));
+  }, [collection, schedule]);
 
   const Part = partElement(as, "div");
   return (

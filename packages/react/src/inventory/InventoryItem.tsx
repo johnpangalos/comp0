@@ -1,3 +1,4 @@
+import { useStoreSelector } from "../internal/value-store.js";
 import {
   useLayoutEffect,
   useRef,
@@ -35,11 +36,11 @@ export function InventoryItem({
   const inventory = useInventoryContext("InventoryItem");
   const itemRef = useRef<HTMLLIElement | null>(null);
   const composedRef = useComposedRefs(itemRef, ref);
-  const entry = inventory.layout.find((candidate) => candidate.value === value);
+  const entry = inventory.entries.get(value);
   const label = textValue ?? value;
   const dragging = inventory.activeValue === value && inventory.interaction === "move";
   const resizing = inventory.activeValue === value && inventory.interaction === "resize";
-  const focused = inventory.focusedValue === value;
+  const focused = useStoreSelector(inventory.focus, (key) => key === value);
 
   useLayoutEffect(() => {
     const item = itemRef.current;
@@ -73,11 +74,11 @@ export function InventoryItem({
         data-value={value}
         onFocusCapture={(event: FocusEvent<HTMLLIElement>) => {
           onFocusCapture?.(event);
-          if (!event.defaultPrevented) inventory.setFocusedValue(value);
+          if (!event.defaultPrevented) inventory.focus.set(value);
         }}
         onPointerDownCapture={(event: PointerEvent<HTMLLIElement>) => {
           onPointerDownCapture?.(event);
-          if (!event.defaultPrevented) inventory.setFocusedValue(value);
+          if (!event.defaultPrevented) inventory.focus.set(value);
         }}
         style={{
           ...style,

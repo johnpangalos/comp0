@@ -1,3 +1,4 @@
+import { useValueStore } from "../internal/value-store.js";
 import {
   useEffect,
   useState,
@@ -11,7 +12,7 @@ import { useCollectionPass, useCollectionSeed } from "../internal/collection-pas
 import { useOrderedCollection } from "../internal/ordered-collection.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { useCarouselNavigationFocus } from "./carousel-focus.js";
-import { CarouselContext } from "./carousel-shared.js";
+import { CarouselContext, SlideContext } from "./carousel-shared.js";
 
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 
@@ -63,10 +64,14 @@ export function Carousel({
   children,
   ...props
 }: CarouselProps) {
+  const index = useValueStore(defaultValue);
   const [currentIndex, setCurrentIndex] = useControllableState({
     value,
     defaultValue,
-    onChange,
+    onChange(nextIndex) {
+      if (value === undefined) index.set(nextIndex);
+      onChange?.(nextIndex);
+    },
   });
   const seed = useCollectionSeed();
   const renderOrder = useCollectionSeed();
@@ -141,37 +146,39 @@ export function Carousel({
         setStopped,
       }}
     >
-      {pass}
-      <Part
-        {...props}
-        role="group"
-        aria-roledescription="carousel"
-        data-rotating={dataAttr(rotating)}
-        data-stopped={dataAttr(stopped)}
-        onPointerEnter={(event: PointerEvent<HTMLElement>) => {
-          onPointerEnter?.(event);
-          if (!event.defaultPrevented) setHovered(true);
-        }}
-        onPointerLeave={(event: PointerEvent<HTMLElement>) => {
-          onPointerLeave?.(event);
-          if (!event.defaultPrevented) setHovered(false);
-        }}
-        onBlur={(event: FocusEvent<HTMLElement>) => {
-          onBlur?.(event);
-          focus.onBlur(event);
-        }}
-        onFocus={(event: FocusEvent<HTMLElement>) => {
-          onFocus?.(event);
-          focus.onFocus(event);
-          // Pointer activation can focus the rotation button before click.
-          // Do not turn its Pause action into Play on that focus event.
-          if (!event.defaultPrevented && autoplay && event.target.matches(":focus-visible")) {
-            setStopped(true);
-          }
-        }}
-      >
-        {children}
-      </Part>
+      <SlideContext value={{ slides, seed, renderOrder, index, value }}>
+        {pass}
+        <Part
+          {...props}
+          role="group"
+          aria-roledescription="carousel"
+          data-rotating={dataAttr(rotating)}
+          data-stopped={dataAttr(stopped)}
+          onPointerEnter={(event: PointerEvent<HTMLElement>) => {
+            onPointerEnter?.(event);
+            if (!event.defaultPrevented) setHovered(true);
+          }}
+          onPointerLeave={(event: PointerEvent<HTMLElement>) => {
+            onPointerLeave?.(event);
+            if (!event.defaultPrevented) setHovered(false);
+          }}
+          onBlur={(event: FocusEvent<HTMLElement>) => {
+            onBlur?.(event);
+            focus.onBlur(event);
+          }}
+          onFocus={(event: FocusEvent<HTMLElement>) => {
+            onFocus?.(event);
+            focus.onFocus(event);
+            // Pointer activation can focus the rotation button before click.
+            // Do not turn its Pause action into Play on that focus event.
+            if (!event.defaultPrevented && autoplay && event.target.matches(":focus-visible")) {
+              setStopped(true);
+            }
+          }}
+        >
+          {children}
+        </Part>
+      </SlideContext>
     </CarouselContext>
   );
 }

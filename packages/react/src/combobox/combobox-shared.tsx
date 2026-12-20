@@ -1,3 +1,4 @@
+import { type ValueStore } from "../internal/value-store.js";
 import { type RefObject } from "react";
 import { type Collection } from "@comp0/core";
 import { createRequiredContext } from "../internal/context.js";
@@ -5,7 +6,7 @@ import { type PopoverContextValue } from "../internal/overlay/index.js";
 
 export type ComboboxContextValue = {
   /** The option the input's aria-activedescendant points at; empty when none is active. */
-  activeKey: string;
+  activeKey: ValueStore<string>;
   disabled: boolean;
   invalid: boolean;
   required: boolean;

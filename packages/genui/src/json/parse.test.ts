@@ -2,9 +2,28 @@ import { describe, expect, it } from "vitest";
 import { answers } from "../../test/answers/index.js";
 import { kitchenSink } from "../../test/fixtures.js";
 import { asJson } from "../../test/answers/index.js";
-import { maxJsonDepth, parsePartialJson } from "./parse.js";
+import { createPrefixParser, maxJsonDepth, parsePartialJson } from "./parse.js";
 
 describe("parsePartialJson", () => {
+  it("reuses only finished objects and agrees with a fresh parse after every edit", () => {
+    const parse = createPrefixParser();
+    const first = parse('[{"a":1},{"b":"pa').value as unknown[];
+    const next = parse('[{"a":1},{"b":"part"}]').value as unknown[];
+    expect(next[0]).toBe(first[0]);
+    expect(next[1]).not.toBe(first[1]);
+    for (const text of [
+      '[{"x":"😊","a":[1,2]}, {"y":{"z":false}},{"a":1e999}]',
+      '```json\n{"children":[{"type":"Text","text":"ok"}]}\n```',
+      '{"a":{"x":1},"a":{"x":"unfinished',
+      '[{"a":2},{"b":"other"}]',
+    ]) {
+      for (let end = 0; end <= text.length; end++) {
+        const prefix = text.slice(0, end);
+        expect(parse(prefix)).toEqual(parsePartialJson(prefix));
+      }
+    }
+  });
+
   it("parses a whole document like JSON.parse", () => {
     const text =
       '{"a": [1, 2.5, -3e2, "x\\ny", true, false, null], "b": {"c": "\\u00e9\\ud83d\\ude00"}}';

@@ -63,12 +63,17 @@ export function TabList({
           if (event.defaultPrevented) return;
           const items = collection.items();
           const focusedTab = items.find((tab) => tab.element?.contains(event.target as Node));
-          const targetKey = navigate(event.key, items, focusedTab?.key ?? tabs.selectedKey, {
-            orientation,
-            dir: writingDirection(event.currentTarget),
-            loop: true,
-            typeahead: false,
-          });
+          const targetKey = navigate(
+            event.key,
+            items,
+            focusedTab?.key ?? tabs.selection.get().value,
+            {
+              orientation,
+              dir: writingDirection(event.currentTarget),
+              loop: true,
+              typeahead: false,
+            },
+          );
           if (!targetKey) return;
           event.preventDefault();
           tabs.setSelectedKey(targetKey);

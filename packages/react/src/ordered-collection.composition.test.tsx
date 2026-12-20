@@ -1,10 +1,12 @@
-import { Activity } from "react";
+import { Activity, createContext, use } from "react";
 import { expect, it, vi } from "vitest";
 import { setup } from "../test/render.js";
 import {
   Carousel,
   CarouselSlide,
   CarouselViewport,
+  ListBox,
+  ListBoxOption,
   Steps,
   StepsItem,
   StepsList,
@@ -54,6 +56,35 @@ it("stops sorting during teardown and resumes numbering when collections reconne
   try {
     unmount();
     expect(compare).not.toHaveBeenCalled();
+  } finally {
+    compare.mockRestore();
+  }
+});
+
+it("bounds document comparisons when a descendant replaces a batch of items", () => {
+  const values = Array.from({ length: 100 }, (_, i) => String(i));
+  const Start = createContext(0);
+  function Options() {
+    return values.slice(use(Start)).map((value) => (
+      <ListBoxOption key={value} value={value}>
+        {value}
+      </ListBoxOption>
+    ));
+  }
+  const list = (
+    <ListBox aria-label="Files">
+      <Options />
+    </ListBox>
+  );
+  const { container, rerender } = setup(<Start value={0}>{list}</Start>);
+  const compare = vi.spyOn(Node.prototype, "compareDocumentPosition");
+  try {
+    rerender(<Start value={90}>{list}</Start>);
+    // Allow one sort of the old order and one of the final order, independent of removals.
+    expect(compare.mock.calls.length).toBeLessThan(2 * values.length);
+    const stops = container.querySelectorAll('[role=option][tabindex="0"]');
+    expect(stops).toHaveLength(1);
+    expect(stops[0]?.textContent).toBe("90");
   } finally {
     compare.mockRestore();
   }

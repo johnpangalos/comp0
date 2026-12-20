@@ -247,3 +247,53 @@ React's development build captures an owner stack (an `Error` plus `console.crea
 `pnpm bench packages/react/bench/genui-streaming.bench.tsx` streams a JSON Stack of 400 or 800 Text components into `GenUI` in 128-byte chunks, with one, four, or eight chunks committed per frame, and reports the Profiler's commits and render time for the whole stream. The renderer publishes the first chunk immediately and then the latest prefix once per frame, so a burst of chunks validates once instead of once per chunk. A final response (`streaming` false) always validates immediately. Check out an older commit and rerun the same file to compare.
 
 Coalescing reduces the number of validations during bursts. A stream delivering one prefix per frame still reparses the accumulated string on each frame. A stateful reader could retain closed subtrees, and incremental validation could reuse them once it can also replay their node-budget, binding, and expression contributions in document order. This would benefit slower streams as well, at the cost of more parser and validator state and coverage for incomplete tokens, duplicate keys, and replacement responses.
+
+## Bulk updates and interactive marks in next.31
+
+Compared with `fbd56a7` in Chromium 160 with production React 19.3.1 and the React Compiler. Each row is a median of five paired samples after warmup, alternating builds in separate pages in one browser. The dense graph uses three samples. Timings cover synchronous React work or, for pointer moves, the time to the relevant attribute change. They exclude paint. The harness compared normalized DOM hashes or target attributes. Other host workloads varied during the run.
+
+### Remove the first 450 of 500 keyed items
+
+The owner stays mounted. Registration invalidates cached order immediately. Each owner publishes its final order once per batch in a layout effect, including when a descendant alone changed. Core collection subscribers still receive individual changes. A full teardown was already optimized in the comparison build.
+
+| Component                                            | Before (ms) | After (ms) |
+| ---------------------------------------------------- | ----------: | ---------: |
+| Steps                                                |       218.6 |        2.1 |
+| Combobox, open with auto-highlight and a fixed query |       220.7 |        2.5 |
+| Tree, flat leaves                                    |       339.5 |        4.1 |
+| GridList                                             |       168.4 |        2.4 |
+| Connect, output ports on one card                    |       337.5 |        5.6 |
+| Carousel                                             |       162.2 |        2.8 |
+| Tabs                                                 |       204.7 |        4.1 |
+| Menubar                                              |       188.5 |        4.3 |
+| ListBox                                              |       206.5 |        4.8 |
+| TagGroup                                             |       194.3 |        7.0 |
+| Feed                                                 |         7.2 |        2.2 |
+| Comparison                                           |         7.4 |        2.4 |
+| Citations                                            |         9.7 |        5.4 |
+
+Restoring the 450 ListBox items went from 267.3 to 16.8 ms. Initial mount costs varied. At 500 items Carousel went from 7.6 to 10.3 ms, ListBox from 23.7 to 25.5 ms, and Connect from 383.9 to 30.5 ms. Typing a filter is a different workload. Filtering 1,000 Combobox options without auto-highlight took 10.5 and 10.6 ms.
+
+### Layout, navigation and streaming
+
+Sankey layout indexes links by endpoint. A node is ready once its last predecessor has been visited, so each link contributes once to the longest path. The graph below has 200 layers of ten nodes and all 100 links between adjacent layers. The time includes validation and mounting the SVG.
+
+Interactions use 1,000 items and average ten actions after two warmup actions per sample. Items subscribe to their own focus, selection or active status. TreeGrid adjusts consumer widgets in the two affected rows. Inventory indexes entries by value and uses a sparse occupancy map for single-cell grids. Multi-cell items keep the rectangle overlap checks.
+
+| Workload                             | Before (ms) | After (ms) |
+| ------------------------------------ | ----------: | ---------: |
+| Sankey, 2,000 nodes and 19,900 links |      3175.4 |      126.5 |
+| TreeGrid arrow                       |       18.13 |       1.26 |
+| Inventory arrow                      |       19.08 |       1.24 |
+| Inventory drag across cells          |       40.41 |      15.99 |
+| Combobox arrow                       |        7.55 |       0.74 |
+| ListBox arrow                        |        7.65 |       0.88 |
+| Tabs arrow                           |        6.87 |       0.72 |
+| Carousel Next                        |        3.62 |       0.53 |
+| Interactive bar arrow                |        4.56 |       0.69 |
+| Interactive bar hover                |        9.26 |       1.35 |
+| GenUI JSON stream, 400 Text children |       137.3 |       49.9 |
+
+The stream adds four children per simulated frame to one Stack. Times sum all 100 updates without the wait between frames. The built-in catalog reuses finished parser objects and validated leaves without bindings or expressions. The final document is validated in full.
+
+Run `pnpm bench collection-updates` to exercise ListBox removal and restoration and dense Sankey mounts at 100, 500 and 1,000 items in the development Profiler build. Absolute timings differ from the production measurements above.

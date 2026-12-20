@@ -1,5 +1,12 @@
 import { useLayoutEffect, useState, useSyncExternalStore } from "react";
-import { type Collection, type CollectionItem } from "@comp0/core";
+import { createValueStore, type ValueStore } from "./value-store.js";
+import {
+  useControllableState,
+  type ControllableStateOptions,
+  type Collection,
+  type CollectionItem,
+} from "@comp0/core";
+import { useCollectionBatch } from "./collection-batch.js";
 import { type CollectionSeed } from "./collection-pass.js";
 
 /**
@@ -88,6 +95,7 @@ function createTabStopStore<TItem extends CollectionItem<Element>>(
   collection: Collection<TItem>,
   seed: CollectionSeed,
   parentOf: ParentOf | undefined,
+  schedule: ReturnType<typeof useCollectionBatch>,
 ): OwnedTabStopStore {
   const listeners = new Set<() => void>();
   let active = true;
@@ -141,7 +149,10 @@ function createTabStopStore<TItem extends CollectionItem<Element>>(
     },
     subscribe(listener) {
       listeners.add(listener);
-      unsubscribeCollection ??= collection.subscribe(notify);
+      unsubscribeCollection ??= collection.subscribe(() => {
+        cached = null;
+        schedule(notify);
+      });
       return () => {
         listeners.delete(listener);
         if (listeners.size > 0 || !unsubscribeCollection) return;
@@ -189,9 +200,41 @@ export function useTabStopStore<TItem extends CollectionItem<Element>>(
   seed: CollectionSeed,
   parentOf?: ParentOf,
 ): TabStopStore {
-  const [store] = useState(() => createTabStopStore(collection, seed, parentOf));
+  const schedule = useCollectionBatch();
+  const [store] = useState(() => createTabStopStore(collection, seed, parentOf, schedule));
   useLayoutEffect(() => store.activate(), [store]);
   return store;
+}
+
+export type ItemSelection = ValueStore<TabStopSelection>;
+
+/** Controlled changes replace the snapshot during render. Uncontrolled input updates only
+ * the options whose selection or tab stop changed. Reset on a control mode switch. */
+export function useItemSelection(
+  options: ControllableStateOptions<string>,
+  keepFocusRecord = false,
+) {
+  const [selected, change, { controlled }] = useControllableState(options);
+  const snapshot = useTabStopSelection(selected, keepFocusRecord);
+  const [source, setSource] = useState(() => ({
+    controlled,
+    snapshot,
+    store: createValueStore(snapshot),
+  }));
+  if (source.controlled !== controlled || (controlled && source.snapshot !== snapshot)) {
+    setSource({ controlled, snapshot, store: createValueStore(snapshot) });
+  }
+  const { store } = source;
+  const select = (key: string) => {
+    const previous = store.get();
+    if (!controlled && previous.value !== key) {
+      let epoch = previous.epoch;
+      if (!keepFocusRecord) epoch++;
+      store.set({ value: key, epoch });
+    }
+    change(key);
+  };
+  return [store, select] as const;
 }
 
 const subscribeToNothing = () => () => {};
@@ -200,8 +243,21 @@ const subscribeToNothing = () => () => {};
 export function useIsTabStop(
   store: TabStopStore | null,
   key: string,
-  selection: TabStopSelection = NO_SELECTION,
+  selection: TabStopSelection | ItemSelection = NO_SELECTION,
 ) {
-  const isTabStop = () => store?.get(selection) === key;
-  return useSyncExternalStore(store?.subscribe ?? subscribeToNothing, isTabStop, isTabStop);
+  const subscribe = (listener: () => void) => {
+    if (!store) return subscribeToNothing();
+    const stop = store.subscribe(listener);
+    if (!("get" in selection)) return stop;
+    const unselect = selection.subscribe(listener);
+    return () => {
+      stop();
+      unselect();
+    };
+  };
+  const isTabStop = () => {
+    if ("get" in selection) return store?.get(selection.get()) === key;
+    return store?.get(selection) === key;
+  };
+  return useSyncExternalStore(subscribe, isTabStop, isTabStop);
 }

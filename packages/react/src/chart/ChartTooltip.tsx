@@ -1,3 +1,4 @@
+import { useStoreSelector } from "../internal/value-store.js";
 import {
   useEffect,
   useLayoutEffect,
@@ -36,11 +37,12 @@ export function ChartTooltip({
   ...props
 }: ChartTooltipProps) {
   const interaction = useChartInteraction("ChartTooltip");
+  const state = useStoreSelector(interaction.state, (value) => value);
   const surfaceRef = useRef<HTMLDivElement | null>(null);
   const composedRef = useComposedRefs(surfaceRef, ref);
-  const open = Boolean(interaction.active && interaction.active.key !== interaction.dismissedKey);
-  const activeDetails = interaction.active?.details;
-  const activeElement = interaction.active?.element;
+  const open = Boolean(state.active && state.active.key !== state.dismissedKey);
+  const activeDetails = state.active?.details;
+  const activeElement = state.active?.element;
   const [anchorBounds, setAnchorBounds] = useState<DOMRect | null>(null);
   useLayoutEffect(() => {
     if (!open || !activeElement) {
@@ -107,7 +109,7 @@ export function ChartTooltip({
         }}
         onPointerLeave={(event: PointerEvent<HTMLDivElement>) => {
           onPointerLeave?.(event);
-          const hoveredKey = interaction.hoveredKey;
+          const hoveredKey = state.hoveredKey;
           if (!event.defaultPrevented && hoveredKey) interaction.scheduleHoverClear(hoveredKey);
         }}
       >

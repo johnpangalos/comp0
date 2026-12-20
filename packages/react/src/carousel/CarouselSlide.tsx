@@ -1,3 +1,4 @@
+import { useStoreSelector } from "../internal/value-store.js";
 import { useId, useLayoutEffect, useRef, useSyncExternalStore, type ComponentProps } from "react";
 import { dataAttr, useComposedRefs } from "@comp0/core";
 import {
@@ -7,12 +8,12 @@ import {
 } from "../internal/collection-pass.js";
 import { useHydrationRepair } from "../internal/hydration-repair.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
-import { useCarouselContext, useSlideCount } from "./carousel-shared.js";
+import { useSlideContext, useSlideCount } from "./carousel-shared.js";
 
 const ignoreFocus = () => {};
 
 function CarouselSlidePart({ as, ref, ...props }: CarouselSlideProps) {
-  const carousel = useCarouselContext("CarouselSlide");
+  const carousel = useSlideContext("CarouselSlide");
   const key = useId();
   // Read the stable registry outside the ref callback: depending on the whole context would
   // re-register every slide whenever the current slide moves, and each registration notifies.
@@ -31,7 +32,10 @@ function CarouselSlidePart({ as, ref, ...props }: CarouselSlideProps) {
   const ownLabel = props["aria-label"];
   let label = ownLabel;
   if (label === undefined && position !== undefined) label = `${position + 1} of ${count}`;
-  const current = position !== undefined && position === carousel.value;
+  const current = useStoreSelector(
+    carousel.index,
+    (index) => position === (carousel.value ?? index),
+  );
 
   const elementRef = useRef<HTMLElement | null>(null);
   // The position depends on the whole carousel, which the server can see in another order.
@@ -87,7 +91,7 @@ export type CarouselSlideProps = ComponentProps<"div"> & AsProp;
 export function CarouselSlide(props: CarouselSlideProps) {
   // Inside Carousel's collection pass the slide only records itself, so the real slides know
   // how many there are before they render.
-  const carousel = useCarouselContext("CarouselSlide");
+  const carousel = useSlideContext("CarouselSlide");
   const key = useId();
   const collecting = useIsCollectionPass();
   useCollectedItem(carousel.seed, key, false);

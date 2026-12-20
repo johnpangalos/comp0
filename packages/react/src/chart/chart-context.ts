@@ -500,7 +500,9 @@ export function sankeyChartContext(
       );
       continue;
     }
-    outgoing.set(link.source, [...(outgoing.get(link.source) ?? []), link.target]);
+    const targets = outgoing.get(link.source);
+    if (targets) targets.push(link.target);
+    else outgoing.set(link.source, [link.target]);
     validLinks.push(link);
   }
   return {

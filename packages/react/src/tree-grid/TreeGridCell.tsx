@@ -1,3 +1,4 @@
+import { useStoreSelector } from "../internal/value-store.js";
 import { use, useId, useLayoutEffect, useRef, type ComponentProps, type FocusEvent } from "react";
 import { useComposedRefs } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
@@ -23,8 +24,9 @@ export function TreeGridCell({ as, onFocus, ref, ...props }: TreeGridCellProps) 
     };
   }, [cells, key, row.value]);
 
+  const active = useStoreSelector(treeGrid.activeKey, (activeKey) => activeKey === key);
   let tabIndex: number | undefined;
-  if (row.value && !row.disabled) tabIndex = treeGrid.activeKey === key ? 0 : -1;
+  if (row.value && !row.disabled) tabIndex = active ? 0 : -1;
 
   const Part = partElement(as, "td");
   return (

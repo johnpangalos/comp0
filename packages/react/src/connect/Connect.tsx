@@ -1,3 +1,4 @@
+import { useCollectionBatch } from "../internal/collection-batch.js";
 import { useId, useLayoutEffect, useState, type ComponentProps, type KeyboardEvent } from "react";
 import { composeRefs, useCollection, useControllableState } from "@comp0/core";
 import { useWarnOnce, type Warn } from "../internal/dev.js";
@@ -40,6 +41,7 @@ export function Connect({
     },
   );
   const connections = validConnections(warn, requestedConnections);
+  const schedule = useCollectionBatch();
   const portCollection = useCollection<ConnectPort>();
   const cards = useCollection();
   const [ports, setPorts] = useState<readonly ConnectPort[]>([]);
@@ -52,8 +54,8 @@ export function Connect({
   useLayoutEffect(() => {
     const syncPorts = () => setPorts(portCollection.items());
     syncPorts();
-    return portCollection.subscribe(syncPorts);
-  }, [portCollection]);
+    return portCollection.subscribe(() => schedule(syncPorts));
+  }, [portCollection, schedule]);
 
   let selectedOutput: string | null = null;
   if (selectedPort && ports.includes(selectedPort) && !selectedPort.disabled) {

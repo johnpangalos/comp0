@@ -1,3 +1,4 @@
+import { useStoreSelector } from "../internal/value-store.js";
 import {
   Fragment,
   isValidElement,
@@ -48,7 +49,7 @@ function ListBoxOptionPart({
   const generatedId = useId().replace(/:/g, "");
   const id = idProp ?? `listbox-option-${generatedId}`;
   const resolvedDisabled = Boolean(disabled);
-  const selected = listBox.selectedKey === value;
+  const selected = useStoreSelector(listBox.selection, (item) => item.value === value);
   // Autocomplete keeps DOM focus in its input and moves a virtual active option instead, so no
   // option takes the roving tab stop while it is in charge.
   const virtualFocus = autocomplete?.disableVirtualFocus === false;

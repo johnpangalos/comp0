@@ -5,19 +5,14 @@ import {
   type FocusEvent,
   type KeyboardEvent,
 } from "react";
-import {
-  useComposedRefs,
-  useCollection,
-  useCollectionNavigation,
-  useControllableState,
-} from "@comp0/core";
+import { useComposedRefs, useCollection, useCollectionNavigation } from "@comp0/core";
 import { type ListBoxContextValue } from "./list-box-shared.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { useAutocompleteContext } from "../autocomplete/autocomplete-shared.js";
 import { useMentionFieldListBoxContext } from "../mention-field/mention-field-shared.js";
 import { useCollectionPass, useCollectionSeed } from "../internal/collection-pass.js";
 import { useRenderedId } from "../internal/rendered-id.js";
-import { useTabStopSelection, useTabStopStore } from "../internal/tab-stop.js";
+import { useItemSelection, useTabStopStore } from "../internal/tab-stop.js";
 import { writingDirection } from "../internal/writing-direction.js";
 import { ListBoxContext } from "./list-box-shared.js";
 
@@ -46,7 +41,7 @@ export function ListBox({
   const collectionId = props.id ?? mentionField?.id ?? autocomplete?.defaultCollectionId;
   const setAutocompleteCollectionId = autocomplete?.setCollectionId;
   const attachAutocompleteCollection = autocomplete?.attachCollection;
-  const [selected, setSelected] = useControllableState({
+  const [selection, setSelected] = useItemSelection({
     value: mentionField ? "" : value,
     defaultValue: defaultValue ?? "",
     onChange(nextValue) {
@@ -63,21 +58,19 @@ export function ListBox({
   // later cannot revive a stale record. The stop lives outside React state, so a focus move
   // re-renders only the two options whose tabIndex changes (bench:
   // collection-tab-stop.bench.tsx, PERFORMANCE.md).
-  const selection = useTabStopSelection(selected);
   // On the server and while hydrating, the options are collected before they render, so the
   // stop is already resolved in server HTML.
   const seed = useCollectionSeed();
   const pass = useCollectionPass(seed, children);
   const tabStops = useTabStopStore(collection, seed);
   const setFocusedKey = (key: string) => {
-    tabStops.focus(key, selection);
+    tabStops.focus(key, selection.get());
   };
 
   const context: ListBoxContextValue = {
     seed,
     tabStops,
     selection,
-    selectedKey: selected,
     setFocusedKey,
     setSelectedKey: setSelected,
     collection,
@@ -126,7 +119,7 @@ export function ListBox({
           if (event.defaultPrevented) return;
           // Arrows move from the option holding focus, not from the selection, so a controlled
           // value that rejects the move still advances to the next option.
-          const key = navigate(event.key, collection.items(), tabStops.get(selection), {
+          const key = navigate(event.key, collection.items(), tabStops.get(selection.get()), {
             orientation,
             dir: writingDirection(event.currentTarget),
             loop: true,

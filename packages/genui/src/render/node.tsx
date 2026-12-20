@@ -1,4 +1,4 @@
-import { type ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 import { type CatalogEntry } from "../catalog/types.js";
 import { Binding, Computed, ValidNode } from "../validate/values.js";
 
@@ -34,9 +34,9 @@ export function resolveProps(props: Readonly<Record<string, unknown>>): Record<s
 type NodeViewProps = { node: ValidNode };
 
 /** Renders one validated component with its catalog entry's facade. */
-export function NodeView({ node }: NodeViewProps): ReactNode {
+export const NodeView = memo(function RenderNode({ node }: NodeViewProps): ReactNode {
   // A node validated against specs alone has nothing to render with.
   if (!("component" in node.entry)) return null;
   const Facade = (node.entry as CatalogEntry).component;
   return <Facade {...resolveProps(node.props)} />;
-}
+});

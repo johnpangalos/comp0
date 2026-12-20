@@ -1,23 +1,20 @@
+import { type ValueStore } from "../internal/value-store.js";
 import { FOCUSABLE_SELECTOR } from "../internal/focusable.js";
 import { createRequiredContext } from "../internal/context.js";
-import {
-  type InventoryInteraction,
-  type InventoryLayout,
-  type InventoryLayoutEntry,
-} from "./inventory-layout.js";
+import { type InventoryInteraction, type InventoryLayoutEntry } from "./inventory-layout.js";
 import { type InventoryKeyboard } from "./use-inventory-keyboard.js";
 import { type useInventoryPointer } from "./use-inventory-pointer.js";
 
 export type InventoryContextValue = {
   activeValue: string;
   columns: number;
-  focusedValue: string;
+  focus: ValueStore<string>;
   interaction: InventoryInteraction | "";
-  layout: InventoryLayout;
+  entries: ReadonlyMap<string, InventoryLayoutEntry>;
   previewEntry: InventoryLayoutEntry | null;
   previewInvalid: boolean;
   rows: number;
-  setFocusedValue: (value: string) => void;
+
   keyboard: InventoryKeyboard;
   pointer: ReturnType<typeof useInventoryPointer>;
 };

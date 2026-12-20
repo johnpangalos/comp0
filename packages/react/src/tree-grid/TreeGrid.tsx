@@ -1,3 +1,4 @@
+import { useValueStore } from "../internal/value-store.js";
 import {
   useEffect,
   useLayoutEffect,
@@ -66,11 +67,11 @@ export function TreeGrid({
     defaultValue: defaultOpen ?? [],
     onChange: onOpenChange,
   });
-  const [activeKey, setActiveKey] = useState(selected ? treeGridRowKey(selected) : "");
+  const activeKey = useValueStore(selected ? treeGridRowKey(selected) : "");
   const [rowMetadata, setRowMetadata] = useState<ReadonlyMap<string, TreeGridRowMetadata>>(
     new Map(),
   );
-  const activeKeyRef = useRef(activeKey);
+
   const rowCollection = useCollection<TreeGridRowItem>();
   const cellCollection = useCollection<TreeGridCellItem>();
   const navigate = useCollectionNavigation();
@@ -85,44 +86,40 @@ export function TreeGrid({
   const visibleRows = () =>
     orderedRows().filter((row) => rowMetadata.get(row.key)?.visible && !row.disabled);
 
-  const syncTabStops = (key: string) => {
-    const cells = orderedCells();
-    const rows = orderedRows();
-    const activeCell = cells.find((cell) => cell.key === key);
-    let activeRowValue = activeCell?.rowValue;
-    if (!activeRowValue) activeRowValue = rows.find((row) => treeGridRowKey(row.key) === key)?.key;
-    for (const row of rows) {
-      if (row.disabled) row.element.removeAttribute("tabindex");
-      else row.element.tabIndex = treeGridRowKey(row.key) === key ? 0 : -1;
-      const widgets = [...row.element.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)].filter(
-        (element) => element.getAttribute("role") !== "gridcell",
-      );
-      for (const widget of widgets) {
-        if (row.key === activeRowValue && !row.disabled) {
-          if (!suppressedWidgetTabIndex.current.has(widget)) continue;
-          const tabIndex = suppressedWidgetTabIndex.current.get(widget);
-          if (tabIndex === null) widget.removeAttribute("tabindex");
-          else if (tabIndex !== undefined) widget.setAttribute("tabindex", tabIndex);
-          suppressedWidgetTabIndex.current.delete(widget);
-          continue;
-        }
-        if (!suppressedWidgetTabIndex.current.has(widget)) {
-          suppressedWidgetTabIndex.current.set(widget, widget.getAttribute("tabindex"));
-        }
-        widget.tabIndex = -1;
+  const ownerRow = (key: string) => {
+    if (key.startsWith("row:")) return key.slice(4);
+    return cellCollection.get(key)?.rowValue;
+  };
+
+  // Rows and cells render their own tab stops. Only consumer widgets need DOM writes.
+  const syncWidgets = (row: TreeGridRowItem | undefined, activeRowValue: string | undefined) => {
+    if (!row?.element) return;
+    const widgets = [...row.element.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)].filter(
+      (element) => element.getAttribute("role") !== "gridcell",
+    );
+    for (const widget of widgets) {
+      if (row.key === activeRowValue && !row.disabled) {
+        if (!suppressedWidgetTabIndex.current.has(widget)) continue;
+        const tabIndex = suppressedWidgetTabIndex.current.get(widget);
+        if (tabIndex === null) widget.removeAttribute("tabindex");
+        else if (tabIndex !== undefined) widget.setAttribute("tabindex", tabIndex);
+        suppressedWidgetTabIndex.current.delete(widget);
+        continue;
       }
-    }
-    for (const cell of cells) {
-      const row = rowCollection.get(cell.rowValue);
-      if (!row || row.disabled) cell.element.removeAttribute("tabindex");
-      else cell.element.tabIndex = cell.key === key ? 0 : -1;
+      if (!suppressedWidgetTabIndex.current.has(widget)) {
+        suppressedWidgetTabIndex.current.set(widget, widget.getAttribute("tabindex"));
+      }
+      if (widget.tabIndex !== -1) widget.tabIndex = -1;
     }
   };
 
   const activate = (key: string) => {
-    activeKeyRef.current = key;
-    syncTabStops(key);
-    setActiveKey(key);
+    const previous = ownerRow(activeKey.get());
+    const next = ownerRow(key);
+    activeKey.set(key);
+    if (previous === next) return;
+    if (previous) syncWidgets(rowCollection.get(previous), next);
+    if (next) syncWidgets(rowCollection.get(next), next);
   };
 
   const keyForCell = (element: HTMLTableCellElement) =>
@@ -257,22 +254,20 @@ export function TreeGrid({
       return current;
     });
 
-    const activeCell = cellCollection.get(activeKeyRef.current);
+    const activeCell = cellCollection.get(activeKey.get());
     let activeRow = activeCell ? rowByValue.get(activeCell.rowValue) : undefined;
     if (!activeRow) {
-      activeRow = rows.find((row) => treeGridRowKey(row.key) === activeKeyRef.current);
+      activeRow = rows.find((row) => treeGridRowKey(row.key) === activeKey.get());
     }
     const activeMetadata = activeRow ? nextMetadata.get(activeRow.key) : undefined;
-    let nextActiveKey = activeKeyRef.current;
+    let nextActiveKey = activeKey.get();
     if (!activeRow || activeRow.disabled || !activeMetadata?.visible) {
       const first = rows.find((row) => !row.disabled && nextMetadata.get(row.key)?.visible);
       nextActiveKey = first ? treeGridRowKey(first.key) : "";
     }
-    if (nextActiveKey !== activeKeyRef.current) {
-      activeKeyRef.current = nextActiveKey;
-      setActiveKey(nextActiveKey);
-    }
-    syncTabStops(nextActiveKey);
+    activeKey.set(nextActiveKey);
+    const activeRowValue = ownerRow(nextActiveKey);
+    for (const row of rows) syncWidgets(row, activeRowValue);
   });
 
   const context: TreeGridContextValue = {

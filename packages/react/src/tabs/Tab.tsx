@@ -1,3 +1,4 @@
+import { useStoreSelector } from "../internal/value-store.js";
 import { useRef, type ComponentProps } from "react";
 import { dataAttr, useComposedRefs } from "@comp0/core";
 import {
@@ -15,7 +16,7 @@ function TabPart({ as, value, disabled, onClick, ref, ...props }: TabProps) {
   const tabs = useTabsContext("Tab");
   const resolvedDisabled = Boolean(disabled);
   const isNativeButton = as === undefined || as === "button";
-  const selected = tabs.selectedKey === value;
+  const selected = useStoreSelector(tabs.selection, (item) => item.value === value);
   const { tabId, panelId } = tabPairIds(tabs.baseId, value);
   // Read the stable registry outside the ref callback: depending on the whole context would
   // re-register every tab whenever the stop moves, and each registration notifies the store.

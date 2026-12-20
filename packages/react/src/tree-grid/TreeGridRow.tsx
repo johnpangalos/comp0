@@ -1,3 +1,4 @@
+import { useStoreSelector } from "../internal/value-store.js";
 import {
   useLayoutEffect,
   useRef,
@@ -68,9 +69,12 @@ export function TreeGridRow({
     return focusable.getAttribute("role") !== "gridcell";
   };
 
+  const active = useStoreSelector(treeGrid.activeKey, (key) =>
+    Boolean(value && key === treeGridRowKey(value)),
+  );
   let tabIndex: number | undefined;
   if (value && !resolvedDisabled) {
-    tabIndex = treeGrid.activeKey === treeGridRowKey(value) ? 0 : -1;
+    tabIndex = active ? 0 : -1;
   }
   const hiddenByAncestor = Boolean(value && metadata && !metadata.visible);
   const rowContext = { value, disabled: resolvedDisabled };

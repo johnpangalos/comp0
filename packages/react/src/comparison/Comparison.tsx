@@ -1,3 +1,4 @@
+import { useCollectionBatch } from "../internal/collection-batch.js";
 import { useLayoutEffect, useState, type ComponentProps } from "react";
 import { composeRefs, useCollection } from "@comp0/core";
 import { useBusy } from "../internal/busy.js";
@@ -17,6 +18,7 @@ export type ComparisonProps = ComponentProps<"table"> & AsProp;
  */
 export function Comparison({ as, ref, ...props }: ComparisonProps) {
   const busy = useBusy();
+  const schedule = useCollectionBatch();
   const collection = useCollection<ComparisonOptionItem>();
   const [options, setOptions] = useState<OptionSummary[]>([]);
   const [element, setElement] = useState<HTMLTableElement | null>(null);
@@ -43,8 +45,8 @@ export function Comparison({ as, ref, ...props }: ComparisonProps) {
       });
     };
     syncOptions();
-    return collection.subscribe(syncOptions);
-  }, [collection]);
+    return collection.subscribe(() => schedule(syncOptions));
+  }, [collection, schedule]);
 
   useLayoutEffect(() => {
     if (!element || busy) return;
