@@ -315,3 +315,41 @@ it("prefers the active highlight, then the last overlapping annotation on a poin
   expect(onChange).toHaveBeenCalledExactlyOnceWith("second");
   await expectNoAxeViolations(document.body, "overlapping review annotations");
 });
+
+it("removes a batch of shared ranges without disturbing other reviews or author highlights", () => {
+  const annotations = Array.from({ length: 12 }, (_, start) => ({
+    value: String(start),
+    anchor: { start, end: start + 1, exact: "x", prefix: "", suffix: "" },
+  }));
+  function review() {
+    return render(
+      <TextReview annotations={annotations} value="0">
+        <TextReviewPassage>xxxxxxxxxxxx</TextReviewPassage>
+      </TextReview>,
+    );
+  }
+  const first = review();
+  const normal = CSS.highlights.get("comp0-text-review")!;
+  const active = CSS.highlights.get("comp0-text-review-active")!;
+  const original = [...normal];
+  const selection = [...active];
+  const second = review();
+  expect(normal.size).toBe(22);
+  second.unmount();
+  expect(CSS.highlights.get("comp0-text-review")).toBe(normal);
+  expect([...normal]).toEqual(original);
+  expect([...active]).toEqual(selection);
+  const author = new Highlight(original[0]!);
+  CSS.highlights.set("author", author);
+  try {
+    const order = [...CSS.highlights.keys()];
+    const third = review();
+    third.unmount();
+    expect([...CSS.highlights.keys()]).toEqual(order);
+    expect([...normal]).toEqual(original);
+    first.unmount();
+    expect([...CSS.highlights.keys()]).toEqual(["author"]);
+  } finally {
+    CSS.highlights.delete("author");
+  }
+});

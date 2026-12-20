@@ -61,3 +61,20 @@ it("scores one-sided matches at either boundary and rejects equal scores", () =>
   expect(at(a, c)).toBeUndefined();
   expect(at(b, c)).toBe(68);
 });
+
+it("separates short imported contexts of different lengths for the same quote", () => {
+  const content = document.createElement("div");
+  content.textContent = "axwordyb cxwordyd ezwordwf";
+  const resolve = textRangeResolver(content, content.textContent);
+  const at = (prefix: string, suffix: string) =>
+    resolve({ prefix, suffix, start: -1, end: 3, exact: "word" })?.startOffset;
+  for (let pass = 0; pass < 3; pass++) {
+    expect(at("x", "y")).toBeUndefined();
+    expect(at("ax", "yb")).toBe(2);
+    expect(at("z", "w")).toBe(20);
+    expect(at("cx", "yd")).toBe(11);
+    expect(at("ax", "yd")).toBeUndefined();
+    expect(at("ax", "w")).toBe(2);
+    expect(at("", "")).toBeUndefined();
+  }
+});

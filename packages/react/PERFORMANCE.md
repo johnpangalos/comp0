@@ -478,3 +478,22 @@ The next comparison starts from the local build above. Each browser cell shows m
 Autocomplete options subscribe to the query only when a local filter needs it. The local-filter control slowed down in Chromium. A further 21 pairs with the browser pages created in reverse order measured 12.85 → 13.32 ms. TextReview uses the browser's highlight hits to narrow geometry checks, retaining active annotation priority, then reverse annotation order. Shadow trees and unavailable hit results still use rectangle checks.
 
 Two isolated calculations ran in Node 24.12. Inventory skips placements that still intersect the blocking card. A resize covering a 100 × 100 grid and displacing 100 cards took 102.64 → 0.44 ms over eleven pairs. GenUI checks independent built-in leaf updates individually even around an append, validating the entire tree at structural changes and before committing. A batch of 100 updates and one append to 800 progress bars took 195.69 → 13.70 ms across nine pairs. One update and one append to 30 bars took 0.83 → 0.98 ms. These timings exclude React rendering.
+
+## 0.1.0-next.39
+
+These median milliseconds compare the packed next.38 and next.39 builds in a production app. Seven pairs ran in alternating order after warm-up on a shared machine. Each browser measurement includes layout and excludes final painting.
+
+| Operation                                                             | Chromium 160 | Firefox 160 | WebKit 27.2 |
+| --------------------------------------------------------------------- | -----------: | ----------: | ----------: |
+| Resize across 2,000 Inventory cards, 100 mounted                      |  121.4 → 5.9 |  323 → 12.3 |  76.3 → 9.3 |
+| Same resize, all 2,000 mounted                                        | 216.5 → 90.4 | 436 → 123.3 | 199.3 → 131 |
+| Resize across 400 cards, all mounted                                  |     12 → 9.1 | 28.7 → 20.7 |   32 → 29.7 |
+| Move 1,200 repeated quotes with 16 characters of context on each side | 499.3 → 22.2 |    215 → 23 |   324 → 312 |
+| Mount a second review with 180 highlights                             |    0.9 → 1.1 |       2 → 3 |       1 → 1 |
+| Remove that review while keeping the first selection                  |    0.4 → 0.4 |      98 → 1 |     30 → 31 |
+
+Inventory grows a full-width heading into occupied rows on a 100-column grid. When displaced cards have the same dimensions, each search can resume at the previous placement because occupied cells only accumulate. Rendering every card still takes substantial time.
+
+TextReview inserts a header and changes the context of every tenth quote. Imported anchors with short, equal-length sides now share a lookup per quote and context length. Removing a large group of shared highlights can avoid Firefox repainting each deletion when no unrelated highlight competes for paint order. The Firefox cleanup time is near the timer resolution. The second review mounted slightly slower in Chromium and Firefox, and WebKit showed little change on either TextReview workload.
+
+In Node 24.12, validating one new GenUI edit after 100 separate updates to 800 progress bars fell from 283 to 14.7 ms over nine alternating pairs. Each historical update to an independent built-in leaf reuses the target indexes and validates the changed props. Structural turns refresh the indexes. The current edit still receives full validation. These times exclude rendering.

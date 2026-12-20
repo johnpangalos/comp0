@@ -202,3 +202,31 @@ it("jumps past a full-width obstruction even on a sparse grid", () => {
   );
   expect(result?.[1]).toEqual({ ...card, row: 10001, column: 1 });
 });
+
+it("places a dense run of displaced cards in row order and preserves input order", () => {
+  const banner = { value: "banner", column: 1, row: 1, columnSpan: 10, rowSpan: 1 };
+  const cards = Array.from({ length: 60 }, (_, i) => ({
+    value: String(i),
+    column: (i % 5) * 2 + 1,
+    row: 2 + Math.floor(i / 5),
+    columnSpan: 2,
+    rowSpan: 1,
+  })).reverse();
+  const expanded = { ...banner, rowSpan: 13 };
+  const push = (rows: number) =>
+    resolveInventoryLayout([banner, ...cards], banner.value, expanded, 10, rows);
+  expect(push(25)).toEqual([expanded, ...cards.map((card) => ({ ...card, row: card.row + 12 }))]);
+  expect(push(24)).toBeUndefined();
+});
+
+it("keeps earlier gaps available for smaller cards after a wide card wraps", () => {
+  const banner = { value: "banner", column: 2, row: 1, columnSpan: 3, rowSpan: 1 };
+  const wide = { ...banner, value: "wide", row: 2, columnSpan: 2 };
+  const small = { ...wide, value: "small", column: 4, columnSpan: 1 };
+  const expanded = { ...banner, rowSpan: 3 };
+  expect(resolveInventoryLayout([banner, wide, small], "banner", expanded, 4, 4)).toEqual([
+    expanded,
+    { ...wide, column: 1, row: 4 },
+    { ...small, column: 1, row: 3 },
+  ]);
+});

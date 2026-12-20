@@ -287,3 +287,88 @@ it("keeps revisions and rollback across mixed edits in a named hole", () => {
   expect(rejected.operations).toEqual([]);
   expect(rejected.nodes).toMatchObject([{ children: [{ id: "p", props: { value: 1 } }] }]);
 });
+
+it("replays leaf updates across structural turns and preserves scoped keys and revisions", () => {
+  const history = [
+    '<Main><Stack id="list"><ProgressBar id="p" label="File" value={1}/></Stack></Main>',
+    '<Main><Update id="p" value={2}/></Main>',
+    '<Main><Append to="list"><ProgressBar id="q" label="Next" value={3}/></Append></Main>',
+    '<Main><Update id="q" value={4}/></Main>',
+    '<Main><ProgressBar id="r" label="Last" value={5}/></Main>',
+    '<Main><Update id="p" label="Renamed"/></Main>',
+    '<Main><Update id="q" value={6}/></Main>',
+    '<Main><Update id="r" value={7}/></Main>',
+  ];
+  const opts = { history, scope: "Main", vocabulary: builtInVocabulary };
+  const replay = validateEdits("<Other/>", opts);
+  expect(replay.errors).toEqual([]);
+  expect(replay.operations).toEqual([]);
+  expect(replay.nodes).toMatchObject([
+    {
+      children: [
+        { id: "p", props: { label: "Renamed", value: 2 } },
+        { id: "q", key: "/edit/2/0/0/children/0/children/0", props: { value: 6 } },
+      ],
+    },
+    { id: "r", props: { value: 7 } },
+  ]);
+  expect(replay.rawNodes).toMatchObject([
+    {
+      children: [
+        { props: { id: "p", value: 2, label: "Renamed" } },
+        { props: { id: "q", value: 6 } },
+      ],
+    },
+    { props: { id: "r", value: 7 } },
+  ]);
+  const result = validateEdits(
+    '<Main><Update id="p" value={8}/><Update id="q" value={9}/><Update id="r" value={10}/></Main>',
+    opts,
+  );
+  expect(result.errors).toEqual([]);
+  expect(result.operations.map((op) => op.expectedRevision)).toEqual([2, 2, 1]);
+});
+
+it("retains the last accepted raw and validated leaves when history fails", () => {
+  const history = [
+    '<ProgressBar id="p" label="File" value={1}/>',
+    '<Update id="p" value={2}/>',
+    '<Update id="p" label="Updated"/>',
+  ];
+  for (const invalid of [
+    '<Update id="p" label=""/>',
+    '<Update id="p" bind="wrong"/>',
+    '<Update id="p" value={4}>child</Update>',
+    '<Update id="p" value={3}/><Update id="p" value="bad"/>',
+  ]) {
+    const result = validateEdits('<Update id="p" value={5}/>', {
+      vocabulary: builtInVocabulary,
+      history: [...history, invalid],
+    });
+    expect(result.errors.length).toBeGreaterThan(0);
+    expect(result.operations).toEqual([]);
+    expect(result.rawNodes).toMatchObject([{ props: { id: "p", label: "Updated", value: 2 } }]);
+    expect(result.nodes).toMatchObject([{ id: "p", props: { label: "Updated", value: 2 } }]);
+  }
+});
+
+it("validates the parent once for history and once for the current turn", () => {
+  const builtins = builtInVocabulary.only("Stack", "ProgressBar");
+  let parentReads = 0;
+  const result = validateEdits('<Update id="p" value={50}/>', {
+    vocabulary: {
+      ...builtins,
+      get(name) {
+        if (name === "Stack") parentReads++;
+        return builtins.get(name);
+      },
+    },
+    history: [
+      '<Stack><ProgressBar id="p" label="File" value={0}/></Stack>',
+      ...Array.from({ length: 40 }, (_, i) => `<Update id="p" value={${i + 1}}/>`),
+    ],
+  });
+  expect(result.errors).toEqual([]);
+  expect(result.operations[0]?.expectedRevision).toBe(40);
+  expect(parentReads).toBe(2);
+});

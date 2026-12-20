@@ -119,6 +119,56 @@ export function validateEdits(source: string, options: ValidateEditsOptions): Va
     if (!errors.length) return result.nodes;
     return undefined;
   }
+  // Only built-in leaves without state, bindings or collection constraints
+  // can be validated outside their parent after a props-only change.
+  const builtInsOnly =
+    !options.state &&
+    options.vocabulary.specs.every((entry) => builtInVocabulary.get(entry.name) === entry);
+  function independentLeaf(target: JsxElement) {
+    if (!builtInsOnly || target.children.length) return false;
+    const entry = options.vocabulary.get(target.name);
+    return (
+      entry !== undefined && !entry.identity && !entry.parents && !entry.children && !entry.binding
+    );
+  }
+  function updatedProps(operation: JsxElement, target: JsxElement) {
+    if (operation.children.length) {
+      report(
+        operation.key,
+        "invalid-prop",
+        "Update changes props only; it cannot contain children.",
+      );
+      return;
+    }
+    const changed = Object.keys(operation.props).filter((key) => key !== "id");
+    if (!changed.length) {
+      report(operation.key, "missing-prop", "Update must supply at least one prop.");
+      return;
+    }
+    if (changed.includes("name") || changed.includes("bind")) {
+      report(operation.key, "invalid-prop", "Update cannot change a component's name or binding.");
+      return;
+    }
+    const identity = options.vocabulary.get(target.name)?.identity;
+    if (
+      identity &&
+      changed.includes(identity.prop) &&
+      operation.props[identity.prop] !== target.props[identity.prop]
+    ) {
+      report(
+        operation.key,
+        "invalid-prop",
+        "Update cannot change a collection item's value identity.",
+      );
+      return;
+    }
+    const props = { ...operation.props };
+    delete props.id;
+    return { ...target.props, ...props };
+  }
+
+  let historyTargets = new Map<string, JsxElement>();
+  let validatedTargets: Map<string, ValidJsxElement> | undefined;
   function turn(text: string, index: number, current: boolean): JsxEditOperation[] {
     const parsed = parsePartialJsx(text, { final: true });
     for (const error of parsed.errors) report(error.path, error.code, error.message);
@@ -145,7 +195,7 @@ export function validateEdits(source: string, options: ValidateEditsOptions): Va
       report("", "missing-prop", "A turn must contain components or edit operations.");
       return [];
     }
-    const isEdit = (node: JsxNode) =>
+    const isEdit = (node: JsxNode): node is JsxElement =>
       node.kind === "element" && (node.name === "Update" || node.name === "Append");
     const edit = nodes.some(isEdit);
     if (!edit) {
@@ -160,7 +210,9 @@ export function validateEdits(source: string, options: ValidateEditsOptions): Va
       if (!valid) return [];
       document = next;
       validatedDocument = valid;
-      for (const id of named(document).keys()) if (!revisions.has(id)) revisions.set(id, 0);
+      historyTargets = named(document);
+      validatedTargets = undefined;
+      for (const id of historyTargets.keys()) if (!revisions.has(id)) revisions.set(id, 0);
       return [];
     }
     if (!nodes.every(isEdit)) {
@@ -171,20 +223,38 @@ export function validateEdits(source: string, options: ValidateEditsOptions): Va
       );
       return [];
     }
+    // A single historical update has no later operation to roll it back and
+    // needs no operation snapshot. Commit both representations only on success.
+    const first = nodes[0]!;
+    if (
+      !current &&
+      nodes.length === 1 &&
+      first.name === "Update" &&
+      isComponentId(first.props.id)
+    ) {
+      const id = first.props.id;
+      const target = historyTargets.get(id);
+      if (target && independentLeaf(target)) {
+        const props = updatedProps(first, target);
+        if (!props) return [];
+        validatedTargets ??= named(validatedDocument);
+        const existing = validatedTargets.get(id);
+        const [candidate] = validate([{ ...target, props }]) ?? [];
+        if (errors.length) return [];
+        if (existing && candidate?.kind === "element" && candidate.id === id) {
+          target.props = props;
+          existing.props = candidate.props;
+          revisions.set(id, (revisions.get(id) ?? 0) + 1);
+          return [];
+        }
+      }
+    }
     const next = document.map((node) => copy(node));
     const nextRevisions = new Map(revisions);
     const targets = named(next);
-    // A built-in leaf with no binding or identity cannot affect another node's
-    // validity when only its literal props change. Custom validators, scoped
-    // items, shared state and structural edits keep the full validation path.
-    const builtInsOnly =
-      nodes.length > 1 &&
-      !options.state &&
-      options.vocabulary.specs.every((entry) => builtInVocabulary.get(entry.name) === entry);
     const operations: JsxEditOperation[] = [];
     let nextValidated: ValidJsxNode[] = [];
-    for (const [operationIndex, node] of nodes.entries()) {
-      const operation = node as JsxElement;
+    for (const [operationIndex, operation] of nodes.entries()) {
       let targetId = operation.props.id;
       if (operation.name === "Append") targetId = operation.props.to;
       if (!isComponentId(targetId)) {
@@ -204,52 +274,10 @@ export function validateEdits(source: string, options: ValidateEditsOptions): Va
       let rawChildren: JsxNode[] = [];
       let independent = false;
       if (operation.name === "Update") {
-        if (operation.children.length) {
-          report(
-            operation.key,
-            "invalid-prop",
-            "Update changes props only; it cannot contain children.",
-          );
-          return [];
-        }
-        const changed = Object.keys(operation.props).filter((key) => key !== "id");
-        if (!changed.length) {
-          report(operation.key, "missing-prop", "Update must supply at least one prop.");
-          return [];
-        }
-        if (changed.includes("name") || changed.includes("bind")) {
-          report(
-            operation.key,
-            "invalid-prop",
-            "Update cannot change a component's name or binding.",
-          );
-          return [];
-        }
-        const entry = options.vocabulary.get(target.name);
-        const identity = entry?.identity;
-        independent =
-          builtInsOnly &&
-          target.children.length === 0 &&
-          entry !== undefined &&
-          !identity &&
-          !entry.parents &&
-          !entry.children &&
-          !entry.binding;
-        if (
-          identity &&
-          changed.includes(identity.prop) &&
-          operation.props[identity.prop] !== target.props[identity.prop]
-        ) {
-          report(
-            operation.key,
-            "invalid-prop",
-            "Update cannot change a collection item's value identity.",
-          );
-          return [];
-        }
-        const props = { ...operation.props };
-        delete props.id;
-        target.props = { ...target.props, ...props };
+        const props = updatedProps(operation, target);
+        if (!props) return [];
+        target.props = props;
+        independent = operationIndex < nodes.length - 1 && independentLeaf(target);
       } else {
         if (Object.keys(operation.props).some((key) => key !== "to")) {
           report(operation.key, "unknown-prop", "Append accepts only its to attribute.");
@@ -266,8 +294,7 @@ export function validateEdits(source: string, options: ValidateEditsOptions): Va
       }
       // Validate every intermediate value and its revision. Validate the
       // complete candidate tree before any part of the batch is committed.
-      const last = operationIndex === nodes.length - 1;
-      const valid = validate(independent && !last ? [target] : next);
+      const valid = validate(independent ? [target] : next);
       if (!valid) return [];
       nextValidated = valid;
       const validated = named(valid).get(targetId) as ValidJsxElement | undefined;
@@ -300,6 +327,8 @@ export function validateEdits(source: string, options: ValidateEditsOptions): Va
     }
     document = next;
     validatedDocument = nextValidated;
+    historyTargets = targets;
+    validatedTargets = undefined;
     revisions = nextRevisions;
     return operations;
   }

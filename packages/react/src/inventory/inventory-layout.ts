@@ -79,12 +79,24 @@ function occupancy(columns: number, rows: number) {
 
 function firstAvailablePosition(
   entry: InventoryLayoutEntry,
+  previous: InventoryLayoutEntry | undefined,
   occupied: ReturnType<typeof occupancy>,
   columns: number,
   rows: number,
 ) {
   const lastColumn = columns - entry.columnSpan + 1;
   const candidate = { ...entry };
+  // Cards are processed in row order and occupied cells are never freed.
+  // For the same footprint, earlier rejected positions are still blocked.
+  if (
+    previous &&
+    previous.columnSpan === entry.columnSpan &&
+    previous.rowSpan === entry.rowSpan &&
+    (previous.row > entry.row || (previous.row === entry.row && previous.column > entry.column))
+  ) {
+    candidate.row = previous.row;
+    candidate.column = previous.column;
+  }
   while (candidate.row <= rows - entry.rowSpan + 1) {
     const blocker = occupied.conflict(candidate);
     if (!blocker) return candidate;
@@ -114,11 +126,13 @@ export function resolveInventoryLayout(
     .filter((entry) => entry.value !== value)
     .sort((first, second) => first.row - second.row || first.column - second.column);
 
+  let previous: InventoryLayoutEntry | undefined;
   for (const entry of remaining) {
     let next = entry;
     if (occupied.conflict(next)) {
-      const available = firstAvailablePosition(entry, occupied, columns, rows);
+      const available = firstAvailablePosition(entry, previous, occupied, columns, rows);
       if (!available) return undefined;
+      previous = available;
       next = available;
     }
     occupied.add(next);

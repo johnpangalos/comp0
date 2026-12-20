@@ -65,13 +65,16 @@ function contextLookup(text: string) {
   // Bound both the number and size of retained phrases for arbitrary input.
   let remaining = 16384;
   return ({ exact, prefix, suffix }: TextReviewAnchor) => {
-    if (prefix.length !== contextLength || suffix.length !== contextLength || exact.length > 128)
+    // Imported annotations may use a shorter window than createTextAnchor.
+    const width = prefix.length;
+    if (!width || width > contextLength || suffix.length !== width || exact.length > 128)
       return undefined;
-    let hits = indexes.get(exact);
+    const key = `${width}:${exact}`;
+    let hits = indexes.get(key);
     if (!hits) {
       if (!remaining) return undefined;
-      if (!seen.has(exact)) {
-        if (seen.size < 1024) seen.add(exact);
+      if (!seen.has(key)) {
+        if (seen.size < 1024) seen.add(key);
         return undefined;
       }
       hits = { full: new Map(), left: new Map(), right: new Map() };
@@ -81,13 +84,12 @@ function contextLookup(text: string) {
         if (!remaining) return undefined;
         remaining--;
         // Even a quote at the edge can win on its one remaining side.
-        if (at >= contextLength) record(hits.left, text.slice(at - contextLength, at), at);
-        if (end + contextLength <= text.length)
-          record(hits.right, text.slice(end, end + contextLength), at);
-        if (at >= contextLength && end + contextLength <= text.length)
-          record(hits.full, text.slice(at - contextLength, end + contextLength), at);
+        if (at >= width) record(hits.left, text.slice(at - width, at), at);
+        if (end + width <= text.length) record(hits.right, text.slice(end, end + width), at);
+        if (at >= width && end + width <= text.length)
+          record(hits.full, text.slice(at - width, end + width), at);
       }
-      indexes.set(exact, hits);
+      indexes.set(key, hits);
     }
     const full = hits.full.get(prefix + exact + suffix);
     if (full !== undefined) return full;
@@ -240,8 +242,17 @@ export function paintRanges(document: Document, ranges: ReadonlyMap<string, Rang
           return;
         }
       }
+      // Firefox repaints a registered highlight on each deletion. Batch shared
+      // cleanup only when re-registering cannot change equal-priority paint order.
+      const selected = registry.get(activeName);
+      const detach =
+        ranges.size > 8 &&
+        registry.size === 1 + Number(!!selected) &&
+        normal.priority !== selected?.priority;
+      if (detach) registry.delete(normalName);
       for (const range of ranges.values()) normal.delete(range);
       if (!normal.size) registry.delete(normalName);
+      else if (detach) registry.set(normalName, normal);
     },
   };
 }
