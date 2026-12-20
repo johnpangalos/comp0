@@ -2,7 +2,7 @@ import { type ComponentProps } from "react";
 import { useWarnOnce } from "../internal/dev.js";
 import { type AsProp } from "../internal/polymorphic.js";
 import { candlestickChartContext } from "../chart/chart-context.js";
-import { ChartFigure } from "../chart/chart-root.js";
+import { ChartFigure, useChartData } from "../chart/chart-root.js";
 import { type CandlestickChartValue } from "../chart/chart-shared.js";
 
 export type CandlestickChartProps = ComponentProps<"figure"> &
@@ -28,7 +28,7 @@ export type CandlestickChartProps = ComponentProps<"figure"> &
   };
 
 export function CandlestickChart({
-  values,
+  values: inputValues,
   xLabel,
   yLabel,
   openLabel = "Open",
@@ -40,6 +40,7 @@ export function CandlestickChart({
   ref,
   ...props
 }: CandlestickChartProps) {
+  const values = useChartData(inputValues);
   const warn = useWarnOnce();
   const context = candlestickChartContext(
     warn,

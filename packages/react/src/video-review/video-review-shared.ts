@@ -1,3 +1,4 @@
+import { type Selection } from "../internal/selection.js";
 import { type CSSProperties, type RefCallback } from "react";
 import { createRequiredContext } from "../internal/context.js";
 
@@ -9,14 +10,15 @@ export type VideoReviewEdge = "frame" | "start" | "end";
 
 type VideoReviewContextValue = {
   duration: number;
-  time: number;
-  value: string | null;
+  selection: Selection;
   draft: VideoReviewAnnotation;
   setMedia: RefCallback<HTMLVideoElement>;
   seek: (time: number) => void;
   capture: (edge: VideoReviewEdge) => void;
   select: (value: string, annotation: VideoReviewAnnotation) => void;
 };
+
+export const [VideoReviewTime, useVideoReviewTime] = createRequiredContext<number>("VideoReview");
 
 export const [VideoReviewContext, useVideoReviewContext] =
   createRequiredContext<VideoReviewContextValue>("VideoReview");

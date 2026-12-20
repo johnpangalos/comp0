@@ -24,14 +24,15 @@ export function GridListDragHandle({
   ...props
 }: GridListDragHandleProps) {
   const item = useOptionalGridListItemContext();
-  const dnd = useOptionalGridListDndContext();
-  if (!dnd || !item?.reorderable) return null;
-  const moving = dnd.dragValue === item.value;
+  const drag = useOptionalGridListDndContext();
+  if (!drag || !item?.reorderable) return null;
+  const { moving } = item;
 
   const Part = partElement(as, "button");
   return (
     <Part
       {...props}
+      tabIndex={-1}
       type={as === undefined || as === "button" ? "button" : undefined}
       draggable={true}
       aria-label={props["aria-label"] ?? `Reorder ${item.label}`}
@@ -44,8 +45,8 @@ export function GridListDragHandle({
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
           event.stopPropagation();
-          if (moving) dnd.commitKeyboardMove();
-          else dnd.beginKeyboardMove(item.value);
+          if (moving) drag.store.session()?.commitKeyboardMove();
+          else drag.store.session()?.beginKeyboardMove(item.value);
           return;
         }
         if (!moving) return;
@@ -53,13 +54,13 @@ export function GridListDragHandle({
         if (direction) {
           event.preventDefault();
           event.stopPropagation();
-          dnd.retargetKeyboardMove(direction);
+          drag.store.session()?.retargetKeyboardMove(direction);
           return;
         }
         if (event.key === "Escape") {
           event.preventDefault();
           event.stopPropagation();
-          dnd.cancelKeyboardMove();
+          drag.store.session()?.cancelKeyboardMove();
         }
       }}
       onClick={(event: MouseEvent<HTMLButtonElement>) => {
@@ -68,12 +69,12 @@ export function GridListDragHandle({
         // Assistive technology can activate the button with a synthesized
         // click that never produces key events.
         if (event.detail !== 0) return;
-        if (moving) dnd.commitKeyboardMove();
-        else dnd.beginKeyboardMove(item.value);
+        if (moving) drag.store.session()?.commitKeyboardMove();
+        else drag.store.session()?.beginKeyboardMove(item.value);
       }}
       onBlur={(event: FocusEvent<HTMLButtonElement>) => {
         onBlur?.(event);
-        if (moving) dnd.cancelKeyboardMove();
+        if (moving) drag.store.session()?.cancelKeyboardMove();
       }}
     />
   );

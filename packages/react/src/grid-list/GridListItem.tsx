@@ -21,6 +21,7 @@ import { focusableWithin } from "../internal/focusable.js";
 import { resolveItemLabel } from "../internal/item-label.js";
 import { useIsTabStop } from "../internal/tab-stop.js";
 import { useStoreSelector } from "../internal/value-store.js";
+import { useRowPreview } from "./grid-list-drag.js";
 import {
   GridListItemContext,
   rowCell,
@@ -49,28 +50,31 @@ function GridListItemPart({
   ...props
 }: GridListItemProps) {
   const gridList = useGridListContext("GridListItem");
-  const dnd = useOptionalGridListDndContext();
+  const drag = useOptionalGridListDndContext();
+  const preview = useRowPreview(drag?.store, value);
+  const dragging = preview === "dragging" || preview === "previewing";
+  const target = dragging ? null : preview;
+  const dropEdge = target?.dropTarget?.edge;
   const generatedId = useId().replace(/:/g, "");
   const id = idProp ?? `grid-list-row-${generatedId}`;
   const resolvedDisabled = Boolean(disabled);
-  const reorderable = Boolean(dnd) && !resolvedDisabled && draggable !== false;
+  const reorderable = Boolean(drag) && !resolvedDisabled && draggable !== false;
   const ariaLabel = props["aria-label"];
   const [crawledLabel, setCrawledLabel] = useState("");
-  let label = textValue;
+  let label = textValue || undefined;
   if (label === undefined && typeof children === "string") label = children;
   if (label === undefined && crawledLabel) label = crawledLabel;
   if (label === undefined) label = ariaLabel ?? value;
   const itemContext: GridListItemContextValue = {
     value,
     label,
-    listName: dnd?.listName,
+    listName: drag?.listName,
+    moving: dragging,
     reorderable,
   };
   const selected = useStoreSelector(gridList.selection, (item) => item.value === value);
   useRenderOrderSeed(gridList.seed, value, resolvedDisabled);
   const isTabStop = useIsTabStop(gridList.tabStops, value, gridList.selection);
-  const dragging = dnd?.dragValue === value;
-  const dropEdge = dnd?.dropTarget?.value === value ? dnd.dropTarget.edge : undefined;
   const rowRef = useRef<HTMLElement | null>(null);
   const pointerStartedOnControl = useRef(false);
   // Registration reads the two functions, not the whole context: the composition test in
@@ -99,8 +103,12 @@ function GridListItemPart({
   useLayoutEffect(() => {
     const row = rowRef.current;
     if (!row) return;
-    for (const element of focusableWithin(row)) element.tabIndex = -1;
-    // Re-register after every render so crawled labels follow content changes.
+    for (const element of focusableWithin(row)) {
+      if (element.tabIndex !== -1) element.tabIndex = -1;
+    }
+    // The ref already registered explicit labels. Only a change to the text
+    // we discover in the DOM needs a second registration.
+    if (textValue || typeof children === "string") return;
     const resolvedLabel = resolveItemLabel({
       textValue,
       children,
@@ -108,7 +116,8 @@ function GridListItemPart({
       ariaLabel,
       fallback: value,
     });
-    if (resolvedLabel !== label) setCrawledLabel(resolvedLabel);
+    if (resolvedLabel === label) return;
+    setCrawledLabel(resolvedLabel);
     register({
       key: value,
       id,
@@ -134,10 +143,10 @@ function GridListItemPart({
         data-selected={dataAttr(selected)}
         data-disabled={dataAttr(resolvedDisabled)}
         data-dragging={dataAttr(dragging)}
-        data-drag-previewing={dataAttr(dragging && dnd?.hasDropTarget)}
+        data-drag-previewing={dataAttr(preview === "previewing")}
         data-drop-before={dataAttr(dropEdge === "before")}
         data-drop-after={dataAttr(dropEdge === "after")}
-        data-drop-preview={dropEdge ? dnd?.dragLabel : undefined}
+        data-drop-preview={target?.dragLabel}
         data-value={value}
         onFocus={(event: FocusEvent<HTMLDivElement>) => {
           onFocus?.(event);
@@ -180,6 +189,7 @@ function GridListItemPart({
         }}
         onDragStart={(event: DragEvent<HTMLDivElement>) => {
           onDragStart?.(event);
+          const dnd = drag?.store.session();
           if (event.defaultPrevented || !reorderable || !dnd) return;
           const ownerWindow = event.currentTarget.ownerDocument.defaultView;
           const eventTarget =
@@ -203,6 +213,7 @@ function GridListItemPart({
         }}
         onDragOver={(event: DragEvent<HTMLDivElement>) => {
           onDragOver?.(event);
+          const dnd = drag?.store.session();
           if (event.defaultPrevented || !dnd?.dragValue) return;
           event.preventDefault();
           if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
@@ -215,12 +226,14 @@ function GridListItemPart({
         }}
         onDrop={(event: DragEvent<HTMLDivElement>) => {
           onDrop?.(event);
+          const dnd = drag?.store.session();
           if (event.defaultPrevented || !dnd?.dragValue) return;
           event.preventDefault();
           dnd.commitDrop();
         }}
         onDragEnd={(event: DragEvent<HTMLDivElement>) => {
           onDragEnd?.(event);
+          const dnd = drag?.store.session();
           pointerStartedOnControl.current = false;
           // Fires on the source row after both drops and cancelled drags.
           dnd?.endDrag();

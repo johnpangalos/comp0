@@ -109,6 +109,30 @@ describe("shared utilities", () => {
     expect(objectRef.current).toBeNull();
   });
 
+  it("keeps unchanged ref cleanups attached across updates and renews them for a replacement", () => {
+    const cleanup = vi.fn();
+    const attach = vi.fn(() => cleanup);
+    function Example() {
+      const [version, setVersion] = useState(0);
+      const ref = useComposedRefs<HTMLButtonElement>(attach);
+      return (
+        <button key={Math.floor(version / 2)} ref={ref} onClick={() => setVersion(version + 1)}>
+          {version}
+        </button>
+      );
+    }
+    const result = render(<Example />);
+    const button = result.container.querySelector("button")!;
+    act(() => button.click());
+    expect(attach).toHaveBeenCalledOnce();
+    expect(cleanup).not.toHaveBeenCalled();
+    act(() => button.click());
+    expect(attach).toHaveBeenCalledTimes(2);
+    expect(cleanup).toHaveBeenCalledOnce();
+    result.unmount();
+    expect(cleanup).toHaveBeenCalledTimes(2);
+  });
+
   it("updates changing refs without remounting the element", () => {
     const firstCleanup = vi.fn();
     const secondCleanup = vi.fn();

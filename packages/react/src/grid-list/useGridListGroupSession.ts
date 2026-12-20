@@ -189,13 +189,5 @@ export function useGridListGroupSession(options: {
       }
       commit(proposal, moveSource.label);
     },
-    canMoveTo(list: string, rowValue: string, targetList: string) {
-      const proposal = proposalFor(sourceFor(list, rowValue), {
-        list: targetList,
-        value: null,
-        edge: "after",
-      });
-      return Boolean(proposal);
-    },
   };
 }

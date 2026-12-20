@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useCollection, type CollectionItem } from "@comp0/core";
 import { labelsMatch, resolveListLabel } from "./grid-list-group-order.js";
 import { type GridListOrder } from "./grid-list-shared.js";
@@ -33,76 +33,80 @@ export function useGridListGroupRegistry(order: GridListOrder, children: ReactNo
     setListLabels(nextLabels);
   }, [children, lists, order]);
 
-  return {
-    listLabel: (name: string) => listLabels[name] ?? name,
-    /** The list's name read from the DOM now, rather than from the last rendered snapshot. */
-    liveListLabel: (name: string) => resolveListLabel(name, lists.get(name)?.element),
-    row: (value: string) => rows.get(value),
-    rowLabel: (value: string) => rows.get(value)?.textValue ?? value,
-    registerList(name: string, element: HTMLElement) {
-      const registered = lists.get(name);
-      if (registered && registered.element !== element) {
-        throw new Error(
-          `GridList name "${name}" is rendered more than once inside GridListReorderGroup.`,
-        );
-      }
-      if (registered) return;
-
-      let observer: MutationObserver | null = null;
-      const updateLabel = () => {
-        observer?.disconnect();
-        observer?.observe(element, {
-          attributes: true,
-          attributeFilter: ["aria-label", "aria-labelledby"],
-        });
-        const labelledBy = element.getAttribute("aria-labelledby")?.trim().split(/\s+/) ?? [];
-        for (const id of labelledBy) {
-          const labelElement = element.ownerDocument.getElementById(id);
-          if (labelElement) {
-            observer?.observe(labelElement, {
-              childList: true,
-              characterData: true,
-              subtree: true,
-            });
-          }
+  // Stable identity keeps every row ref attached while the group moves a drop preview.
+  return useMemo(
+    () => ({
+      listLabel: (name: string) => listLabels[name] ?? name,
+      /** The list's name read from the DOM now, rather than from the last rendered snapshot. */
+      liveListLabel: (name: string) => resolveListLabel(name, lists.get(name)?.element),
+      row: (value: string) => rows.get(value),
+      rowLabel: (value: string) => rows.get(value)?.textValue ?? value,
+      registerList(name: string, element: HTMLElement) {
+        const registered = lists.get(name);
+        if (registered && registered.element !== element) {
+          throw new Error(
+            `GridList name "${name}" is rendered more than once inside GridListReorderGroup.`,
+          );
         }
-        const label = resolveListLabel(name, element);
-        if (listLabelsRef.current[name] === label) return;
-        const nextLabels = { ...listLabelsRef.current, [name]: label };
-        listLabelsRef.current = nextLabels;
-        setListLabels(nextLabels);
-      };
-      const MutationObserver = element.ownerDocument.defaultView?.MutationObserver;
-      if (MutationObserver) observer = new MutationObserver(updateLabel);
-      lists.register({ key: name, textValue: name, element, observer });
-      updateLabel();
-    },
-    unregisterList(name: string, element: HTMLElement) {
-      const registered = lists.get(name);
-      if (registered?.element !== element) return;
-      registered.observer?.disconnect();
-      lists.unregister(name, element);
-    },
-    registerRow(
-      list: string,
-      rowValue: string,
-      label: string,
-      element: HTMLElement,
-      disabled: boolean,
-    ) {
-      const registered = rows.get(rowValue);
-      if (registered && registered.element !== element) {
-        throw new Error(
-          `GridListItem value "${rowValue}" is rendered more than once inside GridListReorderGroup (in "${registered.list}" and "${list}").`,
-        );
-      }
-      rows.register({ key: rowValue, textValue: label, list, element, disabled });
-    },
-    unregisterRow(list: string, rowValue: string, element: HTMLElement) {
-      const registered = rows.get(rowValue);
-      if (registered?.list === list && registered.element === element) {
-        rows.unregister(rowValue, element);
-      }
-    },
-  };
+        if (registered) return;
+
+        let observer: MutationObserver | null = null;
+        const updateLabel = () => {
+          observer?.disconnect();
+          observer?.observe(element, {
+            attributes: true,
+            attributeFilter: ["aria-label", "aria-labelledby"],
+          });
+          const labelledBy = element.getAttribute("aria-labelledby")?.trim().split(/\s+/) ?? [];
+          for (const id of labelledBy) {
+            const labelElement = element.ownerDocument.getElementById(id);
+            if (labelElement) {
+              observer?.observe(labelElement, {
+                childList: true,
+                characterData: true,
+                subtree: true,
+              });
+            }
+          }
+          const label = resolveListLabel(name, element);
+          if (listLabelsRef.current[name] === label) return;
+          const nextLabels = { ...listLabelsRef.current, [name]: label };
+          listLabelsRef.current = nextLabels;
+          setListLabels(nextLabels);
+        };
+        const MutationObserver = element.ownerDocument.defaultView?.MutationObserver;
+        if (MutationObserver) observer = new MutationObserver(updateLabel);
+        lists.register({ key: name, textValue: name, element, observer });
+        updateLabel();
+      },
+      unregisterList(name: string, element: HTMLElement) {
+        const registered = lists.get(name);
+        if (registered?.element !== element) return;
+        registered.observer?.disconnect();
+        lists.unregister(name, element);
+      },
+      registerRow(
+        list: string,
+        rowValue: string,
+        label: string,
+        element: HTMLElement,
+        disabled: boolean,
+      ) {
+        const registered = rows.get(rowValue);
+        if (registered && registered.element !== element) {
+          throw new Error(
+            `GridListItem value "${rowValue}" is rendered more than once inside GridListReorderGroup (in "${registered.list}" and "${list}").`,
+          );
+        }
+        rows.register({ key: rowValue, textValue: label, list, element, disabled });
+      },
+      unregisterRow(list: string, rowValue: string, element: HTMLElement) {
+        const registered = rows.get(rowValue);
+        if (registered?.list === list && registered.element === element) {
+          rows.unregister(rowValue, element);
+        }
+      },
+    }),
+    [lists, rows, listLabels],
+  );
 }

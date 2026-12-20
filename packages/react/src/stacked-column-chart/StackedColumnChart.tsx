@@ -2,7 +2,7 @@ import { type ComponentProps } from "react";
 import { useWarnOnce } from "../internal/dev.js";
 import { type AsProp } from "../internal/polymorphic.js";
 import { stackedChartContext } from "../chart/chart-context.js";
-import { ChartFigure } from "../chart/chart-root.js";
+import { ChartFigure, useChartData } from "../chart/chart-root.js";
 import { type StackedChartValue } from "../chart/chart-shared.js";
 
 export type StackedColumnChartProps = ComponentProps<"figure"> &
@@ -14,13 +14,14 @@ export type StackedColumnChartProps = ComponentProps<"figure"> &
   };
 
 export function StackedColumnChart({
-  values,
+  values: inputValues,
   categoryLabel,
   valueLabel,
   formatValue,
   ref,
   ...props
 }: StackedColumnChartProps) {
+  const values = useChartData(inputValues);
   const warn = useWarnOnce();
   const context = stackedChartContext(
     warn,

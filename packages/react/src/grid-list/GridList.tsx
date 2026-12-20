@@ -5,6 +5,7 @@ import { useCollectionFocusRecovery } from "../internal/collection-focus-recover
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { useItemSelection } from "../internal/tab-stop.js";
 import { VisuallyHidden } from "../visually-hidden/VisuallyHidden.js";
+import { useGridListDrag } from "./grid-list-drag.js";
 import { groupDndContext, groupDropPreviewLabel } from "./grid-list-group-dnd.js";
 import {
   GridListDndContext,
@@ -12,7 +13,6 @@ import {
   useOptionalGridListReorderGroupContext,
 } from "./grid-list-shared.js";
 import { useGridListKeyboard } from "./useGridListKeyboard.js";
-import { useGridListMembership } from "./useGridListMembership.js";
 import { useGridListReorder } from "./useGridListReorder.js";
 import { useGridListRows } from "./useGridListRows.js";
 
@@ -74,7 +74,12 @@ export function GridList({
   );
   const pass = useCollectionPass(seed, children);
   const recovery = useCollectionFocusRecovery(collection, focusRow);
-  const listRef = useGridListMembership(name, reorderGroup);
+  const { registerList, unregisterList } = reorderGroup ?? {};
+  const listRef = (element: HTMLElement | null) => {
+    if (!name || !element || !registerList || !unregisterList) return;
+    registerList(name, element);
+    return () => unregisterList(name, element);
+  };
   const composedRef = useComposedRefs(listRef, ref);
   const local = useGridListReorder({ collection, onReorder, canReorder, refocusAfterReorder });
 
@@ -84,6 +89,7 @@ export function GridList({
     dnd = groupDndContext(reorderGroup, name);
     dropPreviewLabel = groupDropPreviewLabel(reorderGroup, name);
   }
+  const drag = useGridListDrag(dnd);
   const handleKeyDown = useGridListKeyboard({
     collection,
     dnd,
@@ -95,7 +101,7 @@ export function GridList({
   const Part = partElement(as, "div");
   return (
     <GridListContext value={context}>
-      <GridListDndContext value={dnd}>
+      <GridListDndContext value={drag}>
         {pass}
         <Part
           {...props}

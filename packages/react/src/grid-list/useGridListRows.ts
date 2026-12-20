@@ -36,6 +36,7 @@ export function useGridListRows(options: {
     tabStops.focus(key, selection.get());
   };
 
+  const { registerRow, unregisterRow } = group ?? {};
   const register = (item: CollectionItem) => {
     const registered = collection.get(item.key);
     if (registered?.element && registered.element !== item.element) {
@@ -44,14 +45,14 @@ export function useGridListRows(options: {
       );
     }
     collection.register(item);
-    if (group && name && item.element) {
-      group.registerRow(name, item.key, item.textValue, item.element, Boolean(item.disabled));
+    if (registerRow && name && item.element) {
+      registerRow(name, item.key, item.textValue, item.element, Boolean(item.disabled));
     }
   };
 
   const unregister = (key: string, element: HTMLElement) => {
-    if (collection.unregister(key, element) && group && name) {
-      group.unregisterRow(name, key, element);
+    if (collection.unregister(key, element) && unregisterRow && name) {
+      unregisterRow(name, key, element);
     }
   };
 

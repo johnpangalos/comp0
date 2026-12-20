@@ -1,6 +1,6 @@
 import { type ChangeEvent, type ComponentProps } from "react";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
-import { formatTime, useVideoReviewContext } from "./video-review-shared.js";
+import { formatTime, useVideoReviewTime, useVideoReviewContext } from "./video-review-shared.js";
 
 export type VideoReviewScrubberProps = Omit<
   ComponentProps<"input">,
@@ -15,7 +15,8 @@ export function VideoReviewScrubber({
   onChange,
   ...props
 }: VideoReviewScrubberProps) {
-  const { duration, time, seek } = useVideoReviewContext("VideoReviewScrubber");
+  const time = useVideoReviewTime("VideoReviewScrubber");
+  const { duration, seek } = useVideoReviewContext("VideoReviewScrubber");
   const Part = partElement(as, "input");
   return (
     <Part

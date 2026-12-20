@@ -1,3 +1,4 @@
+import { type Selection } from "../internal/selection.js";
 import { createRequiredContext } from "../internal/context.js";
 
 export type TextReviewAnchor = {
@@ -16,7 +17,7 @@ export type TextReviewAnnotation = {
 };
 
 type TextReviewContextValue = {
-  value: string | null;
+  selection: Selection;
   text: string;
   canAdd: boolean;
   setContent: (element: HTMLElement | null) => void;

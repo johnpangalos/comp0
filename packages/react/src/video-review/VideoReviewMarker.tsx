@@ -1,3 +1,4 @@
+import { useSelected } from "../internal/selection.js";
 import { type ComponentProps } from "react";
 import { useWarnOnce } from "../internal/dev.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
@@ -30,6 +31,7 @@ export function VideoReviewMarker({
   ...props
 }: VideoReviewMarkerProps) {
   const review = useVideoReviewContext("VideoReviewMarker");
+  const selected = useSelected(review.selection, value);
   const warn = useWarnOnce();
   if (!isValidAnnotation(annotation)) {
     warn(
@@ -54,7 +56,7 @@ export function VideoReviewMarker({
         disabled: disabled || review.duration === 0,
         onClick,
         onKeyDown,
-        selected: review.value,
+        selected,
         select: (next) => review.select(next, annotation),
       })}
     />

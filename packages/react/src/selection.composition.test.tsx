@@ -1,3 +1,4 @@
+import { ImageReview, ImageReviewComment } from "./image-review/index.js";
 import { Profiler, useLayoutEffect } from "react";
 import { expect, it, vi } from "vitest";
 import { setup } from "../test/render.js";
@@ -211,4 +212,25 @@ it("commits controlled button selection before child layout effects and refreshe
   await user.click(getByRole("button", { name: "third" }));
   expect(latest).toHaveBeenCalledWith(true);
   expect(first).not.toHaveBeenCalled();
+});
+
+it("updates only the selected review comments and respects an explicit null selection", async () => {
+  const renders = new Set<string>();
+  const comments = items.map((value) => (
+    <Profiler key={value} id={value} onRender={(id) => renders.add(id)}>
+      <ImageReviewComment value={value}>{value}</ImageReviewComment>
+    </Profiler>
+  ));
+  const { user, rerender, getByRole, queryByRole } = setup(
+    <ImageReview defaultValue="first">{comments}</ImageReview>,
+  );
+  renders.clear();
+  await user.click(getByRole("button", { name: "second" }));
+  expect(renders).toEqual(new Set(["first", "second"]));
+  expect(getByRole("button", { pressed: true }).textContent).toBe("second");
+  rerender(<ImageReview value={null}>{comments}</ImageReview>);
+  await user.click(getByRole("button", { name: "third" }));
+  expect(queryByRole("button", { pressed: true })).toBeNull();
+  rerender(<ImageReview value="third">{comments}</ImageReview>);
+  expect(getByRole("button", { pressed: true }).textContent).toBe("third");
 });

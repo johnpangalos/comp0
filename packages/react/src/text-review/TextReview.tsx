@@ -1,5 +1,6 @@
+import { useEventCallback } from "@comp0/core";
+import { useSelectionState } from "../internal/selection.js";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { useControllableState } from "@comp0/core";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
 import {
   createTextAnchor,
@@ -37,7 +38,11 @@ export function TextReview({
   as,
   ...props
 }: TextReviewProps) {
-  const [value, setValue] = useControllableState({
+  const {
+    value,
+    change: setValue,
+    selection: active,
+  } = useSelectionState({
     value: valueProp,
     defaultValue,
     onChange,
@@ -123,11 +128,27 @@ export function TextReview({
     setValue(id);
   };
 
+  const activateAt = useEventCallback((x: number, y: number) => {
+    if (content?.ownerDocument.getSelection()?.isCollapsed === false) return;
+    const hit = (range: Range) =>
+      Array.from(range.getClientRects()).some(
+        (rect) => rect.left <= x && x <= rect.right && rect.top <= y && y <= rect.bottom,
+      );
+    const current = value === null ? undefined : ranges.current.get(value);
+    if (current && hit(current)) return;
+    for (const [id, range] of Array.from(ranges.current).reverse()) {
+      if (hit(range)) {
+        activate(id, false);
+        return;
+      }
+    }
+  });
+
   const Root = rootElement(as);
   return (
     <TextReviewContext
       value={{
-        value,
+        selection: active,
         text: content ? text : "",
         canAdd: Boolean(content && selection && onCreate),
         setContent,
@@ -151,21 +172,7 @@ export function TextReview({
             nativeSelection?.removeAllRanges();
           setSelection(null);
         },
-        activateAt(x, y) {
-          if (content?.ownerDocument.getSelection()?.isCollapsed === false) return;
-          const hit = (range: Range) =>
-            Array.from(range.getClientRects()).some(
-              (rect) => rect.top <= y && y <= rect.bottom && rect.left <= x && x <= rect.right,
-            );
-          const active = value === null ? undefined : ranges.current.get(value);
-          if (active && hit(active)) return;
-          for (const [id, range] of Array.from(ranges.current).reverse()) {
-            if (hit(range)) {
-              activate(id, false);
-              return;
-            }
-          }
-        },
+        activateAt,
       }}
     >
       <Root data-comp0="text-review" {...props}>

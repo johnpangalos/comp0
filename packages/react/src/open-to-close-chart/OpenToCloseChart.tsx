@@ -2,7 +2,7 @@ import { type ComponentProps } from "react";
 import { useWarnOnce } from "../internal/dev.js";
 import { type AsProp } from "../internal/polymorphic.js";
 import { openToCloseChartContext } from "../chart/chart-context.js";
-import { ChartFigure } from "../chart/chart-root.js";
+import { ChartFigure, useChartData } from "../chart/chart-root.js";
 import { type OpenToCloseChartValue } from "../chart/chart-shared.js";
 
 export type OpenToCloseChartProps = ComponentProps<"figure"> &
@@ -17,7 +17,7 @@ export type OpenToCloseChartProps = ComponentProps<"figure"> &
   };
 
 export function OpenToCloseChart({
-  values,
+  values: inputValues,
   xLabel,
   yLabel,
   openLabel = "Open",
@@ -27,6 +27,7 @@ export function OpenToCloseChart({
   ref,
   ...props
 }: OpenToCloseChartProps) {
+  const values = useChartData(inputValues);
   const warn = useWarnOnce();
   const context = openToCloseChartContext(
     warn,

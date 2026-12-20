@@ -1,7 +1,8 @@
 import { useCollectionBatch } from "../internal/collection-batch.js";
-import { useLayoutEffect, useState, type ComponentProps, type KeyboardEvent } from "react";
+import { useLayoutEffect, type ComponentProps, type KeyboardEvent } from "react";
 import { dataAttr, useCollection } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
+import { useStoreSelector, useValueStore } from "../internal/value-store.js";
 import { FeedContext, firstFocusableAfter, firstFocusableBefore } from "./feed-shared.js";
 
 export type FeedProps = ComponentProps<"div"> &
@@ -22,29 +23,28 @@ export type FeedProps = ComponentProps<"div"> &
 export function Feed({ as, busy, total, onKeyDown, ...props }: FeedProps) {
   const schedule = useCollectionBatch();
   const collection = useCollection();
-  const [positions, setPositions] = useState(new Map<string, number>());
-
-  // Articles register in their own layout effects, which run before this one, so the order is
-  // read once here and then kept current by the collection's change notifications.
+  const positions = useValueStore<ReadonlyMap<string, number>>(new Map());
+  const size = useStoreSelector(positions, (order) => total ?? order.size);
+  // A fixed total means appending an article leaves every earlier article alone.
+  // Read order after keyed moves too, which React can commit without touching refs.
   useLayoutEffect(() => {
     const syncOrder = () => {
-      setPositions((previous) => {
-        const items = collection.items();
-        if (
-          items.length === previous.size &&
-          items.every((item, i) => previous.get(item.key) === i)
-        )
-          return previous;
-        return new Map(items.map((item, i) => [item.key, i]));
-      });
+      const articles = collection.items();
+      const previous = positions.get();
+      if (
+        articles.length !== previous.size ||
+        articles.some((article, i) => previous.get(article.key) !== i + 1)
+      ) {
+        positions.set(new Map(articles.map((article, i) => [article.key, i + 1])));
+      }
     };
     syncOrder();
     return collection.subscribe(() => schedule(syncOrder));
-  }, [collection, schedule]);
+  }, [collection, schedule, positions, props.children]);
 
   const Part = partElement(as, "div");
   return (
-    <FeedContext value={{ collection, positions, total }}>
+    <FeedContext value={{ collection, positions, size }}>
       <Part
         {...props}
         role="feed"

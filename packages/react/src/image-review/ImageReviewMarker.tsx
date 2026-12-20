@@ -1,3 +1,4 @@
+import { useSelected } from "../internal/selection.js";
 import { type ComponentProps } from "react";
 import { useWarnOnce } from "../internal/dev.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
@@ -28,6 +29,7 @@ export function ImageReviewMarker({
   ...props
 }: ImageReviewMarkerProps) {
   const review = useImageReviewContext("ImageReviewMarker");
+  const selected = useSelected(review.selection, value);
   const warn = useWarnOnce();
   if (!isValidAnnotation(annotation)) {
     warn(
@@ -55,7 +57,7 @@ export function ImageReviewMarker({
         disabled,
         onClick,
         onKeyDown,
-        selected: review.value,
+        selected,
         select: review.setValue,
       })}
     />

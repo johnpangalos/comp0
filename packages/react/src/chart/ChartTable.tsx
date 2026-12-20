@@ -1,9 +1,10 @@
-import { type ComponentProps } from "react";
+import { memo, type ComponentProps } from "react";
+import { sameOrder } from "../internal/same-order.js";
 import { useWarnOnce } from "../internal/dev.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { useChartMeta } from "./chart-meta.js";
 import { useChartContext } from "./chart-shared.js";
-import { chartTableModel } from "./chart-table-model.js";
+import { chartTableModel, type ChartTableRow } from "./chart-table-model.js";
 
 export type ChartTableProps = ComponentProps<"table"> & AsProp;
 
@@ -33,12 +34,7 @@ export function ChartTable({ as, children, ...props }: ChartTableProps) {
         </thead>
         <tbody data-comp0="chart-table-body">
           {model.rows.map((row) => (
-            <tr key={row.key}>
-              <th scope="row">{row.header}</th>
-              {row.cells.map((cell, index) => (
-                <td key={index}>{cell}</td>
-              ))}
-            </tr>
+            <DataRow key={row.key} row={row} />
           ))}
         </tbody>
       </>
@@ -51,3 +47,19 @@ export function ChartTable({ as, children, ...props }: ChartTableProps) {
     </Part>
   );
 }
+
+// Each edit rebuilds the table model. Only rows with changed formatted text
+// need to render their cells again (PERFORMANCE.md).
+const DataRow = memo(
+  function DataRow({ row }: { row: ChartTableRow }) {
+    return (
+      <tr>
+        <th scope="row">{row.header}</th>
+        {row.cells.map((cell, index) => (
+          <td key={index}>{cell}</td>
+        ))}
+      </tr>
+    );
+  },
+  (a, b) => a.row.header === b.row.header && sameOrder(a.row.cells, b.row.cells),
+);

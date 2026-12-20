@@ -1,3 +1,4 @@
+import { useSelected } from "../internal/selection.js";
 import { type ComponentProps } from "react";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { reviewItemProps } from "../internal/review-item.js";
@@ -19,6 +20,7 @@ export function ImageReviewComment({
   ...props
 }: ImageReviewCommentProps) {
   const review = useImageReviewContext("ImageReviewComment");
+  const selected = useSelected(review.selection, value);
   const Part = partElement(as, "button");
   return (
     <Part
@@ -31,7 +33,7 @@ export function ImageReviewComment({
         disabled,
         onClick,
         onKeyDown,
-        selected: review.value,
+        selected,
         select: review.setValue,
       })}
     />

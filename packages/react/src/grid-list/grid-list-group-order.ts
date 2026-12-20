@@ -35,7 +35,7 @@ export function labelsMatch(left: Record<string, string>, right: Record<string, 
   return names.every((name) => left[name] === right[name]);
 }
 
-/** Throws when a row value appears in more than one list. */
+/** Index row ownership once for all move buttons, rejecting duplicate values. */
 export function assertUniqueRows(order: GridListOrder) {
   const ownerByValue = new Map<string, string>();
   for (const [name, values] of Object.entries(order)) {
@@ -49,6 +49,7 @@ export function assertUniqueRows(order: GridListOrder) {
       ownerByValue.set(rowValue, name);
     }
   }
+  return ownerByValue;
 }
 
 /** The list's accessible name: aria-labelledby text, then aria-label, then its key. */
@@ -64,7 +65,7 @@ export function resolveListLabel(name: string, element: HTMLElement | undefined)
 
 export function getMoveProposal(
   order: GridListOrder,
-  source: GridListGroupSource,
+  source: Pick<GridListGroupSource, "list" | "value">,
   target: GridListGroupDropTarget,
 ): MoveProposal | null {
   const sourceValues = order[source.list];

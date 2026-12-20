@@ -1,14 +1,12 @@
+import { type ValueStore } from "../internal/value-store.js";
 import { type Collection } from "@comp0/core";
 import { createRequiredContext } from "../internal/context.js";
 import { FOCUSABLE_SELECTOR } from "../internal/focusable.js";
 
-export type FeedContextValue = {
-  /** Registered articles; the feed reads them back in document order. */
+type FeedContextValue = {
   collection: Collection;
-  /** Article keys in document order. */
-  positions: ReadonlyMap<string, number>;
-  /** Total article count when known beyond the rendered ones. */
-  total: number | undefined;
+  positions: ValueStore<ReadonlyMap<string, number>>;
+  size: number | undefined;
 };
 
 export const [FeedContext, useFeedContext] = createRequiredContext<FeedContextValue>("Feed");

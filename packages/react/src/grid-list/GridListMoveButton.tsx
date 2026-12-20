@@ -5,7 +5,7 @@ import { staticItemText } from "../internal/item-label.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import {
   useOptionalGridListItemContext,
-  useOptionalGridListReorderGroupContext,
+  useOptionalGridListMoveContext,
 } from "./grid-list-shared.js";
 
 export type GridListMoveButtonProps = ComponentProps<"button"> &
@@ -23,7 +23,7 @@ export function GridListMoveButton({
   ...props
 }: GridListMoveButtonProps) {
   const warn = useWarnOnce();
-  const group = useOptionalGridListReorderGroupContext();
+  const group = useOptionalGridListMoveContext();
   const row = useOptionalGridListItemContext();
   if (!group || !row?.listName) return null;
   if (!group.hasList(to)) {
@@ -66,6 +66,7 @@ export function GridListMoveButton({
       type={nativeButton ? "button" : undefined}
       data-comp0="grid-list-move-button"
       {...props}
+      tabIndex={-1}
       aria-label={label}
       {...disabledAttributes}
     />

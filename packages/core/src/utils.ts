@@ -55,6 +55,10 @@ export function useComposedRefs(...refs: PossibleRef<unknown>[]): RefCallback<un
   >([]);
 
   useLayoutEffect(() => {
+    // The attachment already assigned these refs. Avoid rebuilding the cleanup
+    // list on mount and on updates where every destination is unchanged.
+    const previous = refsRef.current;
+    if (refs.length === previous.length && refs.every((ref, i) => ref === previous[i])) return;
     const value = valueRef.current;
     refsRef.current = refs;
     if (value === null) return;

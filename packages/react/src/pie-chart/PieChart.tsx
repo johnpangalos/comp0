@@ -2,7 +2,7 @@ import { type ComponentProps } from "react";
 import { useWarnOnce } from "../internal/dev.js";
 import { type AsProp } from "../internal/polymorphic.js";
 import { pieChartContext } from "../chart/chart-context.js";
-import { ChartFigure } from "../chart/chart-root.js";
+import { ChartFigure, useChartData } from "../chart/chart-root.js";
 import { type CategoricalChartValue } from "../chart/chart-shared.js";
 
 export type PieChartProps = ComponentProps<"figure"> &
@@ -18,13 +18,14 @@ export type PieChartProps = ComponentProps<"figure"> &
   };
 
 export function PieChart({
-  values,
+  values: inputValues,
   categoryLabel,
   valueLabel,
   formatValue,
   ref,
   ...props
 }: PieChartProps) {
+  const values = useChartData(inputValues);
   const warn = useWarnOnce();
   const context = pieChartContext(warn, values, categoryLabel, valueLabel, formatValue);
   return <ChartFigure {...props} ref={ref} context={context} />;

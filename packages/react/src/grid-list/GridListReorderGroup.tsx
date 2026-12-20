@@ -1,8 +1,10 @@
+import { useEventCallback } from "@comp0/core";
 import { useState, type ReactNode } from "react";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
 import { VisuallyHidden } from "../visually-hidden/VisuallyHidden.js";
-import { assertUniqueRows } from "./grid-list-group-order.js";
+import { assertUniqueRows, getMoveProposal } from "./grid-list-group-order.js";
 import {
+  GridListMoveContext,
   GridListReorderGroupContext,
   type GridListMove,
   type GridListOrder,
@@ -32,7 +34,7 @@ export function GridListReorderGroup({
   children,
   ...props
 }: GridListReorderGroupProps) {
-  assertUniqueRows(value);
+  const owners = assertUniqueRows(value);
   const [announcement, setAnnouncement] = useState("");
   const registry = useGridListGroupRegistry(value, children);
   const transaction = useGridListMoveTransaction({
@@ -50,13 +52,33 @@ export function GridListReorderGroup({
     announce: setAnnouncement,
   });
 
+  const hasList = (name: string) => Object.hasOwn(value, name);
+  // A move button depends on the committed order, permissions and labels, never
+  // on the pointer's position. Recheck the live transaction when it is clicked.
+  const moveTo = useEventCallback(session.moveTo);
+  const controls = {
+    hasList,
+    moveTo,
+    movePending: transaction.movePending,
+    getListLabel: registry.listLabel,
+    canMoveTo(list: string, row: string, to: string) {
+      if (owners.get(row) !== list || !hasList(to)) return false;
+      if (list === to && value[list]?.at(-1) === row) return false;
+      if (!canMove) return true;
+      const proposal = getMoveProposal(
+        value,
+        { list, value: row },
+        { list: to, value: null, edge: "after" },
+      );
+      return !!proposal && canMove(proposal.next, proposal.move);
+    },
+  };
   const context: GridListReorderGroupContextValue = {
     source: session.source,
     target: session.target,
     focusRequest: transaction.focusRequest,
-    movePending: transaction.movePending,
     acknowledgeFocusRequest: transaction.acknowledgeFocusRequest,
-    hasList: (name) => value[name] !== undefined,
+    hasList,
     registerList: registry.registerList,
     unregisterList: registry.unregisterList,
     registerRow: registry.registerRow,
@@ -70,20 +92,19 @@ export function GridListReorderGroup({
     commitKeyboardMove: session.commitKeyboardMove,
     cancelKeyboardMove: session.cancelKeyboardMove,
     moveWithin: session.moveWithin,
-    moveTo: session.moveTo,
-    canMoveTo: session.canMoveTo,
-    getListLabel: registry.listLabel,
   };
 
   const Root = rootElement(as);
   return (
     <GridListReorderGroupContext value={context}>
-      <Root {...props}>
-        <>
-          {children}
-          <VisuallyHidden aria-live="polite">{announcement}</VisuallyHidden>
-        </>
-      </Root>
+      <GridListMoveContext value={controls}>
+        <Root {...props}>
+          <>
+            {children}
+            <VisuallyHidden aria-live="polite">{announcement}</VisuallyHidden>
+          </>
+        </Root>
+      </GridListMoveContext>
     </GridListReorderGroupContext>
   );
 }

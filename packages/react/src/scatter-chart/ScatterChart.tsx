@@ -2,7 +2,7 @@ import { type ComponentProps } from "react";
 import { useWarnOnce } from "../internal/dev.js";
 import { type AsProp } from "../internal/polymorphic.js";
 import { scatterChartContext } from "../chart/chart-context.js";
-import { ChartFigure } from "../chart/chart-root.js";
+import { ChartFigure, useChartData } from "../chart/chart-root.js";
 import { type ScatterChartValue } from "../chart/chart-shared.js";
 
 export type ScatterChartProps = ComponentProps<"figure"> &
@@ -20,7 +20,7 @@ export type ScatterChartProps = ComponentProps<"figure"> &
   };
 
 export function ScatterChart({
-  values,
+  values: inputValues,
   xLabel,
   yLabel,
   formatX,
@@ -28,6 +28,7 @@ export function ScatterChart({
   ref,
   ...props
 }: ScatterChartProps) {
+  const values = useChartData(inputValues);
   const warn = useWarnOnce();
   const context = scatterChartContext(warn, values, xLabel, yLabel, formatX, formatY);
   return <ChartFigure {...props} ref={ref} context={context} />;

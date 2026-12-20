@@ -75,6 +75,10 @@ function tokenClass(text: string) {
 }
 
 export function Example() {
+  return <DiagnosticsEditor />;
+}
+
+function DiagnosticsEditor() {
   const [source, setSource] = useState(initialCode);
   const [symbolHover, setSymbolHover] = useState<SymbolHover | null>(null);
   const [hoverAnnouncement, setHoverAnnouncement] = useState("");

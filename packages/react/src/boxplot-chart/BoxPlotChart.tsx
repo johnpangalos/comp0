@@ -2,7 +2,7 @@ import { type ComponentProps } from "react";
 import { useWarnOnce } from "../internal/dev.js";
 import { type AsProp } from "../internal/polymorphic.js";
 import { boxPlotChartContext } from "../chart/chart-context.js";
-import { ChartFigure } from "../chart/chart-root.js";
+import { ChartFigure, useChartData } from "../chart/chart-root.js";
 import { type BoxPlotChartValue } from "../chart/chart-shared.js";
 
 export type BoxPlotChartProps = ComponentProps<"figure"> &
@@ -14,13 +14,14 @@ export type BoxPlotChartProps = ComponentProps<"figure"> &
   };
 
 export function BoxPlotChart({
-  values,
+  values: inputValues,
   categoryLabel,
   valueLabel,
   formatValue,
   ref,
   ...props
 }: BoxPlotChartProps) {
+  const values = useChartData(inputValues);
   const warn = useWarnOnce();
   const context = boxPlotChartContext(warn, values, categoryLabel, valueLabel, formatValue);
   return <ChartFigure {...props} ref={ref} context={context} />;

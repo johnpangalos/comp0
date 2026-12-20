@@ -370,3 +370,32 @@ TagPicker registers labels in a map used by actions, preserving announcements af
 TreeGrid reuses unchanged row metadata and finds registered cells in the current row. The branch tests use keyboard input on alternating parent and child rows, with one child per parent. A parent supplying a new controlled open list still changes the selection context.
 
 A controlled group passes just the member’s selected state and shared control settings into a memoized control. This costs more on some initial renders. Before forced layout, mounting 500 toggles took 5.6 ms and 7.5 ms respectively in the rebuilt case, and radios took 10.8 ms and 14.3 ms. Changing the selection still updates the DOM before child layout effects.
+
+## next.35 compared with next.34
+
+Production builds of the packed libraries ran in headless Chromium 160.0.8195.7 on a shared machine. These are medians in milliseconds after one warm-up pair, alternating the order of the two pages. GridList, Feed and reviews used seven pairs. Charts and docs used five. Timings include layout and exclude paint and user pauses. Run `pnpm bench preview-and-chart` for the related development benchmarks.
+
+| Operation                                                      | next.34 | next.35 |
+| -------------------------------------------------------------- | ------: | ------: |
+| Mount a two-column board with 1,000 rows and move buttons      |   240.4 |   143.0 |
+| Drag across columns on that board, including the final reorder | 1,417.5 |   104.1 |
+| Update one preview on that board                               |   90.55 |    2.27 |
+| Apply the drop on that board                                   |   219.9 |    56.9 |
+| Drag across columns on a 500-row board                         |   416.4 |    33.1 |
+| Same move with a custom move restriction                       |   551.1 |    50.1 |
+| Complete a keyboard move in a 500-row board                    |   418.1 |    33.5 |
+| Mount a standalone 1,000-row list with drag handles            |    46.5 |    56.8 |
+| Update one drag preview in that list                           |   15.02 |    0.67 |
+| Select an image annotation among 500                           |    3.04 |    0.53 |
+| Select a text comment among 500                                |    1.10 |    0.45 |
+| Select a video marker among 500                                |    1.89 |    0.88 |
+| Append to 1,000 feed articles with a fixed total               |    5.63 |    5.01 |
+| Append with an inferred total                                  |    5.37 |    6.94 |
+
+A full move sums the start, twelve preview changes and the accepted drop, including the consumer rendering the new order. The preview figure averages the last ten changes in each sample. Both versions agreed on order, focus, tab stops and live announcements. Only rows whose drag state changes need to render a preview. Default move buttons can check the available destinations without building every possible next board. Custom restrictions still receive the proposed board.
+
+The per-item subscriptions cost time on some mounts. Mounting the 500 image annotations took 23.2 and 27.0 ms. Feed articles now track their own position, including after keyed reorders. A known total lets earlier articles skip an append. With an inferred total, every article still needs a new `aria-setsize`.
+
+Across 17 chart types with 150 values, stable plot and table children, and a new array containing the same immutable entries in order, the median speedup was 32×. All 17 exceeded 10× on that operation. With one entry edited the median was 1.18×, and with records recreated it was 1.41×. BarChart went from 0.67 to 0.03 ms for a copy and 1.30 to 1.27 ms for an edit. Each sample checked the rendered SVG and table markup, including that edits changed the output.
+
+In an earlier ModelReview audit, rebuilding the scene for an unrelated parent update cost about 13 ms without the React Compiler. The example now keeps the scene stable while the view is unchanged. In the paired release run an update took 19.18 and 1.06 ms without the compiler. With the compiler both were under 0.06 ms. The compiled diagnostics editor example went from 0.78 to 0.015 ms on a parent update, while the uncompiled example went from 0.79 to 0.91 ms.

@@ -1,4 +1,4 @@
-import { act } from "react";
+import { Profiler, act } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render, setup } from "../../test/render.js";
 import { GroupedLists, fireDrag, press } from "../../test/grid-list-fixtures.js";
@@ -215,4 +215,67 @@ describe("grid list reorder group move controls", () => {
     fireDrag(destination, "drop");
     expect(spy).not.toHaveBeenCalled();
   });
+});
+
+it("moves the preview between just the old and new targets without checking unrelated buttons", () => {
+  const renders = new Set<string>();
+  const order = { left: ["source"], right: ["first", "second", "third"] };
+  const allowed = vi.fn(() => true);
+  const { container } = setup(
+    <GridListReorderGroup value={order} canMove={allowed} onChange={() => {}}>
+      <GridList name="left" aria-label="Left">
+        <GridListItem value="source" textValue="Source">
+          Source
+        </GridListItem>
+      </GridList>
+      <GridList name="right" aria-label="Right">
+        {order.right.map((value) => (
+          <Profiler key={value} id={value} onRender={(id) => renders.add(id)}>
+            <GridListItem value={value} textValue={value}>
+              {value}
+              <GridListMoveButton to="left">Move</GridListMoveButton>
+            </GridListItem>
+          </Profiler>
+        ))}
+      </GridList>
+    </GridListReorderGroup>,
+  );
+  const [source, first, second] = container.querySelectorAll<HTMLElement>("[role=row]");
+  fireDrag(source!, "dragstart");
+  fireDrag(first!, "dragover");
+  expect(first!.dataset.dropPreview).toBe("Source");
+  renders.clear();
+  allowed.mockClear();
+  fireDrag(second!, "dragover");
+  expect(first!.hasAttribute("data-drop-preview")).toBe(false);
+  expect(second!.dataset.dropPreview).toBe("Source");
+  expect(renders).toEqual(new Set(["first", "second"]));
+  expect(allowed).toHaveBeenCalledTimes(1);
+  fireDrag(source!, "dragend");
+  expect(container.querySelector("[data-drop-preview]")).toBeNull();
+});
+
+it("checks append permissions again when the order, guard or transaction changes", () => {
+  const order = { left: ["a", "b"], right: [] };
+  const list = (value: GridListOrder, pending = false, canMove?: () => boolean) => (
+    <GridListReorderGroup value={value} pending={pending} canMove={canMove} onChange={() => {}}>
+      <GridList name="left" aria-label="Left">
+        <GridListItem value="a" textValue="A">
+          <GridListMoveButton to="left">Append</GridListMoveButton>
+        </GridListItem>
+      </GridList>
+    </GridListReorderGroup>
+  );
+  const { getByRole, rerender } = setup(list(order));
+  const button = getByRole("button") as HTMLButtonElement;
+  expect(button.disabled).toBe(false);
+  rerender(list({ ...order, left: ["b", "a"] }));
+  expect(button.disabled).toBe(true);
+  rerender(list(order, true));
+  expect(button.getAttribute("aria-disabled")).toBe("true");
+  rerender(list(order, false, () => false));
+  expect(button.disabled).toBe(true);
+  rerender(list(order));
+  expect(button.disabled).toBe(false);
+  expect(button.tabIndex).toBe(-1);
 });

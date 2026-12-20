@@ -331,3 +331,23 @@ it("revalidates identical JSON when the stream settles and when the host changes
   rerender(<GenUI response={JSON.stringify({ type: "Text", text: "bye" })} />);
   expect(container.textContent).toBe("bye");
 });
+
+it("keeps unchanged leaf state and applies changed nested values on a sibling edit", async () => {
+  const answer = (sibling: string, amount: number) =>
+    JSON.stringify({
+      type: "Stack",
+      children: [
+        { type: "TextField", name: "note", label: "Note" },
+        { type: "Table", caption: "Order", columns: ["Item", "Cost"], rows: [["Book", amount]] },
+        { type: "Text", text: sibling },
+      ],
+    });
+  const { rerender, user, getByRole, container } = renderResponse(answer("Starting", 7));
+  const input = getByRole("textbox") as HTMLInputElement;
+  await user.type(input, "keep me");
+  rerender(<GenUI response={answer("Done", 8)} />);
+  expect(document.activeElement).toBe(input);
+  expect(input.value).toBe("keep me");
+  expect(container.textContent).toContain("Done");
+  expect(container.querySelector("td")?.textContent).toBe("8");
+});

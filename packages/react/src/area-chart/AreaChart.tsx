@@ -2,7 +2,7 @@ import { type ComponentProps } from "react";
 import { useWarnOnce } from "../internal/dev.js";
 import { type AsProp } from "../internal/polymorphic.js";
 import { cartesianChartContext } from "../chart/chart-context.js";
-import { ChartFigure } from "../chart/chart-root.js";
+import { ChartFigure, useChartData } from "../chart/chart-root.js";
 import { type CartesianChartValue } from "../chart/chart-shared.js";
 
 export type AreaChartProps = ComponentProps<"figure"> &
@@ -20,7 +20,7 @@ export type AreaChartProps = ComponentProps<"figure"> &
   };
 
 export function AreaChart({
-  values,
+  values: inputValues,
   xLabel,
   yLabel,
   formatX,
@@ -28,6 +28,7 @@ export function AreaChart({
   ref,
   ...props
 }: AreaChartProps) {
+  const values = useChartData(inputValues);
   const warn = useWarnOnce();
   const context = cartesianChartContext(
     warn,

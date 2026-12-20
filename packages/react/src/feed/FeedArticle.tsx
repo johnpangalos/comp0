@@ -1,6 +1,7 @@
-import { useId, useLayoutEffect, useState, type ComponentProps } from "react";
-import { composeRefs } from "@comp0/core";
+import { useId, type ComponentProps } from "react";
+import { useComposedRefs } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
+import { useStoreSelector } from "../internal/value-store.js";
 import { useFeedContext } from "./feed-shared.js";
 
 export type FeedArticleProps = ComponentProps<"article"> & AsProp;
@@ -13,32 +14,30 @@ export type FeedArticleProps = ComponentProps<"article"> & AsProp;
  * so screen readers hear what it is about.
  */
 export function FeedArticle({ as, ref, ...props }: FeedArticleProps) {
-  const feed = useFeedContext("FeedArticle");
+  const { collection, positions, size } = useFeedContext("FeedArticle");
   const key = useId();
-  const [element, setElement] = useState<HTMLElement | null>(null);
-  const { collection } = feed;
 
-  useLayoutEffect(() => {
+  const register = (element: HTMLElement | null) => {
     if (!element) return;
     collection.register({ key, textValue: "", element });
     return () => {
       collection.unregister(key, element);
     };
-  }, [collection, element, key]);
+  };
+  const articleRef = useComposedRefs(register, ref);
 
-  const position = feed.positions.get(key) ?? -1;
-  const setSize = feed.total ?? feed.positions.size;
+  const position = useStoreSelector(positions, (p) => p.get(key));
 
   const Part = partElement(as, "article");
   return (
     <Part
       {...props}
-      ref={composeRefs(ref, setElement)}
+      ref={articleRef}
       // In the tab sequence per the APG feed pattern, so keyboard users can
       // reach articles and the feed's PageUp/PageDown navigation.
       tabIndex={props.tabIndex ?? 0}
-      aria-posinset={props["aria-posinset"] ?? (position >= 0 ? position + 1 : undefined)}
-      aria-setsize={props["aria-setsize"] ?? (position >= 0 ? setSize : undefined)}
+      aria-posinset={props["aria-posinset"] ?? position}
+      aria-setsize={props["aria-setsize"] ?? (position === undefined ? undefined : size)}
     />
   );
 }

@@ -1,3 +1,4 @@
+import { useSelectionState } from "../internal/selection.js";
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { useControllableState } from "@comp0/core";
 import { useWarnOnce } from "../internal/dev.js";
@@ -7,6 +8,7 @@ import {
   clipTime,
   isValidAnnotation,
   VideoReviewContext,
+  VideoReviewTime,
   type VideoReviewAnnotation,
   type VideoReviewEdge,
 } from "./video-review-shared.js";
@@ -62,7 +64,7 @@ export function VideoReview({
     );
     draft = firstFrame;
   }
-  const [selected, setSelected] = useControllableState({ value, defaultValue, onChange });
+  const { selection, change: setSelected } = useSelectionState({ value, defaultValue, onChange });
 
   // The media element connects through a ref callback. Its identity stays stable so
   // updating playback state does not disconnect and reconnect the listeners.
@@ -127,12 +129,12 @@ export function VideoReview({
 
   const Root = rootElement(as);
   return (
-    <VideoReviewContext
-      value={{ duration, time, value: selected, draft, setMedia, seek, capture, select }}
-    >
-      <Root data-comp0="video-review" {...props}>
-        {children}
-      </Root>
-    </VideoReviewContext>
+    <VideoReviewTime value={time}>
+      <VideoReviewContext value={{ duration, selection, draft, setMedia, seek, capture, select }}>
+        <Root data-comp0="video-review" {...props}>
+          {children}
+        </Root>
+      </VideoReviewContext>
+    </VideoReviewTime>
   );
 }

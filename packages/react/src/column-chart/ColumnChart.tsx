@@ -2,7 +2,7 @@ import { type ComponentProps } from "react";
 import { useWarnOnce } from "../internal/dev.js";
 import { type AsProp } from "../internal/polymorphic.js";
 import { categoricalChartContext } from "../chart/chart-context.js";
-import { ChartFigure } from "../chart/chart-root.js";
+import { ChartFigure, useChartData } from "../chart/chart-root.js";
 import { type CategoricalChartValue } from "../chart/chart-shared.js";
 
 export type ColumnChartProps = ComponentProps<"figure"> &
@@ -18,13 +18,14 @@ export type ColumnChartProps = ComponentProps<"figure"> &
   };
 
 export function ColumnChart({
-  values,
+  values: inputValues,
   categoryLabel,
   valueLabel,
   formatValue,
   ref,
   ...props
 }: ColumnChartProps) {
+  const values = useChartData(inputValues);
   const warn = useWarnOnce();
   const context = categoricalChartContext(
     warn,

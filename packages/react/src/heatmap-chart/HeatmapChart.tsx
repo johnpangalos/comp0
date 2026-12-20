@@ -2,7 +2,7 @@ import { type ComponentProps } from "react";
 import { useWarnOnce } from "../internal/dev.js";
 import { type AsProp } from "../internal/polymorphic.js";
 import { heatmapChartContext } from "../chart/chart-context.js";
-import { ChartFigure } from "../chart/chart-root.js";
+import { ChartFigure, useChartData } from "../chart/chart-root.js";
 import { type HeatmapChartValue } from "../chart/chart-shared.js";
 
 export type HeatmapChartProps = ComponentProps<"figure"> &
@@ -15,7 +15,7 @@ export type HeatmapChartProps = ComponentProps<"figure"> &
   };
 
 export function HeatmapChart({
-  values,
+  values: inputValues,
   xLabel,
   yLabel,
   valueLabel,
@@ -23,6 +23,7 @@ export function HeatmapChart({
   ref,
   ...props
 }: HeatmapChartProps) {
+  const values = useChartData(inputValues);
   const warn = useWarnOnce();
   const context = heatmapChartContext(warn, values, xLabel, yLabel, valueLabel, formatValue);
   return <ChartFigure {...props} ref={ref} context={context} />;

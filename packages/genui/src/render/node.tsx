@@ -31,12 +31,37 @@ export function resolveProps(props: Readonly<Record<string, unknown>>): Record<s
   );
 }
 
+// Finished responses can recreate every validated leaf for a one-line edit.
+// Compare plain data within a leaf only. Nested nodes, bindings and expressions
+// have their own identity and must reach their normal render paths.
+function sameData(left: unknown, right: unknown): boolean {
+  if (Object.is(left, right)) return true;
+  if (Array.isArray(left)) {
+    if (!Array.isArray(right) || left.length !== right.length) return false;
+    for (let i = 0; i < left.length; i++) {
+      if (!sameData(left[i], right[i])) return false;
+    }
+    return true;
+  }
+  if (!isPlainObject(left) || !isPlainObject(right)) return false;
+  const keys = Object.keys(left);
+  const next = Object.keys(right);
+  return (
+    keys.length === next.length &&
+    keys.every((key, i) => key === next[i] && sameData(left[key], right[key]))
+  );
+}
+
 type NodeViewProps = { node: ValidNode };
 
 /** Renders one validated component with its catalog entry's facade. */
-export const NodeView = memo(function RenderNode({ node }: NodeViewProps): ReactNode {
-  // A node validated against specs alone has nothing to render with.
-  if (!("component" in node.entry)) return null;
-  const Facade = (node.entry as CatalogEntry).component;
-  return <Facade {...resolveProps(node.props)} />;
-});
+export const NodeView = memo(
+  function RenderNode({ node }: NodeViewProps): ReactNode {
+    // A node validated against specs alone has nothing to render with.
+    if (!("component" in node.entry)) return null;
+    const Facade = (node.entry as CatalogEntry).component;
+    return <Facade {...resolveProps(node.props)} />;
+  },
+  ({ node: a }, { node: b }) =>
+    a === b || (a.key === b.key && a.entry === b.entry && sameData(a.props, b.props)),
+);

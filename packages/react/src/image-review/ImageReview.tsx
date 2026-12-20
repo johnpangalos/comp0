@@ -1,5 +1,5 @@
+import { useSelectionState } from "../internal/selection.js";
 import { type ReactNode } from "react";
-import { useControllableState } from "@comp0/core";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
 import { type ImageReviewAnnotation } from "./image-review-model.js";
 import { ImageReviewContext } from "./image-review-shared.js";
@@ -26,11 +26,11 @@ export function ImageReview({
   onCreate,
   ...props
 }: ImageReviewProps) {
-  const [selected, setSelected] = useControllableState({ value, defaultValue, onChange });
+  const { selection, change: setSelected } = useSelectionState({ value, defaultValue, onChange });
   const Root = rootElement(as);
 
   return (
-    <ImageReviewContext value={{ value: selected, setValue: setSelected, mode, onCreate }}>
+    <ImageReviewContext value={{ selection, setValue: setSelected, mode, onCreate }}>
       <Root data-comp0="image-review" {...props}>
         {children}
       </Root>

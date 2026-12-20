@@ -1,8 +1,9 @@
+import { type Selection } from "../internal/selection.js";
 import { createRequiredContext } from "../internal/context.js";
 import { type ImageReviewAnnotation } from "./image-review-model.js";
 
 type ImageReviewContextValue = {
-  value: string | null;
+  selection: Selection;
   setValue: (value: string) => void;
   mode: ImageReviewAnnotation["kind"] | undefined;
   onCreate: ((annotation: ImageReviewAnnotation) => void) | undefined;

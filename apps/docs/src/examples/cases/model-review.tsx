@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   Button,
   ImageReview,
@@ -45,7 +45,9 @@ export function Example() {
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState<Anchor>();
   const [message, setMessage] = useState("");
-  const model = scene(view);
+  // The draw effect depends on model identity. Rebuilding an unchanged view
+  // costs about 13 ms in a consumer without the React Compiler (PERFORMANCE.md).
+  const model = useMemo(() => scene(view), [view]);
 
   useLayoutEffect(() => {
     if (canvas.current) model.draw(canvas.current);

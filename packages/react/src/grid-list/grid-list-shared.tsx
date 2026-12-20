@@ -1,3 +1,4 @@
+import { type useGridListDrag } from "./grid-list-drag.js";
 import { cloneElement, Fragment, isValidElement, type ElementType, type ReactNode } from "react";
 import { type CollectionItem } from "@comp0/core";
 import { type CollectionSeed } from "../internal/collection-pass.js";
@@ -58,7 +59,6 @@ export type GridListReorderGroupContextValue = {
   source: GridListGroupSource | null;
   target: GridListGroupDropTarget | null;
   focusRequest: GridListFocusRequest | null;
-  movePending: boolean;
   hasList: (name: string) => boolean;
   acknowledgeFocusRequest: (request: GridListFocusRequest) => void;
   registerList: (name: string, element: HTMLElement) => void;
@@ -81,10 +81,18 @@ export type GridListReorderGroupContextValue = {
   commitKeyboardMove: () => void;
   cancelKeyboardMove: () => void;
   moveWithin: (list: string, value: string, delta: -1 | 1) => void;
+};
+
+type MoveControls = {
+  movePending: boolean;
+  hasList: (name: string) => boolean;
   moveTo: (list: string, value: string, targetList: string) => void;
   canMoveTo: (list: string, value: string, targetList: string) => boolean;
   getListLabel: (name: string) => string;
 };
+
+export const [GridListMoveContext, , useOptionalGridListMoveContext] =
+  createRequiredContext<MoveControls>("GridListReorderGroup");
 
 export const [GridListReorderGroupContext, , useOptionalGridListReorderGroupContext] =
   createRequiredContext<GridListReorderGroupContextValue>("GridListReorderGroup");
@@ -110,12 +118,13 @@ export type GridListDndContextValue = {
 };
 
 export const [GridListDndContext, , useOptionalGridListDndContext] =
-  createRequiredContext<GridListDndContextValue>("GridList");
+  createRequiredContext<NonNullable<ReturnType<typeof useGridListDrag>>>("GridList");
 
 export type GridListItemContextValue = {
   value: string;
   label: string;
   listName?: string | undefined;
+  moving: boolean;
   reorderable: boolean;
 };
 

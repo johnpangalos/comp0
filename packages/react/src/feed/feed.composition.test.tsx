@@ -1,4 +1,4 @@
-import { act } from "react";
+import { Profiler, act } from "react";
 import { describe, expect, it } from "vitest";
 import { render, setup } from "../../test/render.js";
 import { Feed, type FeedProps } from "./Feed.js";
@@ -129,4 +129,35 @@ describe("feed composition", () => {
     await user.keyboard("{End}");
     expect(document.activeElement).toBe(articles[1]);
   });
+});
+
+it("leaves existing articles alone for fixed totals and updates positions on keyed reorders", () => {
+  const renders = new Set<string>();
+  const articles = ["one", "two", "three"].map((id) => (
+    <Profiler id={id} key={id} onRender={(key) => renders.add(key)}>
+      <FeedArticle>{id}</FeedArticle>
+    </Profiler>
+  ));
+  const { container, rerender } = setup(
+    <Feed total={20} aria-label="News">
+      {articles.slice(0, 2)}
+    </Feed>,
+  );
+  renders.clear();
+  rerender(
+    <Feed total={20} aria-label="News">
+      {articles}
+    </Feed>,
+  );
+  expect(renders).toEqual(new Set(["three"]));
+  rerender(
+    <Feed total={20} aria-label="News">
+      {[...articles].reverse()}
+    </Feed>,
+  );
+  const items = [...container.querySelectorAll("article")];
+  expect(items.map((item) => item.getAttribute("aria-posinset"))).toEqual(["1", "2", "3"]);
+  rerender(<Feed aria-label="News">{articles.slice(1)}</Feed>);
+  expect(items[0]!.getAttribute("aria-setsize")).toBe("2");
+  expect(items[0]!.getAttribute("aria-posinset")).toBe("2");
 });

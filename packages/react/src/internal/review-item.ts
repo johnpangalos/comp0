@@ -5,8 +5,7 @@ import { disabledProps } from "./disabled.js";
 export type ReviewItemOptions<TElement extends HTMLElement> = {
   /** Value of the item this part represents. */
   value: string;
-  /** Value of the review's selected item, or null for none. */
-  selected: string | null;
+  selected: boolean;
   select: (value: string) => void;
   disabled?: boolean | undefined;
   /** The part's `as` prop: anything but a plain button is not natively disableable. */
@@ -33,11 +32,10 @@ export function reviewItemProps<TElement extends HTMLElement>({
   onKeyDown,
 }: ReviewItemOptions<TElement>) {
   const native = as === undefined || as === "button";
-  const isSelected = selected === value;
   return {
     type: native ? (type ?? "button") : undefined,
-    "aria-pressed": isSelected,
-    "data-selected": dataAttr(isSelected),
+    "aria-pressed": selected,
+    "data-selected": dataAttr(selected),
     "data-value": value,
     ...disabledProps<TElement>(disabled, {
       native,

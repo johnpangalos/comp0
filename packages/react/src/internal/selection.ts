@@ -5,14 +5,15 @@ import { createValueStore, useOptionalStoreSelector, type ValueStore } from "./v
 
 export type Selection = ValueStore<ReadonlySet<string>>;
 
-function selectionKeys(value: string | string[]): ReadonlySet<string> {
+function selectionKeys(value: string | string[] | null): ReadonlySet<string> {
+  if (value === null) return new Set();
   if (Array.isArray(value)) return new Set(value);
   return new Set([value]);
 }
 
 // Keep uncontrolled writes synchronous with the event. A controlled proposal must never
 // leak into the committed store, even if a concurrent render is interrupted or rejected.
-export function useSelectionState<T extends string | string[]>(
+export function useSelectionState<T extends string | string[] | null>(
   options: ControllableStateOptions<T>,
 ) {
   const [initial] = useState(options.defaultValue);

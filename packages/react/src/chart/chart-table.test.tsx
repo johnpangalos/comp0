@@ -1,5 +1,5 @@
-import { type ReactElement } from "react";
-import { describe, expect, it } from "vitest";
+import { Profiler, type ReactElement } from "react";
+import { describe, expect, it, vi } from "vitest";
 import { render } from "../../test/render.js";
 import { AreaChart } from "../area-chart/AreaChart.js";
 import { BarChart } from "../bar-chart/BarChart.js";
@@ -427,4 +427,35 @@ describe("ChartTable default content", () => {
     expect(container.querySelector("section[data-comp0='chart']")).not.toBeNull();
     expect(container.querySelector("h2[data-comp0='chart-title']")).not.toBeNull();
   });
+});
+
+it("skips copied values and updates for order, edits, labels and formatters", () => {
+  const renders = vi.fn();
+  const table = (
+    <Profiler id="table" onRender={renders}>
+      <ChartTable />
+    </Profiler>
+  );
+  const chart = (
+    values: readonly { label: string; value: number }[],
+    label = "Amount",
+    formatValue = String as (n: number) => string,
+  ) => (
+    <BarChart values={values} categoryLabel="Place" valueLabel={label} formatValue={formatValue}>
+      {table}
+    </BarChart>
+  );
+  const { container, rerender } = render(chart(categories));
+  renders.mockClear();
+  rerender(chart([...categories]));
+  expect(renders).not.toHaveBeenCalled();
+  rerender(chart([...categories].reverse()));
+  expect(container.querySelector("tbody th")?.textContent).toBe("South");
+  const next = [{ label: "South", value: 7 }, categories[0]];
+  rerender(chart(next));
+  expect(container.querySelector("td")?.textContent).toBe("7");
+  rerender(chart(next, "Sales"));
+  expect(container.querySelector("thead")?.textContent).toContain("Sales");
+  rerender(chart(next, "Sales", (n) => n + " units"));
+  expect(container.querySelector("td")?.textContent).toBe("7 units");
 });

@@ -2,7 +2,7 @@ import { type ComponentProps } from "react";
 import { useWarnOnce } from "../internal/dev.js";
 import { type AsProp } from "../internal/polymorphic.js";
 import { histogramChartContext } from "../chart/chart-context.js";
-import { ChartFigure } from "../chart/chart-root.js";
+import { ChartFigure, useChartData } from "../chart/chart-root.js";
 
 export type HistogramChartProps = ComponentProps<"figure"> &
   AsProp & {
@@ -17,13 +17,14 @@ export type HistogramChartProps = ComponentProps<"figure"> &
   };
 
 export function HistogramChart({
-  values,
+  values: inputValues,
   valueLabel,
   frequencyLabel,
   formatValue,
   ref,
   ...props
 }: HistogramChartProps) {
+  const values = useChartData(inputValues);
   const warn = useWarnOnce();
   const context = histogramChartContext(warn, values, valueLabel, frequencyLabel, formatValue);
   return <ChartFigure {...props} ref={ref} context={context} />;
