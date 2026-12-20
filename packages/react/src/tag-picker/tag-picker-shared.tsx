@@ -2,7 +2,7 @@ import { type RefObject } from "react";
 import { createRequiredContext } from "../internal/context.js";
 
 export type TagPickerContextValue = {
-  value: readonly string[];
+  selected: ReadonlySet<string>;
   disabled: boolean;
   form: string | undefined;
   inputRef: RefObject<HTMLInputElement | null>;

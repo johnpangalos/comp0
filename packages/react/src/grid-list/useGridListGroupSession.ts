@@ -6,6 +6,7 @@ import {
   destinationValues,
   getMoveProposal,
   keyboardCandidates,
+  proposalAtPosition,
   targetAtPosition,
   type MoveProposal,
 } from "./grid-list-group-order.js";
@@ -111,6 +112,8 @@ export function useGridListGroupSession(options: {
     },
     retargetKeyboardMove(direction: "up" | "down" | "left" | "right") {
       if (!source || transaction.locked()) return;
+      const sourceIndex = order[source.list]?.indexOf(source.value) ?? -1;
+      if (sourceIndex < 0) return;
       const candidates = keyboardCandidates(
         order,
         source,
@@ -118,24 +121,19 @@ export function useGridListGroupSession(options: {
         direction,
       );
       for (const candidate of candidates) {
-        const candidateTarget = targetAtPosition(
-          order,
-          candidate.list,
-          candidate.position,
-          source.value,
-        );
-        const proposal = getMoveProposal(order, source, candidateTarget);
-        if (!proposal) {
-          // Only the row's own slot produces no change; landing there withdraws
-          // the pending move instead of skipping past it.
-          if (candidate.list !== source.list) continue;
+        const { list, position } = candidate;
+        if (!order[list]) continue;
+        // Returning to the original slot withdraws the preview.
+        if (list === source.list && position === sourceIndex) {
           setTarget(null);
-          announcePosition(source, candidate.list, candidate.position);
-          return;
+        } else {
+          if (canMove) {
+            const proposal = proposalAtPosition(order, source, sourceIndex, candidate);
+            if (!proposal || !canMove(proposal.next, proposal.move)) continue;
+          }
+          setTarget(targetAtPosition(order, list, position, source.value));
         }
-        if (canMove && !canMove(proposal.next, proposal.move)) continue;
-        setTarget(candidateTarget);
-        announcePosition(source, candidate.list, candidate.position);
+        announcePosition(source, list, position);
         return;
       }
       announce(gridListMessages.blocked(source.label));

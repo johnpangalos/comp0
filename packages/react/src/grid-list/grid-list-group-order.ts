@@ -74,16 +74,30 @@ export function getMoveProposal(
   const sourceIndex = sourceValues.indexOf(source.value);
   if (sourceIndex < 0) return null;
 
+  const same = source.list === target.list;
+  let position = targetValues.length;
+  if (target.value !== null) {
+    if (target.value === source.value) return null;
+    position = targetValues.indexOf(target.value);
+    if (position < 0) return null;
+    if (target.edge === "after") position++;
+  }
+  if (same && position > sourceIndex) position--;
+  return proposalAtPosition(order, source, sourceIndex, { list: target.list, position });
+}
+
+// Keyboard candidates already identify a slot after removing the source.
+// Keep a fresh snapshot for every guard, without searching for either row again.
+export function proposalAtPosition(
+  order: GridListOrder,
+  source: Pick<GridListGroupSource, "list" | "value">,
+  sourceIndex: number,
+  { list, position: targetIndex }: ListPosition,
+): MoveProposal | null {
+  if (source.list === list && targetIndex === sourceIndex) return null;
   const next = cloneOrder(order);
   next[source.list]!.splice(sourceIndex, 1);
-  const destination = next[target.list]!;
-  let targetIndex = destination.length;
-  if (target.value !== null) {
-    const anchorIndex = destination.indexOf(target.value);
-    if (anchorIndex < 0) return null;
-    targetIndex = target.edge === "before" ? anchorIndex : anchorIndex + 1;
-  }
-  if (source.list === target.list && targetIndex === sourceIndex) return null;
+  const destination = next[list]!;
   const before = destination[targetIndex] ?? null;
   destination.splice(targetIndex, 0, source.value);
 
@@ -92,7 +106,7 @@ export function getMoveProposal(
     move: {
       value: source.value,
       from: { list: source.list, index: sourceIndex },
-      to: { list: target.list, index: targetIndex },
+      to: { list, index: targetIndex },
       before,
     },
   };

@@ -1,5 +1,5 @@
 import { type ComponentProps, type FocusEvent, type KeyboardEvent } from "react";
-import { composeRefs } from "@comp0/core";
+import { useComposedRefs } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { useRovingControls } from "../internal/roving-controls.js";
 
@@ -25,11 +25,12 @@ export function Toolbar({
 }: ToolbarProps) {
   const roving = useRovingControls<HTMLDivElement>(orientation);
 
+  const composedRef = useComposedRefs(ref, roving.containerRef);
   const Part = partElement(as, "div");
   return (
     <Part
       {...props}
-      ref={composeRefs(ref, roving.containerRef)}
+      ref={composedRef}
       role="toolbar"
       aria-orientation={orientation}
       data-orientation={orientation}

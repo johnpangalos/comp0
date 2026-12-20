@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type FocusEvent, type KeyboardEvent } from "react";
-import { useCollectionNavigation } from "@comp0/core";
+import { getRovingFocusTarget } from "@comp0/core";
 import { focusableWithin } from "./focusable.js";
 import { writingDirection } from "./writing-direction.js";
 
@@ -13,11 +13,62 @@ function rovingControlCandidates(container: HTMLElement) {
   });
 }
 
-/** A container's enabled roving controls: visible focusables outside nested composites. */
-function rovingControls(container: HTMLElement) {
-  return rovingControlCandidates(container).filter(
-    (element) => !element.closest('[aria-disabled="true"]'),
-  );
+function setTabIndex(control: HTMLElement, value: number) {
+  if (control.tabIndex !== value || !control.hasAttribute("tabindex")) control.tabIndex = value;
+}
+
+// Consumer children can change without rendering the toolbar. Cache only the
+// candidates. Their DOM tabIndex remains the source of truth for the stop.
+function watchControls(container: HTMLElement) {
+  let controls: HTMLElement[] = [];
+  let items: { key: string }[] = [];
+  const observer = new MutationObserver(refresh);
+  function refresh(records: MutationRecord[]) {
+    const previous = new Set(controls);
+    for (const record of records) {
+      if (record.attributeName === "tabindex") previous.delete(record.target as HTMLElement);
+    }
+    controls = [];
+    for (const control of rovingControlCandidates(container)) {
+      if (control.closest('[aria-disabled="true"]')) setTabIndex(control, -1);
+      else controls.push(control);
+    }
+    items = controls.map((_, index) => ({ key: String(index) }));
+    const focused = container.ownerDocument.activeElement;
+    const stop =
+      controls.find((control) => control === focused) ??
+      controls.find((control) => previous.has(control) && control.tabIndex === 0) ??
+      controls[0];
+    for (const control of controls) setTabIndex(control, control === stop ? 0 : -1);
+    observer.takeRecords();
+  }
+
+  refresh([]);
+  observer.observe(container, {
+    subtree: true,
+    childList: true,
+    attributeFilter: ["hidden", "disabled", "aria-disabled", "href", "role", "tabindex"],
+  });
+  // Surrounding panels and fieldsets can hide or disable the entire group.
+  for (let parent = container.parentElement; parent; parent = parent.parentElement) {
+    observer.observe(parent, { attributeFilter: ["hidden", "disabled", "aria-disabled"] });
+  }
+  return {
+    disconnect: () => observer.disconnect(),
+    read() {
+      // A child may have changed just before a synchronous focus or key event.
+      const records = observer.takeRecords();
+      if (records.length) refresh(records);
+      return { controls, items };
+    },
+    focus(control: HTMLElement) {
+      if (control.tabIndex === 0) return;
+      const previous = controls.find((item) => item.tabIndex === 0);
+      if (previous) setTabIndex(previous, -1);
+      setTabIndex(control, 0);
+      observer.takeRecords();
+    },
+  };
 }
 
 /**
@@ -30,61 +81,41 @@ function rovingControls(container: HTMLElement) {
 export function useRovingControls<T extends HTMLElement = HTMLElement>(
   orientation: "horizontal" | "vertical",
 ) {
-  const containerRef = useRef<T | null>(null);
-  const navigate = useCollectionNavigation();
-  const activeControlRef = useRef<HTMLElement | null>(null);
-
-  const syncTabStops = (container: HTMLElement, next?: HTMLElement) => {
-    for (const control of rovingControlCandidates(container)) {
-      if (control.closest('[aria-disabled="true"]')) control.tabIndex = -1;
-    }
-    const controls = rovingControls(container);
-    let active: HTMLElement | null = next ?? activeControlRef.current;
-    if (!active || !controls.includes(active)) active = controls[0] ?? null;
-    activeControlRef.current = active;
-    for (const control of controls) {
-      let tabIndex = -1;
-      if (control === active) tabIndex = 0;
-      control.tabIndex = tabIndex;
-    }
+  const watched = useRef<ReturnType<typeof watchControls> | null>(null);
+  const containerRef = (container: T | null) => {
+    watched.current?.disconnect();
+    watched.current = container ? watchControls(container) : null;
   };
-
-  // Keep exactly one tab stop as controls mount, unmount, or change state.
   useLayoutEffect(() => {
-    if (containerRef.current) syncTabStops(containerRef.current);
+    watched.current?.read();
   });
 
   const onFocus = (event: FocusEvent<HTMLElement>) => {
-    const target = event.target instanceof HTMLElement ? event.target : null;
-    if (!target || target === event.currentTarget) return;
-    const control = rovingControls(event.currentTarget).find(
-      (element) => element === target || element.contains(target),
-    );
-    if (control && control !== activeControlRef.current) {
-      syncTabStops(event.currentTarget, control);
-    }
+    const target = event.target;
+    const state = watched.current;
+    if (!state || !(target instanceof HTMLElement) || target === event.currentTarget) return;
+    const control = state
+      .read()
+      .controls.find((element) => element === target || element.contains(target));
+    if (control) state.focus(control);
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     const target = event.target instanceof HTMLElement ? event.target : null;
-    if (!target) return;
+    if (!target || !watched.current) return;
+    if (event.key !== "Home" && event.key !== "End" && !event.key.startsWith("Arrow")) return;
     // Nested composites own their arrow, Home, and End keys.
     const composite = target.closest(NESTED_COMPOSITE_SELECTOR);
     if (composite && event.currentTarget.contains(composite)) return;
-    const controls = rovingControls(event.currentTarget);
+    const { controls, items } = watched.current.read();
     const currentIndex = controls.findIndex(
       (element) => element === target || element.contains(target),
     );
     if (currentIndex === -1) return;
-    const items = controls.map((control, index) => ({
-      key: String(index),
-      textValue: control.textContent ?? "",
-    }));
     // APG: arrows may stop at the ends, so no looping, and a toolbar has no typeahead.
-    const targetKey = navigate(event.key, items, String(currentIndex), {
+    const targetKey = getRovingFocusTarget(items, String(currentIndex), event.key, {
       orientation,
       dir: writingDirection(event.currentTarget),
-      typeahead: false,
     });
     if (targetKey === undefined) return;
     event.preventDefault();

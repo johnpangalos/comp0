@@ -8,6 +8,7 @@ import {
   keyboardCandidates,
   labelsMatch,
   ordersMatch,
+  proposalAtPosition,
   resolveListLabel,
   targetAtPosition,
 } from "./grid-list-group-order.js";
@@ -132,4 +133,21 @@ describe("list labels", () => {
     expect(resolveListLabel("x", element("c"))).toBe("x");
     expect(resolveListLabel("x", undefined)).toBe("x");
   });
+});
+
+it("keeps every keyboard proposal independent and equivalent to its pointer target", () => {
+  const row = source("todo", "b");
+  for (const [list, values] of Object.entries(order)) {
+    const slots = values.filter((value) => value !== row.value);
+    for (let position = 0; position <= slots.length; position++) {
+      const target = targetAtPosition(order, list, position, row.value);
+      const proposal = proposalAtPosition(order, row, 1, { list, position });
+      expect(proposal).toEqual(getMoveProposal(order, row, target));
+      if (!proposal) continue;
+      expect(proposal.next[list]?.[position]).toBe(row.value);
+      expect(proposal.move.before).toBe(slots[position] ?? null);
+      expect(proposal.next.todo).not.toBe(order.todo);
+      expect(proposal.next.done).not.toBe(order.done);
+    }
+  }
 });

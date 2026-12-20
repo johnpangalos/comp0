@@ -50,11 +50,18 @@ export function selectionAnchor(content: HTMLElement, selection: Selection) {
   return createTextAnchor(content.textContent ?? "", start, start + selected.toString().length);
 }
 
+type Hits = Map<string, number | null>;
+type ContextIndex = { full: Hits; left: Hits; right: Hits };
+
+function record(hits: Hits, phrase: string, at: number) {
+  hits.set(phrase, hits.has(phrase) ? null : at);
+}
+
 // Index a shifted quote only on its second lookup, and only for this passage.
 // A complete context beats every partial match. Two identical contexts tie.
 function contextLookup(text: string) {
   const seen = new Set<string>();
-  const indexes = new Map<string, Map<string, number | null>>();
+  const indexes = new Map<string, ContextIndex>();
   // Bound both the number and size of retained phrases for arbitrary input.
   let remaining = 16384;
   return ({ exact, prefix, suffix }: TextReviewAnchor) => {
@@ -67,19 +74,29 @@ function contextLookup(text: string) {
         if (seen.size < 1024) seen.add(exact);
         return undefined;
       }
-      hits = new Map();
+      hits = { full: new Map(), left: new Map(), right: new Map() };
       for (let at = text.indexOf(exact); at >= 0; at = text.indexOf(exact, at + 1)) {
-        const end = at + exact.length + contextLength;
-        if (at < contextLength || end > text.length) continue;
+        const end = at + exact.length;
         // A partial index cannot establish uniqueness. Fall back to the full scan.
         if (!remaining) return undefined;
         remaining--;
-        const phrase = text.slice(at - contextLength, end);
-        hits.set(phrase, hits.has(phrase) ? null : at);
+        // Even a quote at the edge can win on its one remaining side.
+        if (at >= contextLength) record(hits.left, text.slice(at - contextLength, at), at);
+        if (end + contextLength <= text.length)
+          record(hits.right, text.slice(end, end + contextLength), at);
+        if (at >= contextLength && end + contextLength <= text.length)
+          record(hits.full, text.slice(at - contextLength, end + contextLength), at);
       }
       indexes.set(exact, hits);
     }
-    return hits.get(prefix + exact + suffix);
+    const full = hits.full.get(prefix + exact + suffix);
+    if (full !== undefined) return full;
+    // Equal-length sides score equally. Without a full match, hits on
+    // both sides necessarily refer to different occurrences.
+    const left = hits.left.get(prefix);
+    const right = hits.right.get(suffix);
+    if (left !== undefined && right !== undefined) return null;
+    return left ?? right ?? null;
   };
 }
 

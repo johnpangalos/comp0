@@ -45,3 +45,12 @@ describe("feed escape targets", () => {
     expect(firstFocusableBefore(feed.querySelector("#feed")!)).toBeNull();
   });
 });
+
+it("walks out of wrappers and skips the feed subtree inside a shadow root", () => {
+  const root = mount("").attachShadow({ mode: "open" });
+  root.innerHTML =
+    '<section><button id="before"></button></section><main><div id="feed"><button></button></div></main><aside><button disabled tabindex="0"></button><a href="#" id="after"></a></aside>';
+  const feed = root.querySelector<HTMLElement>("#feed")!;
+  expect(firstFocusableAfter(feed)?.id).toBe("after");
+  expect(firstFocusableBefore(feed)?.id).toBe("before");
+});

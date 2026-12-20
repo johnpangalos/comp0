@@ -226,3 +226,59 @@ describe("toggle button group selection", () => {
     expect(button.getAttribute("aria-pressed")).toBe("false");
   });
 });
+
+it("reuses unchanged controls and repairs the stop as consumer content changes", async () => {
+  const { toolbar, buttons, user } = renderToolbar();
+  const scan = vi.spyOn(toolbar, "querySelectorAll");
+  try {
+    act(() => buttons[0]!.focus());
+    await user.keyboard("{End}{Home}{ArrowRight}");
+    expect(document.activeElement).toBe(buttons[2]);
+    expect(scan).not.toHaveBeenCalled();
+  } finally {
+    scan.mockRestore();
+  }
+  const inserted = document.createElement("button");
+  inserted.tabIndex = 0;
+  toolbar.prepend(inserted);
+  await Promise.resolve();
+  expect(inserted.tabIndex).toBe(-1);
+  expect(buttons[2]!.tabIndex).toBe(0);
+  buttons[3]!.hidden = true;
+  buttons[1]!.disabled = false;
+  act(() => buttons[1]!.focus());
+  expect(buttons[1]!.tabIndex).toBe(0);
+  expect(buttons[2]!.tabIndex).toBe(-1);
+  await user.keyboard("{End}");
+  expect(document.activeElement).toBe(buttons[2]);
+  buttons[2]!.setAttribute("aria-disabled", "true");
+  await Promise.resolve();
+  expect(buttons[2]!.tabIndex).toBe(-1);
+  expect(inserted.tabIndex).toBe(0);
+});
+
+it("keeps the stop when an outside ref changes and recovers after a panel opens", async () => {
+  const ui = () => (
+    <div>
+      <Toolbar aria-label="Actions" ref={() => {}}>
+        <button>One</button>
+        <button>Two</button>
+      </Toolbar>
+    </div>
+  );
+  const { container, rerender, user } = setup(ui());
+  const [one, two] = container.querySelectorAll("button");
+  act(() => one!.focus());
+  await user.keyboard("{End}");
+  act(() => two!.blur());
+  rerender(ui());
+  expect(two!.tabIndex).toBe(0);
+  const panel = container.firstElementChild!;
+  panel.setAttribute("aria-disabled", "true");
+  await Promise.resolve();
+  expect(two!.tabIndex).toBe(-1);
+  panel.removeAttribute("aria-disabled");
+  await Promise.resolve();
+  expect(one!.tabIndex).toBe(0);
+  expect(two!.tabIndex).toBe(-1);
+});

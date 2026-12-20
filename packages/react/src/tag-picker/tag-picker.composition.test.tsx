@@ -283,3 +283,25 @@ it("remembers a renamed option after results disappear without rendering the pic
   await user.click(getByRole("button", { name: "Remove" }));
   expect(container.querySelector("[aria-live]")?.textContent).toBe("Removed Renamed.");
 });
+
+it("hides exactly the new selection when replacing a controlled set of tags", () => {
+  const values = Array.from({ length: 100 }, (_, i) => String(i));
+  const options = values.map((value) => (
+    <TagPickerOption key={value} value={value}>
+      {value}
+    </TagPickerOption>
+  ));
+  const ui = (value: string[]) => (
+    <TagPicker value={value}>
+      <ListBox aria-label="Tags">{options}</ListBox>
+    </TagPicker>
+  );
+  const { container, rerender } = setup(ui(values.slice(1)));
+  const visible = () =>
+    Array.from(container.querySelectorAll('[role="option"]'), (node) => node.textContent);
+  expect(visible()).toEqual(["0"]);
+  rerender(ui(values.slice(0, -1)));
+  expect(visible()).toEqual(["99"]);
+  rerender(ui([]));
+  expect(visible()).toEqual(values);
+});

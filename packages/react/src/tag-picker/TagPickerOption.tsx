@@ -22,7 +22,7 @@ export function TagPickerOption({
     registerOptionLabel(value, label);
   }, [label, registerOptionLabel, value]);
 
-  if (tagPicker.value.includes(value)) return null;
+  if (tagPicker.selected.has(value)) return null;
 
   return (
     <ListBoxOption

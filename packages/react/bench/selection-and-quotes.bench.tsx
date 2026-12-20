@@ -81,7 +81,16 @@ function sample(size: number) {
   expect(CSS.highlights.get("comp0-text-review")?.size).toBe(size);
   review.unmount();
 
-  return { gridMount, select, treeMount, expand, unchanged, quotes };
+  const edited = mountMeasured();
+  const partial = edited.render(
+    <TextReview annotations={annotations}>
+      <TextReviewPassage>New header. {text.replaceAll("budget", "funding")}</TextReviewPassage>
+    </TextReview>,
+  );
+  expect(CSS.highlights.get("comp0-text-review")?.size).toBe(size);
+  edited.unmount();
+
+  return { gridMount, select, treeMount, expand, unchanged, quotes, partial };
 }
 
 it("measures selection, expansion and shifted quotes", { timeout: 120_000 }, () => {

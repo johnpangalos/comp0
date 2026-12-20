@@ -53,13 +53,17 @@ export function sortByDocumentPosition<TItem extends { element: Element | null }
 
 // After a keyed shuffle, index a flat list in one sibling walk. Bound the walk
 // by the number of entries so a small collection in a long document stays cheap.
-function orderSiblings<TItem extends CollectionItem<Element>>(items: TItem[]) {
-  const parent = items[0]?.element?.parentNode;
+function orderSiblings<TItem extends CollectionItem<Element>>(
+  items: TItem[],
+  nodeFor: (item: TItem) => Element | null | undefined,
+) {
+  const parent = items[0] && nodeFor(items[0])?.parentNode;
   if (!parent) return;
   const byElement = new Map<Element, TItem>();
   for (const item of items) {
-    if (item.element?.parentNode !== parent) return;
-    byElement.set(item.element, item);
+    const node = nodeFor(item);
+    if (node?.parentNode !== parent) return;
+    byElement.set(node, item);
   }
   if (byElement.size !== items.length) return;
   const ordered: TItem[] = [];
@@ -131,8 +135,14 @@ export function createCollection<
       // Registration usually follows DOM order. Check forward before sorting, since
       // comparing each sibling to its predecessor can walk the whole prefix in Chromium.
       sorted ??= [...registry.values()];
-      if (!inDocumentOrder(sorted))
-        sorted = orderSiblings(sorted) ?? sortByDocumentPosition(sorted);
+      if (!inDocumentOrder(sorted)) {
+        // One wrapper per item preserves order too. Shared wrappers fail the
+        // uniqueness check and use the general document sort.
+        sorted =
+          orderSiblings(sorted, (item) => item.element) ??
+          orderSiblings(sorted, (item) => item.element?.parentElement) ??
+          sortByDocumentPosition(sorted);
+      }
       return sorted;
     },
     enabledItems() {

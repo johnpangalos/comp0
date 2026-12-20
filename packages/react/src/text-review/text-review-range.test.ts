@@ -43,3 +43,21 @@ it("does not mistake a truncated context index for a unique match", () => {
   expect(resolve(anchor)).toBeNull();
   expect(resolve(anchor)).toBeNull();
 });
+
+it("scores one-sided matches at either boundary and rejects equal scores", () => {
+  const a = "a".repeat(32),
+    b = "b".repeat(32),
+    c = "c".repeat(32);
+  const text = "word" + a + b + "word" + b + c + "word";
+  const content = document.createElement("div");
+  content.textContent = text;
+  const resolve = textRangeResolver(content, text);
+  const at = (prefix: string, suffix: string) =>
+    resolve({ prefix, suffix, start: -1, end: 3, exact: "word" })?.startOffset;
+  expect(at(b, b)).toBe(68);
+  expect(at(a, a)).toBe(0);
+  expect(at(c, c)).toBe(136);
+  expect(at(c, a)).toBeUndefined();
+  expect(at(a, c)).toBeUndefined();
+  expect(at(b, c)).toBe(68);
+});

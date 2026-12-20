@@ -181,3 +181,30 @@ describe("useCollectionNavigation", () => {
     }
   });
 });
+
+it("walks sibling wrappers once and falls back when a wrapper has multiple items", () => {
+  const rows = elements(40);
+  const collection = createCollection();
+  for (const [index, row] of rows.entries()) {
+    const element = document.createElement("span");
+    row.append(element);
+    collection.register({ element, key: String(index), textValue: "" });
+  }
+  collection.items();
+  document.body.append(...rows.slice().reverse());
+  const compare = vi.spyOn(Node.prototype, "compareDocumentPosition");
+  try {
+    const ordered = collection.items();
+    expect(compare.mock.calls.length).toBeLessThanOrEqual(1);
+    expect(ordered.map((item) => item.element?.parentElement)).toEqual(rows.slice().reverse());
+  } finally {
+    compare.mockRestore();
+  }
+  rows[0]!.prepend(rows[39]!.firstElementChild!);
+  expect(
+    collection
+      .items()
+      .slice(-2)
+      .map((item) => item.key),
+  ).toEqual(["39", "0"]);
+});

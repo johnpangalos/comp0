@@ -425,3 +425,21 @@ Feed samples append twelve articles with stable earlier children, averaging the 
 Standalone mount measurements check one tab stop and all handles before any input. A separate 25-pair comparison with next.34 took 37.4 and 31.2 ms respectively. The board uses column keys as accessible names. Stable registration callbacks keep label changes separate from row registration. An immediately accepted move skips a transient disabled state on every move button. The full drag includes the start, twelve previews and the accepted reorder. Small individual steps varied in both directions. Starting a 500-row drag rose from 0.7 to 1.0 ms.
 
 In the diagnostics editor example, an unrelated parent update with the consumer compiler disabled took 0.465 and 0.010 ms across seven pairs. With compilation enabled both medians were at most 0.015 ms. These measurements exclude typing and syntax changes.
+
+## 0.1.0-next.37
+
+Run `pnpm bench keyboard-and-results selection-and-quotes` to compare these interactions. The table shows median wall time in milliseconds over five samples after warm-up, with 500 items in development Chromium on a shared machine.
+
+| Operation                                                        | next.36 | next.37 |
+| ---------------------------------------------------------------- | ------: | ------: |
+| Mount TextReview after changing one side of every repeated quote |    41.1 |     2.7 |
+| Mount TextReview after adding a header alone                     |     3.0 |     3.3 |
+| Move through ten Toolbar controls                                |    25.3 |     1.2 |
+| Jump past a Feed with Ctrl+End                                   |     0.8 |     0.4 |
+| Reverse individually wrapped Feed articles                       |     4.6 |     4.3 |
+| Replace one of 499 selected tags in TagPicker                    |     5.4 |     3.0 |
+| Try a GridList move when all destinations are blocked            |     6.6 |     0.8 |
+
+TextReview indexes both sides of repeated quotes independently, preserving ties. Toolbar and SplitButton reuse the list of eligible controls until the DOM changes. Feed walks outward from its boundary, and collection ordering can walk sibling wrappers when each contains one registered item. TagPicker shares its duplicate check with the options. GridList uses the slot supplied by keyboard navigation and still supplies a separate proposed order for every restriction callback.
+
+The workload matters. Already matching quotes need little work, and reversing rows takes fewer comparisons than a random shuffle. A move accepted on the first attempt avoids the repeated searches that dominate the blocked case. Small changes near the timer resolution are inconclusive.

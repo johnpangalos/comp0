@@ -1,6 +1,6 @@
 {
   "name": "@comp0/core",
-  "version": "0.1.0-next.36",
+  "version": "0.1.0-next.37",
   "description": "React behavior hooks and DOM utilities for accessible headless interfaces.",
   "keywords": [
     "accessibility",

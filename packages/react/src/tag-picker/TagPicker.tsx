@@ -9,7 +9,7 @@ import { TagGroup } from "../tag-group/TagGroup.js";
 import { TagPickerContext } from "./tag-picker-shared.js";
 import { VisuallyHidden } from "../visually-hidden/VisuallyHidden.js";
 
-function assertUniqueValues(values: string[], prop: "value" | "defaultValue") {
+function uniqueValues(values: string[], prop: "value" | "defaultValue") {
   const encountered = new Set<string>();
   for (const value of values) {
     if (encountered.has(value)) {
@@ -19,6 +19,7 @@ function assertUniqueValues(values: string[], prop: "value" | "defaultValue") {
     }
     encountered.add(value);
   }
+  return encountered;
 }
 
 /** The picker's current state and actions, passed to function children. */
@@ -66,8 +67,6 @@ export function TagPicker({
   ...props
 }: TagPickerProps) {
   const initialValue = defaultValue ?? [];
-  if (value !== undefined) assertUniqueValues(value, "value");
-  assertUniqueValues(initialValue, "defaultValue");
   const inputRef = useRef<HTMLInputElement>(null);
   // Only actions read labels. Keep names after unmount without copying all
   // earlier entries or re-rendering the picker when results arrive.
@@ -85,6 +84,9 @@ export function TagPicker({
     defaultValue: initialValue,
     onChange,
   });
+  // Share the duplicate check's index with every option, including controlled updates.
+  const selected = uniqueValues(selectedValues, value === undefined ? "defaultValue" : "value");
+  if (defaultValue && defaultValue !== selectedValues) uniqueValues(defaultValue, "defaultValue");
   const [queryValue, setQuery, queryState] = useControllableState({
     value: inputValue,
     defaultValue: defaultInputValue ?? "",
@@ -101,7 +103,7 @@ export function TagPicker({
 
   const addOption = (tagValue: string, label: string) => {
     if (resolvedDisabled) return;
-    if (selectedValues.includes(tagValue)) {
+    if (selected.has(tagValue)) {
       setAnnouncement(`${label} is already selected.`);
       return;
     }
@@ -120,7 +122,7 @@ export function TagPicker({
   const add = (tagValue: string) => addOption(tagValue, labelFor(tagValue));
 
   const remove = (tagValue: string) => {
-    if (resolvedDisabled || !selectedValues.includes(tagValue)) return;
+    if (resolvedDisabled || !selected.has(tagValue)) return;
     setPendingAction({
       kind: "remove",
       value: tagValue,
@@ -133,7 +135,7 @@ export function TagPicker({
 
   useLayoutEffect(() => {
     if (!pendingAction) return;
-    const included = selectedValues.includes(pendingAction.value);
+    const included = selected.has(pendingAction.value);
     const input = inputRef.current;
     const active = input?.ownerDocument.activeElement ?? null;
     const mayRestore =
@@ -152,7 +154,7 @@ export function TagPicker({
       if (selectedValues.length === 0 && mayRestore) input.focus();
     }
     setPendingAction(null);
-  }, [pendingAction, selectedValues, setQuery, queryValue, busy]);
+  }, [pendingAction, selected, selectedValues, setQuery, queryValue, busy]);
 
   useFormReset({
     controlRef: inputRef,
@@ -187,7 +189,7 @@ export function TagPicker({
       >
         <TagPickerContext
           value={{
-            value: selectedValues,
+            selected,
             disabled: resolvedDisabled,
             form,
             inputRef,

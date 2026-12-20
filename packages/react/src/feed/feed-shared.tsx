@@ -8,29 +8,38 @@ export type Article = CollectionItem & {
 
 export const [FeedContext, useFeedContext] = createRequiredContext<Collection<Article>>("Feed");
 
-/** Visible focusable elements in the document outside the feed itself. */
-function focusablesOutside(feed: HTMLElement) {
-  return [...feed.ownerDocument.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)].filter(
-    (element) => {
-      if (feed.contains(element)) return false;
-      if (element.closest("[hidden]")) return false;
-      return element.tabIndex >= 0;
-    },
-  );
+// Start at the feed boundary so jumping over a long feed never visits its articles.
+function outside(feed: HTMLElement, forward: boolean) {
+  const root = feed.getRootNode();
+  if (root === feed) return null;
+  const walker = feed.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
+  walker.currentNode = feed;
+  let node: Node | null;
+  if (forward) {
+    while (!walker.nextSibling()) {
+      if (!walker.parentNode()) return null;
+    }
+    node = walker.currentNode;
+  } else node = walker.previousNode();
+  while (node) {
+    const element = node as HTMLElement;
+    if (
+      element.tabIndex >= 0 &&
+      element.matches(FOCUSABLE_SELECTOR) &&
+      !element.matches(":disabled") &&
+      !element.closest("[hidden]")
+    )
+      return element;
+    if (forward) node = walker.nextNode();
+    else node = walker.previousNode();
+  }
+  return null;
 }
 
-/** Best-effort tree walk to the first focusable element after the feed. */
 export function firstFocusableAfter(feed: HTMLElement) {
-  const following = focusablesOutside(feed).find(
-    (element) => feed.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING,
-  );
-  return following ?? null;
+  return outside(feed, true);
 }
 
-/** Best-effort tree walk to the first focusable element before the feed. */
 export function firstFocusableBefore(feed: HTMLElement) {
-  const preceding = focusablesOutside(feed).filter(
-    (element) => feed.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_PRECEDING,
-  );
-  return preceding[preceding.length - 1] ?? null;
+  return outside(feed, false);
 }
