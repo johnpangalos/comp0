@@ -1,4 +1,10 @@
-import { isShape, shapeEntries, type PropSchema, type PropShape } from "../catalog/schema.js";
+import {
+  isShape,
+  shapeEntries,
+  shapeMeta,
+  type PropSchema,
+  type PropShape,
+} from "../catalog/schema.js";
 import { evaluateExpression, parseExpression } from "../expression/expression.js";
 import { type JsonValue } from "../json/parse.js";
 import { parsePartialJsx, type JsxElement, type JsxNode, type JsxParse } from "../jsx/parse.js";
@@ -197,8 +203,9 @@ export function createJsxValidation(options: ValidateJsxOptions, scopeRoot = "")
       report(node.key, "invalid-prop", `${node.name} needs an enclosing ${identity.scope}.`);
       return undefined;
     }
-    const fields = shapeEntries(entry.props);
-    const allowed = new Set(fields.map((field) => field.name));
+    const meta = shapeMeta(entry.props);
+    const fields = meta.entries;
+    const allowed = meta.known;
     let binding: string | undefined;
     if (Object.hasOwn(node.props, "bind")) {
       const name = node.props.bind;

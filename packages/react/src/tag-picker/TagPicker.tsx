@@ -5,9 +5,20 @@ import { useFormReset } from "../internal/form-control-state.js";
 import { mayMoveFocus, useBusy } from "../internal/busy.js";
 import { FormValue } from "../internal/form-value.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
+import { useSelectionState } from "../internal/selection.js";
+import { createValueStore, useStoreSelector, type ValueStore } from "../internal/value-store.js";
 import { TagGroup } from "../tag-group/TagGroup.js";
 import { TagPickerContext } from "./tag-picker-shared.js";
 import { VisuallyHidden } from "../visually-hidden/VisuallyHidden.js";
+
+function TagPickerAnnouncement({ announcement }: { announcement: ValueStore<string> }) {
+  const message = useStoreSelector(announcement, (value) => value);
+  return (
+    <VisuallyHidden aria-live="polite" aria-atomic="true">
+      {message}
+    </VisuallyHidden>
+  );
+}
 
 function uniqueValues(values: string[], prop: "value" | "defaultValue") {
   const encountered = new Set<string>();
@@ -71,7 +82,7 @@ export function TagPicker({
   // Only actions read labels. Keep names after unmount without copying all
   // earlier entries or re-rendering the picker when results arrive.
   const [optionLabels] = useState(() => new Map<string, string>());
-  const [announcement, setAnnouncement] = useState("");
+  const [announcement] = useState(() => createValueStore(""));
   // Add/remove actions reach function children, so they must not touch the input ref themselves; they ask for focus here instead.
   const [pendingAction, setPendingAction] = useState<{
     kind: "add" | "remove";
@@ -79,7 +90,12 @@ export function TagPicker({
     label: string;
     query: string;
   } | null>(null);
-  const [selectedValues, setSelected, selectedState] = useControllableState({
+  const {
+    value: selectedValues,
+    change: setSelected,
+    state: selectedState,
+    selection,
+  } = useSelectionState({
     value,
     defaultValue: initialValue,
     onChange,
@@ -87,14 +103,6 @@ export function TagPicker({
   // Share the duplicate check's index with every option, including controlled updates.
   const selected = uniqueValues(selectedValues, value === undefined ? "defaultValue" : "value");
   if (defaultValue && defaultValue !== selectedValues) uniqueValues(defaultValue, "defaultValue");
-  // Options only care about membership. A parent can recreate or reorder the
-  // array without changing the visible results. Forms still use the ordered array.
-  const [membership, setMembership] = useState(selected);
-  if (
-    membership !== selected &&
-    (membership.size !== selected.size || selectedValues.some((key) => !membership.has(key)))
-  )
-    setMembership(selected);
   const [queryValue, setQuery, queryState] = useControllableState({
     value: inputValue,
     defaultValue: defaultInputValue ?? "",
@@ -112,7 +120,7 @@ export function TagPicker({
   const addOption = (tagValue: string, label: string) => {
     if (resolvedDisabled) return;
     if (selected.has(tagValue)) {
-      setAnnouncement(`${label} is already selected.`);
+      announcement.set(`${label} is already selected.`);
       return;
     }
     registerOptionLabel(tagValue, label);
@@ -122,7 +130,7 @@ export function TagPicker({
       label,
       query: queryValue,
     });
-    setAnnouncement("");
+    announcement.set("");
     setSelected([...selectedValues, tagValue]);
   };
 
@@ -137,7 +145,7 @@ export function TagPicker({
       label: labelFor(tagValue),
       query: queryValue,
     });
-    setAnnouncement("");
+    announcement.set("");
     setSelected(selectedValues.filter((value) => value !== tagValue));
   };
 
@@ -154,15 +162,15 @@ export function TagPicker({
     if (pendingAction.kind === "add") {
       if (!included) return;
       if (queryValue === pendingAction.query) setQuery("");
-      setAnnouncement(`Added ${pendingAction.label}.`);
+      announcement.set(`Added ${pendingAction.label}.`);
       if (mayRestore) input.focus();
     } else {
       if (included) return;
-      setAnnouncement(`Removed ${pendingAction.label}.`);
+      announcement.set(`Removed ${pendingAction.label}.`);
       if (selectedValues.length === 0 && mayRestore) input.focus();
     }
     setPendingAction(null);
-  }, [pendingAction, selected, selectedValues, setQuery, queryValue, busy]);
+  }, [announcement, pendingAction, selected, selectedValues, setQuery, queryValue, busy]);
 
   useFormReset({
     controlRef: inputRef,
@@ -197,7 +205,7 @@ export function TagPicker({
       >
         <TagPickerContext
           value={{
-            selected: membership,
+            selection,
             disabled: resolvedDisabled,
             form,
             inputRef,
@@ -221,9 +229,7 @@ export function TagPicker({
                 disabled={resolvedDisabled}
               />
               {content}
-              <VisuallyHidden aria-live="polite" aria-atomic="true">
-                {announcement}
-              </VisuallyHidden>
+              <TagPickerAnnouncement announcement={announcement} />
             </>
           </Part>
         </TagPickerContext>

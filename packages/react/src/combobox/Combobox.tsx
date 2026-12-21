@@ -1,5 +1,6 @@
 import { useValueStore } from "../internal/value-store.js";
 import { useCollectionBatch } from "../internal/collection-batch.js";
+import { useSelectionState } from "../internal/selection.js";
 import { useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { dataAttr, useCollection, useControllableState } from "@comp0/core";
 import { fieldFeedback, useFieldIds } from "../field/field-shared.js";
@@ -8,7 +9,7 @@ import { FormValue } from "../internal/form-value.js";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
 import { PopoverContext, usePopoverState } from "../internal/overlay/index.js";
 import { useFormReset } from "../internal/form-control-state.js";
-import { ComboboxContext } from "./combobox-shared.js";
+import { ComboboxContext, ComboboxOptionsContext } from "./combobox-shared.js";
 
 const defaultFilter = (textValue: string, inputValue: string) =>
   textValue.toLocaleLowerCase().includes(inputValue.toLocaleLowerCase());
@@ -88,7 +89,12 @@ export function Combobox({
     defaultValue: defaultInputValue,
     onChange: onInputChange,
   });
-  const [selected, setSelected, selectedState] = useControllableState({
+  const {
+    value: selected,
+    selection,
+    change: setSelected,
+    state: selectedState,
+  } = useSelectionState({
     value,
     defaultValue: defaultValue ?? "",
     onChange,
@@ -116,8 +122,9 @@ export function Combobox({
     const text = collection.get(key)?.textValue;
     if (text !== undefined) setInputValue(text);
   };
+  const query = allowEmptyCollection ? "" : inputValue;
   const isItemVisible = (textValue: string) =>
-    allowEmptyCollection || inputValue === "" || filter(textValue, inputValue);
+    allowEmptyCollection || query === "" || filter(textValue, query);
   useLayoutEffect(() => {
     if (!autoHighlight || !popover.open) return;
     let active = true;
@@ -147,26 +154,31 @@ export function Combobox({
     required: resolvedRequired,
     ...feedback,
   };
-  const context = {
+  const optionContext = {
     activeKey,
+    selection,
     disabled: resolvedDisabled,
+    listBoxId: `${controlId}-listbox`,
+    collection,
+    popover,
+    setActiveKey,
+    setSelectedKey,
+    query,
+    isItemVisible,
+  };
+  const context = {
+    ...optionContext,
     invalid: resolvedInvalid,
     required: resolvedRequired,
     displayValue,
     inputValue,
     selectedKey: selected,
     inputId: controlId,
-    listBoxId: `${controlId}-listbox`,
     labelId,
     descriptionId,
     form,
     inputRef,
-    collection,
-    popover,
-    setActiveKey,
     setInputValue,
-    setSelectedKey,
-    isItemVisible,
   };
 
   const Root = rootElement(as);
@@ -174,27 +186,29 @@ export function Combobox({
     <FieldProvider value={fieldContext}>
       <PopoverContext value={popover}>
         <ComboboxContext value={context}>
-          <Root
-            data-comp0="combobox"
-            {...props}
-            id={id}
-            aria-invalid={props["aria-invalid"] ?? (resolvedInvalid || undefined)}
-            data-disabled={dataAttr(resolvedDisabled)}
-            data-invalid={dataAttr(resolvedInvalid)}
-            data-placeholder={dataAttr(displayValue === "")}
-            data-required={dataAttr(resolvedRequired)}
-            data-value={displayValue || undefined}
-          >
-            <>
-              <FormValue
-                name={name}
-                form={form}
-                value={selected || inputValue}
-                disabled={resolvedDisabled}
-              />
-              {children}
-            </>
-          </Root>
+          <ComboboxOptionsContext value={optionContext}>
+            <Root
+              data-comp0="combobox"
+              {...props}
+              id={id}
+              aria-invalid={props["aria-invalid"] ?? (resolvedInvalid || undefined)}
+              data-disabled={dataAttr(resolvedDisabled)}
+              data-invalid={dataAttr(resolvedInvalid)}
+              data-placeholder={dataAttr(displayValue === "")}
+              data-required={dataAttr(resolvedRequired)}
+              data-value={displayValue || undefined}
+            >
+              <>
+                <FormValue
+                  name={name}
+                  form={form}
+                  value={selected || inputValue}
+                  disabled={resolvedDisabled}
+                />
+                {children}
+              </>
+            </Root>
+          </ComboboxOptionsContext>
         </ComboboxContext>
       </PopoverContext>
     </FieldProvider>

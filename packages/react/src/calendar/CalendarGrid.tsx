@@ -33,7 +33,7 @@ export function CalendarGrid({ as, children, onKeyDown, ...props }: CalendarGrid
         onKeyDown?.(event);
         if (event.defaultPrevented || calendar.disabled) return;
         if (event.altKey || event.ctrlKey || event.metaKey) return;
-        const { focusedDate } = calendar;
+        const focusedDate = calendar.focusedDate.get();
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
           calendar.selectDate(focusedDate);

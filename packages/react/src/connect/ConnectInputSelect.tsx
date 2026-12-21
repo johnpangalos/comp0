@@ -1,12 +1,16 @@
 import { type ComponentProps } from "react";
-import { composeRefs } from "@comp0/core";
+import { useComposedRefs } from "@comp0/core";
+import { useStoreSelector } from "../internal/value-store.js";
 import {
   compatiblePorts,
   portLabel,
   useConnectCardContext,
   useConnectContext,
   useConnectInputContext,
+  type ConnectPort,
 } from "./connect-shared.js";
+
+const NO_OUTPUTS: readonly ConnectPort[] = [];
 
 export type ConnectInputSelectProps = Omit<
   ComponentProps<"select">,
@@ -17,19 +21,27 @@ export function ConnectInputSelect({ onChange, disabled, ref, ...props }: Connec
   const context = useConnectContext("ConnectInputSelect");
   const card = useConnectCardContext("ConnectInputSelect");
   const input = useConnectInputContext("ConnectInputSelect");
-  const registeredInput = context.inputs.get(input.value);
-  const outputs = context.ports.filter(
-    (port) => registeredInput && compatiblePorts(port, registeredInput),
+  const registeredInput = useStoreSelector(context.directory, (dir) => dir.inputs.get(input.value));
+  const kindOutputs = useStoreSelector(
+    context.directory,
+    (dir) => dir.outputsByKind.get(input.kind) ?? NO_OUTPUTS,
   );
-  const connection = context.byInput.get(input.value);
+  const connectionFrom = useStoreSelector(
+    context.connections,
+    (state) => state.byInput.get(input.value)?.from ?? "",
+  );
+  const outputs = registeredInput
+    ? kindOutputs.filter((port) => compatiblePorts(port, registeredInput))
+    : NO_OUTPUTS;
+  const selectRef = useComposedRefs(ref, input.setSelect);
   return (
     <select
       data-comp0="connect-input-select"
       {...props}
-      ref={composeRefs(ref, input.setSelect)}
+      ref={selectRef}
       disabled={disabled || input.disabled}
       aria-label={props["aria-label"] ?? `${card.label}: ${input.label} source (${input.kind})`}
-      value={connection?.from ?? ""}
+      value={connectionFrom}
       onChange={(event) => {
         onChange?.(event);
         if (event.defaultPrevented) return;
@@ -38,9 +50,9 @@ export function ConnectInputSelect({ onChange, disabled, ref, ...props }: Connec
       }}
     >
       <option value="">Not connected</option>
-      {connection && !outputs.some((output) => output.value === connection.from) && (
-        <option value={connection.from} disabled>
-          {connection.from} (unavailable)
+      {connectionFrom !== "" && !outputs.some((output) => output.value === connectionFrom) && (
+        <option value={connectionFrom} disabled>
+          {connectionFrom} (unavailable)
         </option>
       )}
       {outputs.map((output) => (

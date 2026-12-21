@@ -3,8 +3,6 @@
  * that are safe to put in the DOM; facades never pass a model value through unchecked.
  */
 
-import { isValidElement, type ReactNode } from "react";
-
 /**
  * The most entries any list renders. A model that writes thousands of rows or options would
  * otherwise lock the page; entries beyond the limit are left out.
@@ -72,18 +70,6 @@ export function asDatum(value: unknown): number | undefined {
   return number !== undefined && Math.abs(number) <= maxDataMagnitude ? number : undefined;
 }
 
-/**
- * Rendered nested components, or nothing. Parts that arrive as plain objects carry whatever the
- * model wrote in their nested slots, and an object is not a valid React child.
- */
-export function asNode(value: unknown): ReactNode {
-  if (value === null || value === undefined) return null;
-  if (typeof value === "string") return value;
-  if (isValidElement(value)) return value;
-  if (Array.isArray(value)) return value.map((item) => asNode(item));
-  return null;
-}
-
 /** A boolean, or `undefined`. */
 export function asBoolean(value: unknown): boolean | undefined {
   return typeof value === "boolean" ? value : undefined;
@@ -141,12 +127,14 @@ export function asCell(value: unknown): string {
   return "";
 }
 
-const resultFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 4 });
+let resultFormat: Intl.NumberFormat | undefined;
 
 /** A computed value as display text: numbers are rounded for reading, anything else is empty. */
 export function asResult(value: unknown): string {
   if (typeof value === "string") return value;
   if (typeof value === "number" && Number.isFinite(value)) {
+    // Initialize Intl.NumberFormat lazily so importing @comp0/genui does not pay ICU startup.
+    resultFormat ??= new Intl.NumberFormat("en-US", { maximumFractionDigits: 4 });
     return resultFormat.format(value);
   }
   if (typeof value === "boolean") return value ? "Yes" : "No";

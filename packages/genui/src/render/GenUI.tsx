@@ -8,8 +8,7 @@ import { toolCaller } from "../tools/http.js";
 import { type ToolCaller } from "../tools/tools.js";
 import { type GenUIError } from "../validate/errors.js";
 import { createPrefixParser } from "../json/parse.js";
-import { validateWith } from "../validate/core.js";
-import { type ValidNode } from "../validate/values.js";
+import { validateWith, type CachedValidatedNode } from "../validate/core.js";
 import { validateResponse, type ValidatedResponse } from "../validate/validate.js";
 import { GenUIContext, type GenUIAction } from "./context.js";
 import { NodeView } from "./node.js";
@@ -42,9 +41,9 @@ export type GenUIProps = {
 
 function createStreamValidator() {
   const parse = createPrefixParser();
-  const leaves = new WeakMap<object, ValidNode>();
+  const subtrees = new WeakMap<object, CachedValidatedNode>();
   return (source: string) =>
-    validateWith(parse(source), { catalog: defaultCatalog, complete: false }, leaves);
+    validateWith(parse(source), { catalog: defaultCatalog, complete: false }, subtrees);
 }
 
 const noSlots: Readonly<Record<string, ReactNode>> = {};

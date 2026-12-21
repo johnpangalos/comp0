@@ -2,7 +2,7 @@ import { use, useLayoutEffect, useState, type ComponentProps } from "react";
 import { useIsCollectionPass, useIsCollectionPassOf } from "../internal/collection-pass.js";
 import { useOrderedCollection } from "../internal/ordered-collection.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
-import { useStoreSelector } from "../internal/value-store.js";
+import { useSelected } from "../internal/selection.js";
 import {
   TreeCollapsedContext,
   TreeGroupScopeContext,
@@ -32,7 +32,8 @@ export function TreeGroup(props: TreeGroupProps) {
 function useGroupHidden() {
   const tree = useTreeContext("TreeGroup");
   const item = useOptionalTreeItemContext();
-  const hidden = useStoreSelector(tree.open, (keys) => item !== null && !keys.has(item.value));
+  const open = useSelected(tree.open, item?.value);
+  const hidden = item !== null && !open;
   return { tree, item, hidden };
 }
 

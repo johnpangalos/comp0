@@ -1,7 +1,8 @@
 import { dataAttr } from "@comp0/core";
 import { useWarnOnce } from "../internal/dev.js";
 import { type ReactNode, type ComponentProps } from "react";
-import { useActiveChartValue } from "../chart/chart-interaction-context.js";
+import { useOptionalStoreMatchPair } from "../internal/value-store.js";
+import { useOptionalChartInteraction } from "../chart/chart-interaction-context.js";
 import { ChartNavigationProvider } from "../chart/chart-navigation.js";
 import { ChartValue } from "../chart/ChartValue.js";
 import {
@@ -81,10 +82,12 @@ export type SankeyChartLinkProps = Omit<ComponentProps<"g">, "children"> & {
 
 export function SankeyChartLink({ link, ref, ...props }: SankeyChartLinkProps) {
   useChartKind("SankeyChartLink", "SankeyChart", "sankey");
-  const active = useActiveChartValue();
-  const connected =
-    active?.kind === "sankey" &&
-    (active.value.id === link.value.source || active.value.id === link.value.target);
+  const interaction = useOptionalChartInteraction();
+  const sourceId = link.value.source;
+  const targetId = link.value.target;
+  // Subscribe only to this link's two endpoint node IDs so hovering or arrowing
+  // notifies only links connected to the previous or next active node (O(degree)).
+  const connected = useOptionalStoreMatchPair(interaction?.activeNodeId, sourceId, targetId);
   return (
     <g
       data-comp0="sankey-chart-link"
@@ -259,30 +262,29 @@ export function SankeyChartPlot({ children, ref, ...props }: SankeyChartPlotProp
   const getTargetIndex = (currentIndex: number, key: string) => {
     const current = nodeStates[currentIndex];
     if (!current || !key.startsWith("Arrow")) return undefined;
-    let candidates: SankeyChartNodeState[] = [];
-    if (key === "ArrowLeft") {
-      candidates = current.incoming.flatMap((link) => {
-        const source = nodesById.get(link.source);
-        return source ? [source] : [];
-      });
-    }
-    if (key === "ArrowRight") {
-      candidates = current.outgoing.flatMap((link) => {
-        const target = nodesById.get(link.target);
-        return target ? [target] : [];
-      });
-    }
     if (key === "ArrowUp" || key === "ArrowDown") {
-      const stage = nodeStates.filter((node) => node.layer === current.layer);
-      const stageIndex = stage.indexOf(current);
-      const targetStageIndex = key === "ArrowUp" ? stageIndex - 1 : stageIndex + 1;
-      const target = stage[targetStageIndex];
-      return target?.index ?? currentIndex;
+      // Layout emits each layer contiguously in keyboard order.
+      const target = nodeStates[currentIndex + (key === "ArrowUp" ? -1 : 1)];
+      if (target?.layer === current.layer) return target.index;
+      return currentIndex;
     }
-    candidates.sort(
-      (first, second) => Math.abs(first.y - current.y) - Math.abs(second.y - current.y),
-    );
-    return candidates[0]?.index ?? currentIndex;
+    let links: readonly SankeyChartLinkValue[] | null = null;
+    if (key === "ArrowLeft") links = current.incoming;
+    else if (key === "ArrowRight") links = current.outgoing;
+    if (!links) return currentIndex;
+    let bestIndex = currentIndex;
+    let bestDistance = Number.POSITIVE_INFINITY;
+    for (let i = 0; i < links.length; i += 1) {
+      const link = links[i]!;
+      const neighbor = nodesById.get(key === "ArrowLeft" ? link.source : link.target);
+      if (!neighbor) continue;
+      const distance = Math.abs(neighbor.y - current.y);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        bestIndex = neighbor.index;
+      }
+    }
+    return bestIndex;
   };
   const state = { nodes: nodeStates, links: linkStates };
   let content: ReactNode = (

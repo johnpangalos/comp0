@@ -1,5 +1,6 @@
 import { useLayoutEffect } from "react";
 import { resolveAutocompleteItemText } from "../autocomplete/autocomplete-shared.js";
+import { useSelected } from "../internal/selection.js";
 import { ListBoxOption, type ListBoxOptionProps } from "../list-box/ListBoxOption.js";
 import { useTagPickerContext } from "./tag-picker-shared.js";
 
@@ -14,6 +15,7 @@ export function TagPickerOption({
   ...props
 }: TagPickerOptionProps) {
   const tagPicker = useTagPickerContext("TagPickerOption");
+  const isSelected = useSelected(tagPicker.selection, value);
   const renderedText = resolveAutocompleteItemText(children);
   const label = textValue ?? renderedText.text ?? props["aria-label"] ?? value;
 
@@ -24,7 +26,7 @@ export function TagPickerOption({
     registerOptionLabel(value, label);
   }, [label, registerOptionLabel, value]);
 
-  if (tagPicker.selected.has(value)) return null;
+  if (isSelected) return null;
 
   return (
     <ListBoxOption

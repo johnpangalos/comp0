@@ -3,6 +3,7 @@ import { dataAttr } from "@comp0/core";
 import { useBusy } from "../internal/busy.js";
 import { useWarnOnce } from "../internal/dev.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
+import { useStoreSelector } from "../internal/value-store.js";
 import { sourceId, useCitationsContext } from "./citation-shared.js";
 
 export type CitationProps = ComponentProps<"a"> &
@@ -28,11 +29,12 @@ export function Citation({
   const warnOnce = useWarnOnce();
   const busy = useBusy();
   const { baseId, sources } = useCitationsContext("Citation");
-  const source = sources.get(value);
+  const source = useStoreSelector(sources, (map) => map.get(value));
+  const hasAnySources = useStoreSelector(sources, (map) => map.size > 0);
 
   if (!source) {
     // The list registers in layout effects, so an empty list is the first render, not an error.
-    if (sources.size > 0) {
+    if (hasAnySources) {
       warnOnce(`citation:${value}`, `Citation value "${value}" does not match any Source value.`);
     }
     const Missing = partElement(undefined, "span");

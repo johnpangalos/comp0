@@ -173,6 +173,11 @@ assert(
     readArchiveFile(genuiArchivePath, "dist/rsc/client.js").startsWith('"use client";'),
     "@comp0/genui dist/rsc/client.js must start with the use client directive.",
   );
+  assert(
+    readArchiveFile(genuiArchivePath, "dist/rsc/client.node.mjs").startsWith('"use client";') &&
+      readArchiveFile(genuiArchivePath, "dist/rsc/node.mjs").includes('"./client.node.mjs"'),
+    "The Node server renderer must reference the marked GenUI client entry directly.",
+  );
   // The built-in props are written with ArkType and precompiled; the package never loads it.
   for (const entry of entries.filter((name) => /\.(?:js|d\.ts)$/.test(name))) {
     const source = readArchiveFile(genuiArchivePath, entry.replace(/^package\//, ""));

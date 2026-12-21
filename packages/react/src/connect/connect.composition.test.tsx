@@ -1,4 +1,4 @@
-import { act } from "react";
+import { act, Profiler } from "react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { renderToString } from "react-dom/server";
 import { render, setup, within } from "../../test/render.js";
@@ -252,6 +252,38 @@ describe("Connect composition", () => {
     error.mockRestore();
   });
 
+  it("returns focus to the current output element when cancelling after a replacement", async () => {
+    function Board({ replaced }: { replaced: boolean }) {
+      return (
+        <Connect>
+          <ConnectCard value="palette" label="Palette">
+            <ConnectOutput
+              as={replaced ? "button" : "div"}
+              tabIndex={0}
+              value="green"
+              label="Green"
+              kind="color"
+            />
+          </ConnectCard>
+          <ConnectCard value="material" label="Material">
+            <ConnectInput value="surface" label="Surface" kind="color">
+              <ConnectInputTrigger />
+            </ConnectInput>
+          </ConnectCard>
+        </Connect>
+      );
+    }
+    const { user, rerender, getByRole } = setup(<Board replaced={false} />);
+    rerender(<Board replaced />);
+    const output = getByRole("button", { name: /Green output/ });
+    await user.click(output);
+    await user.tab();
+    await user.tab();
+    expect(document.activeElement).toBe(getByRole("button", { name: /Surface input/ }));
+    await user.keyboard("{Escape}");
+    expect(document.activeElement).toBe(output);
+  });
+
   it("rejects duplicate port values among outputs", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
     expect(() =>
@@ -285,5 +317,45 @@ describe("Connect composition", () => {
         control.hasAttribute("disabled"),
       ),
     ).toBe(true);
+  });
+
+  it("does not re-render ConnectInputSelect or unaffected outputs when selecting and cancelling an output", async () => {
+    let selectRenders = 0;
+    let otherOutputRenders = 0;
+    const { container, user } = setup(
+      <Connect aria-label="Render isolation">
+        <ConnectCard value="a" label="Source A">
+          <ConnectOutput value="out-a" label="Out A" kind="signal" />
+        </ConnectCard>
+        <ConnectCard value="b" label="Source B">
+          <Profiler id="other-output" onRender={() => (otherOutputRenders += 1)}>
+            <ConnectOutput value="out-b" label="Out B" kind="signal" />
+          </Profiler>
+        </ConnectCard>
+        <ConnectCard value="c" label="Target C">
+          <ConnectInput value="in-c" label="In C" kind="signal">
+            <ConnectInputTrigger />
+            <Profiler id="input-select" onRender={() => (selectRenders += 1)}>
+              <ConnectInputSelect />
+            </Profiler>
+            <ConnectDisconnect />
+          </ConnectInput>
+        </ConnectCard>
+      </Connect>,
+      document,
+      { strictMode: false },
+    );
+    const outA = container.querySelector<HTMLButtonElement>('[data-comp0="connect-output"]')!;
+    await act(async () => {
+      await Promise.resolve();
+    });
+    const selectsBefore = selectRenders;
+    const otherBefore = otherOutputRenders;
+    await user.click(outA);
+    expect(outA.hasAttribute("data-selected")).toBe(true);
+    await user.keyboard("{Escape}");
+    expect(outA.hasAttribute("data-selected")).toBe(false);
+    expect(selectRenders).toBe(selectsBefore);
+    expect(otherOutputRenders).toBe(otherBefore);
   });
 });

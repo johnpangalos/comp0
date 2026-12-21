@@ -55,14 +55,19 @@ export function SelectPopover({
           return;
         }
         const activeElement = event.currentTarget.ownerDocument.activeElement;
-        const current = collection.items().find((item) => item.element === activeElement);
+        const activeValue = activeElement?.getAttribute("data-value");
+        const items = collection.items();
+        let current = activeValue != null ? collection.get(activeValue) : undefined;
+        if (current?.element !== activeElement) {
+          current = items.find((item) => item.element === activeElement);
+        }
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
           if (current && !current.disabled) select.setSelectedKey(current.key);
           popover.requestClose();
           return;
         }
-        const next = navigate(event.key, collection.items(), current?.key, {
+        const next = navigate(event.key, items, current?.key, {
           orientation: "vertical",
           loop: true,
         });

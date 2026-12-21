@@ -5,6 +5,7 @@ import { CalendarContext, resolveWeekStart } from "./calendar-shared.js";
 import { useOptionalDatePickerContext } from "../internal/date-shared.js";
 import { usePopoverContext } from "../internal/overlay/index.js";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
+import { createValueStore } from "../internal/value-store.js";
 
 export type CalendarProps = RootProps<{
   id?: string | undefined;
@@ -49,22 +50,29 @@ export function Calendar({
   let selected = ownValue;
   if (adoptsPicker && picker) selected = picker.value;
   const today = todayISODate();
-  const [focusedDate, setFocusedDate] = useState(() => {
+  const [focusedDate] = useState(() => {
     let initial = today;
     if (isValidISODate(selected)) initial = selected;
-    return clampISODate(initial, min, max);
+    return createValueStore(clampISODate(initial, min, max));
   });
+  const [visibleMonth, setVisibleMonth] = useState(() => focusedDate.get().slice(0, 7));
+  const setFocused = (next: string) => {
+    focusedDate.set(next);
+    const nextMonth = next.slice(0, 7);
+    setVisibleMonth((current) => (current === nextMonth ? current : nextMonth));
+  };
   const focusRequested = useRef(false);
   // A DateField sharing the picker (or a controlled value prop) can change the
   // selection while the grid is closed or unfocused; follow it so the visible
   // month always contains the selection.
   useEffect(() => {
-    if (isValidISODate(selected)) {
-      setFocusedDate(clampISODate(selected, min, max));
-      return;
-    }
-    setFocusedDate((current) => clampISODate(current, min, max));
-  }, [selected, min, max]);
+    const next = isValidISODate(selected)
+      ? clampISODate(selected, min, max)
+      : clampISODate(focusedDate.get(), min, max);
+    focusedDate.set(next);
+    const nextMonth = next.slice(0, 7);
+    setVisibleMonth((current) => (current === nextMonth ? current : nextMonth));
+  }, [focusedDate, selected, min, max]);
 
   const setValue = (iso: string) => {
     if (adoptsPicker && picker) {
@@ -78,19 +86,19 @@ export function Calendar({
   const selectDate = (iso: string) => {
     if (resolvedDisabled) return;
     setValue(iso);
-    setFocusedDate(clampISODate(iso, min, max));
+    setFocused(clampISODate(iso, min, max));
     if (picker && popover) popover.requestClose();
   };
   const focusDate = (iso: string) => {
     if (resolvedDisabled) return;
     const next = clampISODate(iso, min, max);
-    if (next === focusedDate) return;
+    if (next === focusedDate.get()) return;
     focusRequested.current = true;
-    setFocusedDate(next);
+    setFocused(next);
   };
   const moveMonth = (amount: number) => {
     if (resolvedDisabled) return;
-    setFocusedDate(clampISODate(addMonths(focusedDate, amount), min, max));
+    setFocused(clampISODate(addMonths(focusedDate.get(), amount), min, max));
   };
   const takeFocusRequest = () => {
     const requested = focusRequested.current;
@@ -106,7 +114,7 @@ export function Calendar({
     min,
     today,
     value: selected,
-    visibleMonth: focusedDate.slice(0, 7),
+    visibleMonth,
     weekStart: resolveWeekStart(locale),
     focusDate,
     moveMonth,

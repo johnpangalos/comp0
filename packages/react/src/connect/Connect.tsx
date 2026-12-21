@@ -1,17 +1,30 @@
 import { useCollectionBatch } from "../internal/collection-batch.js";
 import { useId, useLayoutEffect, useState, type ComponentProps, type KeyboardEvent } from "react";
-import { composeRefs, useCollection, useControllableState } from "@comp0/core";
+import { useCollection, useComposedRefs, useControllableState } from "@comp0/core";
 import { useWarnOnce, type Warn } from "../internal/dev.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
+import { useStoreSelector, useValueStore, type ValueStore } from "../internal/value-store.js";
 import {
-  ConnectContext,
+  buildConnectionIndex,
+  buildPortDirectory,
   compatiblePorts,
+  ConnectContext,
   createConnectDrag,
+  EMPTY_PORT_DIRECTORY,
   portLabel,
   type ConnectConnection,
   type ConnectPort,
 } from "./connect-shared.js";
 import { visuallyHiddenStyle } from "../visually-hidden/visually-hidden-shared.js";
+
+function ConnectLiveRegion({ announcement }: { announcement: ValueStore<string> }) {
+  const message = useStoreSelector(announcement, (value) => value);
+  return (
+    <output aria-live="polite" aria-atomic="true" style={visuallyHiddenStyle}>
+      {message}
+    </output>
+  );
+}
 
 export type ConnectProps = Omit<ComponentProps<"div">, "onChange" | "defaultValue"> &
   AsProp & {
@@ -32,7 +45,7 @@ export function Connect({
 }: ConnectProps) {
   const warn = useWarnOnce();
   const instructionsId = useId();
-  const [element, setElement] = useState<HTMLElement | null>(null);
+  const elementStore = useValueStore<HTMLElement | null>(null);
   const [requestedConnections, setConnections] = useControllableState<readonly ConnectConnection[]>(
     {
       value,
@@ -41,102 +54,120 @@ export function Connect({
     },
   );
   const connections = validConnections(warn, requestedConnections);
+  const index = buildConnectionIndex(connections);
+  const connectionStore = useValueStore(index);
+  // Publish only committed values. Controlled updates keep the same context and
+  // subscriptions, including when a parent rejects an edit.
+  useLayoutEffect(() => {
+    connectionStore.set(index);
+  }, [connectionStore, index]);
+  const controlled = value !== undefined;
   const schedule = useCollectionBatch();
   const portCollection = useCollection<ConnectPort>();
   const cards = useCollection();
-  const [ports, setPorts] = useState<readonly ConnectPort[]>([]);
-  const [selectedPort, setSelectedPort] = useState<ConnectPort | null>(null);
+  const directory = useValueStore(EMPTY_PORT_DIRECTORY);
+  const selectedPort = useValueStore<ConnectPort | null>(null);
   const [drag] = useState(createConnectDrag);
-  const [announcement, setAnnouncement] = useState("");
+  const announcement = useValueStore("");
 
-  // Ports register in their own layout effects, which run before this one, so the list is read
-  // once here and then kept current by the collection's change notifications.
-  useLayoutEffect(() => {
-    const syncPorts = () => setPorts(portCollection.items());
-    syncPorts();
-    return portCollection.subscribe(() => schedule(syncPorts));
-  }, [portCollection, schedule]);
-
-  const inputs = new Map<string, ConnectPort>();
-  const outputs = new Map<string, ConnectPort>();
-  for (const port of ports) {
-    if (port.direction === "input") inputs.set(port.value, port);
-    else outputs.set(port.value, port);
-  }
-  const byInput = new Map(connections.map((connection) => [connection.to, connection]));
-  const byOutput = new Map<string, ConnectConnection[]>();
-  for (const connection of connections) {
-    const group = byOutput.get(connection.from);
-    if (group) group.push(connection);
-    else byOutput.set(connection.from, [connection]);
-  }
-  let selectedOutput: string | null = null;
-  if (selectedPort && outputs.get(selectedPort.value) === selectedPort && !selectedPort.disabled) {
-    selectedOutput = selectedPort.value;
-  }
-
-  useLayoutEffect(() => {
+  const setSelected = (next: ConnectPort | null) => {
+    selectedPort.set(next);
     const active = drag.get();
-    if (active && (active.output !== selectedPort || selectedOutput === null)) drag.set(null);
-  }, [drag, selectedPort, selectedOutput]);
+    if (active && (active.output !== next || next === null)) drag.set(null);
+  };
+
+  // Ports register in their own refs/layout effects, which run before this one, so the list is
+  // read once here and then kept current by the collection's batched change notifications.
+  useLayoutEffect(() => {
+    let active = true;
+    const syncPorts = () => {
+      if (!active) return;
+      const next = buildPortDirectory(portCollection.items());
+      directory.set(next);
+      const selected = selectedPort.get();
+      if (selected && (next.outputs.get(selected.value) !== selected || selected.disabled)) {
+        selectedPort.set(null);
+        drag.set(null);
+      }
+    };
+    syncPorts();
+    const unsubscribe = portCollection.subscribe(() => schedule(syncPorts));
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [directory, drag, portCollection, schedule, selectedPort]);
+
+  const currentSelectedOutput = () => {
+    const selected = selectedPort.get();
+    if (!selected || selected.disabled) return null;
+    if (directory.get().outputs.get(selected.value) !== selected) return null;
+    return selected;
+  };
 
   function cancel() {
-    const output = selectedOutput === null ? undefined : outputs.get(selectedOutput);
-    setSelectedPort(null);
-    setAnnouncement("Connection cancelled.");
+    const output = currentSelectedOutput();
+    setSelected(null);
+    announcement.set("Connection cancelled.");
     output?.element.focus();
   }
 
   function selectOutput(outputValue: string) {
-    if (selectedOutput === outputValue) {
+    const selected = currentSelectedOutput();
+    if (selected?.value === outputValue) {
       cancel();
       return;
     }
-    const output = outputs.get(outputValue);
+    const output = directory.get().outputs.get(outputValue);
     if (!output || output.disabled) return;
-    setSelectedPort(output);
-    setAnnouncement(
+    setSelected(output);
+    announcement.set(
       `${portLabel(output)} selected. Choose a matching input, or press Escape to cancel.`,
     );
   }
 
   function connect(from: string, to: string) {
+    const { outputs, inputs } = directory.get();
     const output = outputs.get(from);
     const input = inputs.get(to);
     if (!output || !input || !compatiblePorts(output, input)) {
-      setAnnouncement("These ports cannot be connected. Choose matching types on different cards.");
+      announcement.set(
+        "These ports cannot be connected. Choose matching types on different cards.",
+      );
       return;
     }
-    setConnections([...connections.filter((connection) => connection.to !== to), { from, to }]);
-    setSelectedPort(null);
+    const current = connectionStore.get().connections;
+    setConnections([...current.filter((connection) => connection.to !== to), { from, to }]);
+    setSelected(null);
     let action = "Connected";
-    if (value !== undefined) action = "Requested connection from";
-    setAnnouncement(`${action} ${portLabel(output)} to ${portLabel(input)}.`);
+    if (controlled) action = "Requested connection from";
+    announcement.set(`${action} ${portLabel(output)} to ${portLabel(input)}.`);
   }
 
   function disconnect(to: string) {
-    setSelectedPort(null);
-    setConnections(connections.filter((connection) => connection.to !== to));
-    const input = inputs.get(to);
+    setSelected(null);
+    const current = connectionStore.get().connections;
+    setConnections(current.filter((connection) => connection.to !== to));
+    const input = directory.get().inputs.get(to);
     let action = "Disconnected";
-    if (value !== undefined) action = "Requested disconnection of";
-    setAnnouncement(`${action} ${input ? portLabel(input) : to}.`);
+    if (controlled) action = "Requested disconnection of";
+    announcement.set(`${action} ${input ? portLabel(input) : to}.`);
   }
+
+  const rootRef = useComposedRefs(ref, (node: HTMLElement | null) => {
+    elementStore.set(node);
+  });
 
   const Part = partElement(as, "div");
   return (
     <ConnectContext
       value={{
         instructionsId,
-        connections,
-        ports,
-        inputs,
-        outputs,
-        byInput,
-        byOutput,
-        selectedOutput,
+        connections: connectionStore,
+        directory,
+        selectedPort,
         drag,
-        element,
+        element: elementStore,
         portCollection,
         cards,
         selectOutput,
@@ -148,12 +179,13 @@ export function Connect({
       <Part
         data-comp0="connect"
         {...props}
-        ref={composeRefs(ref, setElement)}
+        ref={rootRef}
         role={props.role ?? "group"}
         style={{ position: "relative", ...props.style }}
         onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
           onKeyDown?.(event);
-          if (event.defaultPrevented || event.key !== "Escape" || selectedOutput === null) return;
+          if (event.defaultPrevented || event.key !== "Escape" || currentSelectedOutput() === null)
+            return;
           event.preventDefault();
           event.stopPropagation();
           cancel();
@@ -166,9 +198,7 @@ export function Connect({
             End for the first and last card.
           </span>
           {children}
-          <output aria-live="polite" aria-atomic="true" style={visuallyHiddenStyle}>
-            {announcement}
-          </output>
+          <ConnectLiveRegion announcement={announcement} />
         </>
       </Part>
     </ConnectContext>

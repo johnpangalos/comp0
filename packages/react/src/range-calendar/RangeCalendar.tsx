@@ -15,6 +15,7 @@ import {
 } from "../date-range-picker/date-range-shared.js";
 import { usePopoverContext } from "../internal/overlay/index.js";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
+import { createValueStore } from "../internal/value-store.js";
 
 export type { DateRange } from "../date-range-picker/date-range-shared.js";
 
@@ -62,26 +63,30 @@ export function RangeCalendar({
   if (adoptsPicker && picker) range = picker.value;
   const [start, end] = range;
   const today = todayISODate();
-  const [focusedDate, setFocusedDate] = useState(() => {
+  const [focusedDate] = useState(() => {
     let initial = today;
     if (isValidISODate(end)) initial = end;
     else if (isValidISODate(start)) initial = start;
-    return clampISODate(initial, min, max);
+    return createValueStore(clampISODate(initial, min, max));
   });
+  const [visibleMonth, setVisibleMonth] = useState(() => focusedDate.get().slice(0, 7));
+  const setFocused = (next: string) => {
+    focusedDate.set(next);
+    const nextMonth = next.slice(0, 7);
+    setVisibleMonth((current) => (current === nextMonth ? current : nextMonth));
+  };
   const [previewDate, setPreviewDate] = useState("");
   const focusRequested = useRef(false);
 
   useEffect(() => {
-    if (isValidISODate(end)) {
-      setFocusedDate(clampISODate(end, min, max));
-      return;
-    }
-    if (isValidISODate(start)) {
-      setFocusedDate(clampISODate(start, min, max));
-      return;
-    }
-    setFocusedDate((current) => clampISODate(current, min, max));
-  }, [end, start, min, max]);
+    let next: string;
+    if (isValidISODate(end)) next = clampISODate(end, min, max);
+    else if (isValidISODate(start)) next = clampISODate(start, min, max);
+    else next = clampISODate(focusedDate.get(), min, max);
+    focusedDate.set(next);
+    const nextMonth = next.slice(0, 7);
+    setVisibleMonth((current) => (current === nextMonth ? current : nextMonth));
+  }, [focusedDate, end, start, min, max]);
 
   const setRange = (next: DateRange) => {
     if (adoptsPicker && picker) {
@@ -101,19 +106,19 @@ export function RangeCalendar({
       else next = [start, iso];
     }
     setRange(next);
-    setFocusedDate(clampISODate(iso, min, max));
+    setFocused(clampISODate(iso, min, max));
     if (next[1] && picker && popover) popover.requestClose();
   };
   const focusDate = (iso: string) => {
     if (resolvedDisabled) return;
     const next = clampISODate(iso, min, max);
-    if (next === focusedDate) return;
+    if (next === focusedDate.get()) return;
     focusRequested.current = true;
-    setFocusedDate(next);
+    setFocused(next);
   };
   const moveMonth = (amount: number) => {
     if (resolvedDisabled) return;
-    setFocusedDate(clampISODate(addMonths(focusedDate, amount), min, max));
+    setFocused(clampISODate(addMonths(focusedDate.get(), amount), min, max));
   };
   const takeFocusRequest = () => {
     const requested = focusRequested.current;
@@ -129,7 +134,7 @@ export function RangeCalendar({
     min,
     today,
     value: end || start,
-    visibleMonth: focusedDate.slice(0, 7),
+    visibleMonth,
     weekStart: resolveWeekStart(locale),
     focusDate,
     moveMonth,

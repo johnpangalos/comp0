@@ -2,6 +2,7 @@ import { useEffect, useRef, type ComponentProps } from "react";
 import { dataAttr } from "@comp0/core";
 import { isAfter, isBefore } from "../internal/date.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
+import { useStoreMatch } from "../internal/value-store.js";
 import { calendarDayLabel, useCalendarContext } from "./calendar-shared.js";
 
 export type CalendarCellProps = ComponentProps<"td"> &
@@ -16,7 +17,7 @@ export type CalendarCellProps = ComponentProps<"td"> &
 export function CalendarCell({ as, date, outsideMonth, children, ...props }: CalendarCellProps) {
   const calendar = useCalendarContext("CalendarCell");
   const buttonRef = useRef<HTMLButtonElement | null>(null);
-  const isFocusedDate = date === calendar.focusedDate;
+  const isFocusedDate = useStoreMatch(calendar.focusedDate, date);
   const selected = date === calendar.value;
   const isToday = date === calendar.today;
   let disabled = calendar.disabled;

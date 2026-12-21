@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { createPortal } from "react-dom";
 import {
   Autocomplete,
   Label,
@@ -15,6 +16,26 @@ import {
 import { setup } from "../../test/render.js";
 
 describe("Autocomplete with a Menu", () => {
+  it("uses the inline label and skips portal children when filtering", () => {
+    const target = document.createElement("div");
+    const { container } = setup(
+      <Autocomplete defaultInputValue="City" filter={(label, query) => label === query}>
+        <Menu defaultOpen>
+          <MenuPopover>
+            <MenuList aria-label="Actions">
+              <MenuItem value="city">
+                City
+                {createPortal("More details", target)}
+              </MenuItem>
+            </MenuList>
+          </MenuPopover>
+        </Menu>
+      </Autocomplete>,
+    );
+    expect(container.querySelector("[role=menuitem]")?.textContent).toBe("City");
+    expect(target.textContent).toBe("More details");
+  });
+
   it("leaves the query untouched when a Menu item handles its click", async () => {
     const clicked = vi.fn();
     const { container, user } = setup(

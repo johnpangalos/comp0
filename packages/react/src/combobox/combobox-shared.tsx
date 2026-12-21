@@ -1,31 +1,43 @@
+import { type Selection } from "../internal/selection.js";
 import { type ValueStore } from "../internal/value-store.js";
 import { type RefObject } from "react";
 import { type Collection } from "@comp0/core";
 import { createRequiredContext } from "../internal/context.js";
 import { type PopoverContextValue } from "../internal/overlay/index.js";
 
-export type ComboboxContextValue = {
+// Keep typing/display state out of the context options subscribe to when app-supplied results
+// are already filtered, and deliver selection through a store so selecting only updates 2 options.
+export type ComboboxOptionsContextValue = {
   /** The option the input's aria-activedescendant points at; empty when none is active. */
   activeKey: ValueStore<string>;
+  selection: Selection;
   disabled: boolean;
+  listBoxId: string;
+  /** The visible, mounted options. Filtered-out options are not registered. */
+  collection: Collection;
+  popover: PopoverContextValue;
+  setActiveKey: (key: string) => void;
+  setSelectedKey: (key: string) => void;
+  /** Empty when allowEmptyCollection skips local filtering, keeping option renders flat while typing. */
+  query: string;
+  isItemVisible: (textValue: string) => boolean;
+};
+
+export const [ComboboxOptionsContext, useComboboxOptions] =
+  createRequiredContext<ComboboxOptionsContextValue>("Combobox");
+
+export type ComboboxContextValue = ComboboxOptionsContextValue & {
   invalid: boolean;
   required: boolean;
   displayValue: string;
   inputValue: string;
   selectedKey: string;
   inputId: string;
-  listBoxId: string;
   labelId: string;
   descriptionId: string;
   form: string | undefined;
   inputRef: RefObject<HTMLInputElement | null>;
-  /** The visible, mounted options. Filtered-out options are not registered. */
-  collection: Collection;
-  popover: PopoverContextValue;
-  setActiveKey: (key: string) => void;
   setInputValue: (value: string) => void;
-  setSelectedKey: (key: string) => void;
-  isItemVisible: (textValue: string) => boolean;
 };
 
 export const [ComboboxContext, useComboboxContext] =

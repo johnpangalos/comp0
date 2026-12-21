@@ -20,6 +20,8 @@ const outsideChart = createValueStore(empty);
 
 type ChartInteractionContextValue = {
   state: ValueStore<Interaction>;
+  activeKey: ValueStore<string | null>;
+  activeNodeId: ValueStore<string | null>;
   contentId: string;
   triggerId: string;
   cancelHoverClear: () => void;
@@ -52,12 +54,16 @@ export function ChartInteractionProvider({ children }: ChartInteractionProviderP
 
 function createInteraction(generatedId: string): ChartInteractionContextValue {
   const state = createValueStore(empty);
+  const activeKey = createValueStore<string | null>(null);
+  const activeNodeId = createValueStore<string | null>(null);
   let hoverTimer: ReturnType<typeof setTimeout> | undefined;
   let focused: ActiveChartValue | null = null;
   let hovered: ActiveChartValue | null = null;
   let dismissedKey: string | null = null;
   function publish(active: ActiveChartValue | null) {
     state.set({ active, hoveredKey: hovered?.key ?? null, dismissedKey });
+    activeKey.set(active?.key ?? null);
+    activeNodeId.set(active?.details.kind === "sankey" ? active.details.value.id : null);
   }
   function activate(value: ActiveChartValue) {
     if (dismissedKey === value.key) dismissedKey = null;
@@ -65,6 +71,8 @@ function createInteraction(generatedId: string): ChartInteractionContextValue {
   }
   return {
     state,
+    activeKey,
+    activeNodeId,
     contentId: `${generatedId}-chart-tooltip`,
     triggerId: `${generatedId}-chart-value`,
     cancelHoverClear() {

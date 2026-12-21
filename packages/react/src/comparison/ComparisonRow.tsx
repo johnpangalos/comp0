@@ -1,13 +1,17 @@
 import { useLayoutEffect, useState, type ComponentProps } from "react";
-import { composeRefs, dataAttr } from "@comp0/core";
+import { dataAttr, useComposedRefs } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
-import { ComparisonRowContext } from "./comparison-shared.js";
+import { ComparisonRowContext, useOptionalComparisonContext } from "./comparison-shared.js";
 
 function rowDiffers(row: HTMLElement) {
-  const values = [...row.querySelectorAll("[data-comp0='comparison-value']")].map(
-    (cell) => cell.textContent?.trim() ?? "",
-  );
-  return new Set(values).size > 1;
+  let first: string | undefined;
+  const cells = row.querySelectorAll("[data-comp0='comparison-value']");
+  for (let i = 0; i < cells.length; i += 1) {
+    const text = cells[i]!.textContent?.trim() ?? "";
+    if (first === undefined) first = text;
+    else if (text !== first) return true;
+  }
+  return false;
 }
 
 export type ComparisonRowProps = ComponentProps<"tr"> & AsProp;
@@ -19,6 +23,7 @@ export type ComparisonRowProps = ComponentProps<"tr"> & AsProp;
  * the options apart.
  */
 export function ComparisonRow({ as, ref, ...props }: ComparisonRowProps) {
+  const comparison = useOptionalComparisonContext();
   const [element, setElement] = useState<HTMLTableRowElement | null>(null);
   const [differs, setDiffers] = useState(false);
 
@@ -28,22 +33,19 @@ export function ComparisonRow({ as, ref, ...props }: ComparisonRowProps) {
       setDiffers(rowDiffers(element));
     };
     sync();
+    if (comparison) return comparison.watchRow(element, sync);
     const observer = new MutationObserver(sync);
     observer.observe(element, { childList: true, characterData: true, subtree: true });
     return () => {
       observer.disconnect();
     };
-  }, [element]);
+  }, [comparison, element]);
 
+  const rowRef = useComposedRefs(ref, setElement);
   const Part = partElement(as, "tr");
   return (
     <ComparisonRowContext value={{ differs }}>
-      <Part
-        data-comp0="comparison-row"
-        {...props}
-        ref={composeRefs(ref, setElement)}
-        data-differs={dataAttr(differs)}
-      />
+      <Part data-comp0="comparison-row" {...props} ref={rowRef} data-differs={dataAttr(differs)} />
     </ComparisonRowContext>
   );
 }

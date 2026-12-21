@@ -352,7 +352,7 @@ it("retains the last accepted raw and validated leaves when history fails", () =
   }
 });
 
-it("validates the parent once for history and once for the current turn", () => {
+it.each([1, 3])("validates the parent only twice with %i updates per historical turn", (size) => {
   const builtins = builtInVocabulary.only("Stack", "ProgressBar");
   let parentReads = 0;
   const result = validateEdits('<Update id="p" value={50}/>', {
@@ -365,10 +365,91 @@ it("validates the parent once for history and once for the current turn", () => 
     },
     history: [
       '<Stack><ProgressBar id="p" label="File" value={0}/></Stack>',
-      ...Array.from({ length: 40 }, (_, i) => `<Update id="p" value={${i + 1}}/>`),
+      ...Array.from({ length: 40 }, (_, i) => `<Update id="p" value={${i + 1}}/>`.repeat(size)),
     ],
   });
   expect(result.errors).toEqual([]);
-  expect(result.operations[0]?.expectedRevision).toBe(40);
+  expect(result.operations[0]?.expectedRevision).toBe(40 * size);
   expect(parentReads).toBe(2);
+});
+
+it("replays repeated targets in order and falls back atomically for mixed history", () => {
+  const history = [
+    '<Stack id="list"><ProgressBar id="p" label="File" value={1}/><ProgressBar id="q" label="Job" value={2}/></Stack>',
+    '<Update id="p" value={3}/><Update id="q" value={4}/><Update id="p" label="Renamed"/>',
+    '<Update id="q" label="Task"/><Append to="list"><ProgressBar id="r" label="New" value={5}/></Append>',
+    '<Update id="r" value={6}/><Update id="p" value={7}/>',
+  ];
+  const result = validateEdits(
+    '<Update id="p" value={8}/><Update id="q" value={9}/><Update id="r" value={10}/>',
+    { vocabulary: builtInVocabulary, history },
+  );
+  expect(result.errors).toEqual([]);
+  expect(result.operations.map((op) => op.expectedRevision)).toEqual([3, 2, 1]);
+  for (const invalid of [
+    '<Update id="p" value={8}/><Update id="q" label=""/><Update id="q" label="Fixed"/>',
+    '<Update id="p" value={8}/><Append to="list"><ProgressBar id="r" label="Duplicate" value={0}/></Append>',
+  ]) {
+    const rejected = validateEdits('<Update id="p" value={9}/>', {
+      vocabulary: builtInVocabulary,
+      history: [...history, invalid],
+    });
+    expect(rejected.errors.length).toBeGreaterThan(0);
+    expect(rejected.operations).toEqual([]);
+    const leaves = [
+      { props: { label: "Renamed", value: 7 } },
+      { props: { label: "Task", value: 4 } },
+      { props: { label: "New", value: 6 } },
+    ];
+    expect(rejected.rawNodes).toMatchObject([{ children: leaves }]);
+    expect(rejected.nodes).toMatchObject([{ children: leaves }]);
+  }
+});
+
+it("replays historical Append turns and text-only leaf Update turns without re-validating the parent", () => {
+  const builtins = builtInVocabulary.only("Stack", "Text");
+  let appendParentReads = 0;
+  const appendResult = validateEdits('<Append to="root"><Text id="final">Final</Text></Append>', {
+    vocabulary: {
+      ...builtins,
+      get(name) {
+        if (name === "Stack") appendParentReads += 1;
+        return builtins.get(name);
+      },
+    },
+    history: [
+      '<Stack id="root"><Text id="t0">Initial</Text></Stack>',
+      ...Array.from(
+        { length: 40 },
+        (_, i) => `<Append to="root"><Text id="a${i}">Added ${i}</Text></Append>`,
+      ),
+    ],
+  });
+  expect(appendResult.errors).toEqual([]);
+  expect(appendResult.operations[0]?.expectedRevision).toBe(40);
+  // Stack is read during initial turn, once per append target lookup, and final turn;
+  // full re-validation of the tree would re-read all 40+ prior children every turn.
+  expect(appendResult.nodes[0]).toMatchObject({ id: "root" });
+  expect(
+    appendResult.nodes[0]?.kind === "element" ? appendResult.nodes[0].children.length : 0,
+  ).toBe(42);
+  expect(appendParentReads).toBeLessThan(90);
+
+  let updateParentReads = 0;
+  const updateResult = validateEdits('<Update id="t0" tone="warning"/>', {
+    vocabulary: {
+      ...builtins,
+      get(name) {
+        if (name === "Stack") updateParentReads += 1;
+        return builtins.get(name);
+      },
+    },
+    history: [
+      '<Stack id="root"><Text id="t0">Initial</Text></Stack>',
+      ...Array.from({ length: 40 }, () => '<Update id="t0" tone="muted"/>'),
+    ],
+  });
+  expect(updateResult.errors).toEqual([]);
+  expect(updateResult.operations[0]?.expectedRevision).toBe(40);
+  expect(updateParentReads).toBe(2);
 });

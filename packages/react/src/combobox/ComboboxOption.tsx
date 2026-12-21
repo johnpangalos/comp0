@@ -1,4 +1,5 @@
-import { useStoreSelector } from "../internal/value-store.js";
+import { useSelected } from "../internal/selection.js";
+import { useStoreMatch } from "../internal/value-store.js";
 import {
   useId,
   useLayoutEffect,
@@ -9,7 +10,7 @@ import {
 } from "react";
 import { dataAttr, useComposedRefs } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
-import { useComboboxContext } from "./combobox-shared.js";
+import { useComboboxOptions } from "./combobox-shared.js";
 
 export type ComboboxOptionProps = ComponentProps<"div"> &
   AsProp & {
@@ -30,11 +31,12 @@ export function ComboboxOption({
   ref,
   ...props
 }: ComboboxOptionProps) {
-  const combo = useComboboxContext("ComboboxOption");
-  const { activeKey, collection, isItemVisible, popover, setActiveKey, setSelectedKey } = combo;
+  const combo = useComboboxOptions("ComboboxOption");
+  const { activeKey, selection, listBoxId, collection, popover, setActiveKey, setSelectedKey } =
+    combo;
   const element = useRef<HTMLDivElement | null>(null);
   const generatedId = useId().replace(/:/g, "");
-  const id = idProp ?? `${combo.listBoxId}-option-${generatedId}`;
+  const id = idProp ?? `${listBoxId}-option-${generatedId}`;
   // Filtering happens during render, before the element exists, so crawled
   // text is cached in state and survives the option being filtered out.
   const [crawled, setCrawled] = useState("");
@@ -43,7 +45,7 @@ export function ComboboxOption({
   if (label === undefined && crawled) label = crawled;
   if (label === undefined) label = props["aria-label"] ?? value;
   const resolvedDisabled = Boolean(disabled || combo.disabled);
-  const visible = isItemVisible(label);
+  const visible = combo.isItemVisible(label);
   useLayoutEffect(() => {
     if (textValue !== undefined || typeof children === "string") return;
     const text = element.current?.textContent?.replace(/\s+/g, " ").trim() ?? "";
@@ -71,10 +73,11 @@ export function ComboboxOption({
   useLayoutEffect(() => {
     if (!visible && activeKey.get() === value) setActiveKey("");
   }, [activeKey, setActiveKey, value, visible]);
-  const active = useStoreSelector(activeKey, (key) => key === value && !resolvedDisabled);
+  const activeMatch = useStoreMatch(activeKey, value);
+  const active = activeMatch && !resolvedDisabled;
+  const selected = useSelected(selection, value);
   const composedRef = useComposedRefs(element, ref);
   if (!visible) return null;
-  const selected = combo.selectedKey === value;
 
   const Part = partElement(as, "div");
   return (

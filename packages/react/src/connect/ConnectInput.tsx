@@ -1,6 +1,7 @@
-import { useState, type ComponentProps } from "react";
-import { composeRefs, dataAttr } from "@comp0/core";
+import { useState, useRef, type ComponentProps } from "react";
+import { dataAttr, useComposedRefs } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
+import { useStoreSelector } from "../internal/value-store.js";
 import {
   ConnectInputContext,
   useConnectCardContext,
@@ -29,22 +30,45 @@ export function ConnectInput({
   const context = useConnectContext("ConnectInput");
   const card = useConnectCardContext("ConnectInput");
   const disabled = disabledProp || card.disabled;
+  const selectRef = useRef<HTMLElement | null>(null);
   const [element, setElement] = useState<HTMLElement | null>(null);
-  const [trigger, setTrigger] = useState<HTMLElement | null>(null);
-  const [select, setSelect] = useState<HTMLElement | null>(null);
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   useConnectPort(
-    { value, label, kind, card: card.value, cardLabel: card.label, direction: "input", disabled },
+    {
+      value,
+      label,
+      kind,
+      card: card.value,
+      cardLabel: card.label,
+      direction: "input",
+      disabled,
+    },
     element,
-    trigger,
+    anchor,
   );
+  const connected = useStoreSelector(context.connections, (state) => state.byInput.has(value));
+  const inputRef = useComposedRefs(ref, setElement);
+  const inputContext = {
+    value,
+    label,
+    kind,
+    disabled,
+    focusSelect() {
+      selectRef.current?.focus();
+    },
+    setTrigger: setAnchor,
+    setSelect(element: HTMLElement | null) {
+      selectRef.current = element;
+    },
+  };
   const Part = partElement(as, "div");
   return (
-    <ConnectInputContext value={{ value, label, kind, disabled, select, setTrigger, setSelect }}>
+    <ConnectInputContext value={inputContext}>
       <Part
         data-comp0="connect-input"
         {...props}
-        ref={composeRefs(ref, setElement)}
-        data-connected={dataAttr(context.byInput.has(value))}
+        ref={inputRef}
+        data-connected={dataAttr(connected)}
       >
         {children}
       </Part>

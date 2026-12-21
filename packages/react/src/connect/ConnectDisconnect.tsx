@@ -1,5 +1,6 @@
 import { type ComponentProps, type MouseEvent } from "react";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
+import { useStoreSelector } from "../internal/value-store.js";
 import {
   useConnectCardContext,
   useConnectContext,
@@ -12,7 +13,9 @@ export function ConnectDisconnect({ as, onClick, disabled, ...props }: ConnectDi
   const context = useConnectContext("ConnectDisconnect");
   const card = useConnectCardContext("ConnectDisconnect");
   const input = useConnectInputContext("ConnectDisconnect");
-  const connected = context.byInput.has(input.value);
+  const connected = useStoreSelector(context.connections, (state) =>
+    state.byInput.has(input.value),
+  );
   const Part = partElement(as, "button");
   return (
     <Part
@@ -25,7 +28,7 @@ export function ConnectDisconnect({ as, onClick, disabled, ...props }: ConnectDi
         onClick?.(event);
         if (event.defaultPrevented) return;
         context.disconnect(input.value);
-        input.select?.focus();
+        input.focusSelect();
       }}
     />
   );

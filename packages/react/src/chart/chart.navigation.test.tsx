@@ -1,4 +1,4 @@
-import { act } from "react";
+import { act, Profiler } from "react";
 import { describe, expect, it } from "vitest";
 import { setup } from "../../test/render.js";
 import { BarChart } from "../bar-chart/BarChart.js";
@@ -433,5 +433,60 @@ describe("chart keyboard navigation", () => {
     expect(document.activeElement).toBe(cart);
     await user.keyboard("{ArrowLeft}");
     expect(document.activeElement).toBe(visit);
+  });
+
+  it("re-renders only incident SankeyChartLink parts when active node changes", async () => {
+    const nodes = [
+      { id: "a", label: "A" },
+      { id: "b", label: "B" },
+      { id: "c", label: "C" },
+      { id: "d", label: "D" },
+    ] as const;
+    const links = [
+      { source: "a", target: "b", value: 10 },
+      { source: "c", target: "d", value: 10 },
+    ] as const;
+    let unrelatedRenders = 0;
+    const { container, user } = setup(
+      <SankeyChart nodes={nodes} links={links} nodeLabel="Node" valueLabel="Flow">
+        <SankeyChartPlot aria-label="Disjoint flows">
+          {({ links: positionedLinks, nodes: positionedNodes }) => (
+            <>
+              {positionedLinks.map((link) => {
+                const content = (
+                  <SankeyChartLink key={link.index} link={link}>
+                    <path d={link.path} strokeWidth={link.width} />
+                  </SankeyChartLink>
+                );
+                if (link.value.source === "c") {
+                  return (
+                    <Profiler
+                      key={link.index}
+                      id="unrelated-link"
+                      onRender={() => (unrelatedRenders += 1)}
+                    >
+                      {content}
+                    </Profiler>
+                  );
+                }
+                return content;
+              })}
+              {positionedNodes.map((node) => (
+                <SankeyChartNode key={node.value.id} node={node}>
+                  <rect x={node.x} y={node.y} width={node.width} height={node.height} />
+                </SankeyChartNode>
+              ))}
+            </>
+          )}
+        </SankeyChartPlot>
+      </SankeyChart>,
+      document,
+      { strictMode: false },
+    );
+    const nodeA = container.querySelector<SVGGElement>("[data-node-id='a']")!;
+    const before = unrelatedRenders;
+    act(() => nodeA.focus());
+    await user.keyboard("{ArrowRight}");
+    expect(unrelatedRenders).toBe(before);
   });
 });

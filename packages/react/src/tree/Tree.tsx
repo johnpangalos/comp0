@@ -1,5 +1,5 @@
 import { useState, type ComponentProps, type FocusEvent, type KeyboardEvent } from "react";
-import { useCollection, useCollectionNavigation } from "@comp0/core";
+import { getRovingFocusTarget, useCollection, useCollectionNavigation } from "@comp0/core";
 import { useCollectionPass, useCollectionSeed } from "../internal/collection-pass.js";
 import { useCollectionFocusRecovery } from "../internal/collection-focus-recovery.js";
 import { useOrderedCollection } from "../internal/ordered-collection.js";
@@ -82,17 +82,29 @@ export function Tree({
   };
 
   // Arrow keys, Home/End, and typeahead walk VISIBLE rows only: a collapsed
-  // TreeGroup renders with the hidden attribute, so checking each item's
-  // ancestors for [hidden] excludes entire collapsed subtrees at once.
-  const visibleItems = () =>
-    collection
-      .items()
-      .filter((item) => item.element !== null && item.element.closest("[hidden]") === null);
+  // TreeGroup renders with the hidden attribute, so checking an item's
+  // ancestors for [hidden] excludes collapsed subtrees lazily on demand.
+  const isItemVisible = (item: TreeCollectionItem) =>
+    item.element !== null && item.element.closest("[hidden]") === null;
 
   // Nested items contain their descendants, so the innermost registered element around the
-  // target is the item it belongs to.
-  const itemAround = (items: ReturnType<typeof visibleItems>, target: Node | null) =>
-    items.filter((item) => target && item.element?.contains(target)).at(-1);
+  // target is the item it belongs to. Prefer O(1) closest + registry lookup over an O(n) scan.
+  const itemAround = (target: Node | null) => {
+    if (!target) return undefined;
+    const element = target.nodeType === 1 ? (target as Element) : target.parentElement;
+    const row = element?.closest('[role="treeitem"]');
+    if (row) {
+      const key = row.getAttribute("data-value");
+      if (key !== null) {
+        const found = collection.get(key);
+        if (found?.element === row) return found;
+      }
+    }
+    return collection
+      .items()
+      .filter((item) => item.element?.contains(target))
+      .at(-1);
+  };
 
   const setItemOpen = (key: string, nextOpen: boolean) => {
     setOpen((current) => {
@@ -143,7 +155,7 @@ export function Tree({
               onFocus?.(event);
               recovery.onFocus(event);
               if (event.defaultPrevented) return;
-              const item = itemAround(collection.items(), event.target);
+              const item = itemAround(event.target);
               if (item && !item.disabled) setFocusedKey(item.key);
             }}
             onBlur={(event: FocusEvent<HTMLDivElement>) => {
@@ -158,10 +170,9 @@ export function Tree({
                 ownerWindow && event.target instanceof ownerWindow.HTMLElement
                   ? event.target
                   : null;
-              const visible = visibleItems();
-              const current = itemAround(visible, target);
+              const current = itemAround(target);
               const currentElement = current?.element;
-              if (!current || !currentElement) return;
+              if (!current || !currentElement || !isItemVisible(current)) return;
               const rtl = writingDirection(event.currentTarget) === "rtl";
               const expandKey = rtl ? "ArrowLeft" : "ArrowRight";
               const collapseKey = rtl ? "ArrowRight" : "ArrowLeft";
@@ -179,8 +190,18 @@ export function Tree({
                 }
                 // The first child of an expanded item is the next visible row
                 // inside its element.
-                const next = visible[visible.indexOf(current) + 1];
-                if (next?.element && currentElement.contains(next.element)) focusItem(next.key);
+                const items = collection.items();
+                const startIndex = items.indexOf(current);
+                if (startIndex >= 0) {
+                  for (let i = startIndex + 1; i < items.length; i += 1) {
+                    const candidate = items[i]!;
+                    if (!candidate.element || !currentElement.contains(candidate.element)) break;
+                    if (isItemVisible(candidate)) {
+                      focusItem(candidate.key);
+                      break;
+                    }
+                  }
+                }
                 return;
               }
               if (event.key === collapseKey) {
@@ -190,9 +211,28 @@ export function Tree({
                   setItemOpen(current.key, false);
                   return;
                 }
-                const parent = visible
-                  .filter((item) => item !== current && item.element?.contains(currentElement))
-                  .at(-1);
+                let parent: TreeCollectionItem | undefined;
+                for (let key = current.parent; key; key = parent.parent) {
+                  const candidate = collection.get(key);
+                  if (!candidate) break;
+                  if (isItemVisible(candidate)) {
+                    parent = candidate;
+                    break;
+                  }
+                  parent = candidate;
+                }
+                if (parent && !isItemVisible(parent)) parent = undefined;
+                if (!parent && current.parent === null) {
+                  parent = collection
+                    .items()
+                    .filter(
+                      (item) =>
+                        item !== current &&
+                        isItemVisible(item) &&
+                        item.element?.contains(currentElement),
+                    )
+                    .at(-1);
+                }
                 if (parent && !parent.disabled) {
                   event.preventDefault();
                   focusItem(parent.key);
@@ -202,7 +242,15 @@ export function Tree({
               // Enter and Space select in TreeItem's own handler; anything they
               // handled arrives here already default-prevented.
               if (event.key === "Enter" || event.key === " ") return;
-              const key = navigate(event.key, visible, current.key, { orientation: "vertical" });
+              const items = collection.items();
+              let key = getRovingFocusTarget(items, current.key, event.key, {
+                orientation: "vertical",
+                isVisible: isItemVisible,
+              });
+              if (!key && event.key.length === 1) {
+                const visible = items.filter(isItemVisible);
+                key = navigate(event.key, visible, current.key, { orientation: "vertical" });
+              }
               if (!key) return;
               event.preventDefault();
               focusItem(key);

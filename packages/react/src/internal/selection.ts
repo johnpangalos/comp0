@@ -1,9 +1,34 @@
-import { useState } from "react";
+import { keyedListeners } from "./value-store.js";
+import { useState, useSyncExternalStore } from "react";
 import { useControllableState, type ControllableStateOptions } from "@comp0/core";
 import { sameOrder } from "./same-order.js";
-import { createValueStore, useOptionalStoreSelector, type ValueStore } from "./value-store.js";
 
-export type Selection = ValueStore<ReadonlySet<string>>;
+export type Selection = ReturnType<typeof createSelectionStore>;
+
+function createSelectionStore(initial: ReadonlySet<string>) {
+  let keys = initial;
+  const listeners = new Set<() => void>();
+  const keyed = keyedListeners<string>();
+  return {
+    get: () => keys,
+    has: (key: string) => keys.has(key),
+    set(next: ReadonlySet<string>) {
+      if (Object.is(keys, next)) return;
+      const previous = keys;
+      keys = next;
+      for (const key of previous) if (!next.has(key)) keyed.notify(key);
+      for (const key of next) if (!previous.has(key)) keyed.notify(key);
+      for (const listener of listeners) listener();
+    },
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    subscribeKey: keyed.subscribe,
+  };
+}
 
 function selectionKeys(value: string | string[] | null): ReadonlySet<string> {
   if (value === null) return new Set();
@@ -27,7 +52,7 @@ export function useSelectionState<T extends string | string[] | null>(
   const controlled = options.value;
   const [source, setSource] = useState(() => ({
     controlled,
-    selection: createValueStore(selectionKeys(value)),
+    selection: createSelectionStore(selectionKeys(value)),
   }));
   // Parent renders often recreate the same list. Keep the existing subscriptions
   // until the controlled values change, including switches to uncontrolled state.
@@ -36,7 +61,7 @@ export function useSelectionState<T extends string | string[] | null>(
     controlled !== previous &&
     !(Array.isArray(previous) && Array.isArray(controlled) && sameOrder(previous, controlled))
   ) {
-    setSource({ controlled, selection: createValueStore(selectionKeys(value)) });
+    setSource({ controlled, selection: createSelectionStore(selectionKeys(value)) });
   }
   const { selection } = source;
   const state = {
@@ -55,6 +80,11 @@ export function useSelectionState<T extends string | string[] | null>(
   return { value, change, state, selection };
 }
 
+const subscribeToNothing = () => () => {};
+
 export function useSelected(selection: Selection | undefined, key: string | undefined) {
-  return useOptionalStoreSelector(selection, (keys) => key !== undefined && !!keys?.has(key));
+  const subscribe = (listener: () => void) =>
+    selection && key !== undefined ? selection.subscribeKey(key, listener) : subscribeToNothing();
+  const read = () => (selection && key !== undefined ? selection.has(key) : false);
+  return useSyncExternalStore(subscribe, read, read);
 }

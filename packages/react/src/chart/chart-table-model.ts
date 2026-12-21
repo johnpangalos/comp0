@@ -100,19 +100,25 @@ export function chartTableModel(
     }
     case "heatmap": {
       const columns = [...new Set(context.values.map((value) => value.x))];
-      const rows = [...new Set(context.values.map((value) => value.y))];
-      const cells = new Map(
-        context.values.map((value) => [JSON.stringify([value.x, value.y]), value]),
-      );
+      const byRow = new Map<string, Map<string, number>>();
+      for (const { x, y, value } of context.values) {
+        let row = byRow.get(y);
+        if (!row) {
+          row = new Map();
+          byRow.set(y, row);
+        }
+        row.set(x, value);
+      }
       return {
         caption: `${context.valueLabel} by ${context.yLabel} and ${context.xLabel}`,
         columns: [context.yLabel, ...columns],
-        rows: rows.map((row) => ({
-          key: row,
-          header: row,
+        rows: Array.from(byRow, ([label, row]) => ({
+          key: label,
+          header: label,
           cells: columns.map((column) => {
-            const value = cells.get(JSON.stringify([column, row]));
-            return value ? context.formatY(value.value) : "";
+            const value = row.get(column);
+            if (value === undefined) return "";
+            return context.formatY(value);
           }),
         })),
       };

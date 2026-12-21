@@ -24,6 +24,11 @@ describe("parsePartialJson", () => {
     }
   });
 
+  it("accepts a fenced response after Unicode whitespace", () => {
+    const source = "\u00a0```json\n[1,2]\n```";
+    expect(createPrefixParser()(source)).toEqual(parsePartialJson("[1,2]"));
+  });
+
   it("parses a whole document like JSON.parse", () => {
     const text =
       '{"a": [1, 2.5, -3e2, "x\\ny", true, false, null], "b": {"c": "\\u00e9\\ud83d\\ude00"}}';
@@ -269,4 +274,33 @@ describe("every prefix of a realistic document", () => {
     },
     120_000,
   );
+
+  it("checkpoints open arrays incrementally without mutating earlier snapshots", () => {
+    const source = JSON.stringify({
+      type: "Stack",
+      children: Array.from({ length: 40 }, (_, i) => ({
+        type: "Text",
+        text: i === 12 ? "emoji 😊 and \\u0041" : `Item ${i}`,
+      })),
+    });
+    const parsePrefix = createPrefixParser();
+    const snapshots: { len: number; value: unknown }[] = [];
+    for (let cut = 5; cut <= source.length; cut += 17) {
+      const prefix = source.slice(0, cut);
+      const inc = parsePrefix(prefix);
+      const fresh = parsePartialJson(prefix);
+      expect(inc.value).toEqual(fresh.value);
+      expect(inc.complete).toBe(fresh.complete);
+      expect([...inc.open]).toEqual([...fresh.open]);
+      expect(inc.issues).toEqual(fresh.issues);
+      const arr = (inc.value as { children?: unknown[] } | undefined)?.children;
+      if (Array.isArray(arr)) snapshots.push({ len: arr.length, value: arr });
+    }
+    const finalInc = parsePrefix(source);
+    expect(finalInc.value).toEqual(JSON.parse(source));
+    // Earlier returned arrays must not be mutated in place by later incremental parses.
+    for (const snap of snapshots) {
+      expect((snap.value as unknown[]).length).toBe(snap.len);
+    }
+  });
 });

@@ -296,4 +296,31 @@ describe("tree composition", () => {
     );
     expect(container.querySelector("ul[role='tree'] > li[role='treeitem']")).not.toBeNull();
   });
+
+  it("excludes nested TreeGroup text when extracting a parent TreeItem label for typeahead", async () => {
+    const { container, user } = setup(
+      <Tree aria-label="Workspace" defaultOpen={["alpha"]}>
+        <TreeItem value="alpha">
+          <span>Alpha</span>
+          <TreeGroup>
+            <TreeItem value="zebra">
+              <span>Zebra child</span>
+            </TreeItem>
+          </TreeGroup>
+        </TreeItem>
+        <TreeItem value="beta">
+          <span>Beta</span>
+        </TreeItem>
+        <TreeItem value="zulu">
+          <span>Zulu</span>
+        </TreeItem>
+      </Tree>,
+    );
+    const beta = container.querySelector<HTMLElement>('[data-value="beta"]')!;
+    const zulu = container.querySelector<HTMLElement>('[data-value="zulu"]')!;
+    act(() => beta.focus());
+    // Pressing "z" after Beta must land on Zulu, not match Alpha via its nested "Zebra child".
+    await user.keyboard("z");
+    expect(document.activeElement).toBe(zulu);
+  });
 });

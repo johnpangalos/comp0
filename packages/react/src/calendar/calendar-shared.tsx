@@ -1,11 +1,12 @@
 import { dateFormat } from "../internal/date-format.js";
 import { parseISODate } from "../internal/date.js";
 import { createRequiredContext } from "../internal/context.js";
+import { type ValueStore } from "../internal/value-store.js";
 
 export type CalendarContextValue = {
   disabled: boolean;
   /** The date whose grid cell holds the roving tabIndex, as "YYYY-MM-DD". */
-  focusedDate: string;
+  focusedDate: ValueStore<string>;
   headerId: string;
   locale: string | undefined;
   max: string | undefined;
@@ -35,18 +36,26 @@ type LocaleWithWeekInfo = Intl.Locale & {
   weekInfo?: { firstDay: number };
 };
 
+const weekStarts = new Map<string, number>();
+
 /** First day of the week (1 = Monday … 7 = Sunday) from Intl.Locale weekInfo, Monday fallback. */
 export function resolveWeekStart(locale: string | undefined): number {
   let tag = locale;
   if (!tag && typeof navigator !== "undefined") tag = navigator.language;
+  const key = tag ?? "en";
+  const cached = weekStarts.get(key);
+  if (cached !== undefined) return cached;
+  let result = 1;
   try {
-    const resolved = new Intl.Locale(tag ?? "en") as LocaleWithWeekInfo;
+    const resolved = new Intl.Locale(key) as LocaleWithWeekInfo;
     const weekInfo = resolved.getWeekInfo?.() ?? resolved.weekInfo;
-    if (weekInfo && weekInfo.firstDay >= 1 && weekInfo.firstDay <= 7) return weekInfo.firstDay;
+    if (weekInfo && weekInfo.firstDay >= 1 && weekInfo.firstDay <= 7) result = weekInfo.firstDay;
   } catch {
     // Malformed locale tags fall back to a Monday start below.
   }
-  return 1;
+  if (weekStarts.size >= 32) weekStarts.clear();
+  weekStarts.set(key, result);
+  return result;
 }
 
 /** UTC-noon Date for the first day of an ISO month ("YYYY-MM"). */

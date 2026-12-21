@@ -28,41 +28,51 @@ import {
 } from "../autocomplete/autocomplete-shared.js";
 import { useListBoxContext } from "./list-box-shared.js";
 
+type OptionContext = NonNullable<ReturnType<typeof useAutocompleteOptionContext>>;
+
 function ListBoxOptionPart({
-  as,
-  id: idProp,
-  value,
-  disabled,
-  textValue,
-  children,
-  onClick,
-  onKeyDown,
-  onPointerDown,
-  onPointerEnter,
-  ref,
-  ...props
-}: ListBoxOptionProps) {
+  option,
+  renderedText,
+  virtualFocus,
+  filter,
+  matches,
+}: {
+  option: ListBoxOptionProps;
+  renderedText: ReturnType<typeof resolveAutocompleteItemText>;
+  virtualFocus: OptionContext["active"] | undefined;
+  filter: OptionContext | undefined;
+  matches: boolean;
+}) {
+  const {
+    as,
+    id: idProp,
+    value,
+    disabled,
+    textValue,
+    children,
+    onClick,
+    onKeyDown,
+    onPointerDown,
+    onPointerEnter,
+    ref,
+    ...props
+  } = option;
   const warn = useWarnOnce();
-  const autocomplete = useAutocompleteOptionContext();
   const listBox = useListBoxContext("ListBoxOption");
   const { collection } = listBox;
   const generatedId = useId().replace(/:/g, "");
   const id = idProp ?? `listbox-option-${generatedId}`;
   const resolvedDisabled = Boolean(disabled);
   const selected = useStoreSelector(listBox.selection, (item) => item.value === value);
-  // Autocomplete keeps DOM focus in its input and moves a virtual active option instead, so no
-  // option takes the roving tab stop while it is in charge.
-  const virtualFocus = autocomplete?.disableVirtualFocus === false;
   const ariaLabel = props["aria-label"];
   const elementRef = useRef<HTMLDivElement | null>(null);
   const [crawledLabel, setCrawledLabel] = useState("");
-  const renderedText = resolveAutocompleteItemText(children);
   let label = textValue;
   if (label === undefined && crawledLabel) label = crawledLabel;
   if (label === undefined && renderedText.text) label = renderedText.text;
   if (label === undefined) label = ariaLabel ?? value;
   if (
-    autocomplete?.query &&
+    filter?.query &&
     textValue === undefined &&
     !crawledLabel &&
     !renderedText.text &&
@@ -74,12 +84,12 @@ function ListBoxOptionPart({
       `ListBoxOption with value "${value}" requires textValue when Autocomplete filters child content that cannot be read before render. Its value was used as its text.`,
     );
   }
-  const visible = autocomplete?.isItemVisible(label) ?? true;
+  const visible = filter?.isItemVisible(label) ?? matches;
   // An option the filter hides renders nothing, so it must not be recorded as a stop either.
   useRenderOrderSeed(listBox.seed, value, resolvedDisabled, visible);
   // Subscribing during virtual focus would sort the list after every filtered-out option.
   const isTabStop = useIsTabStop(virtualFocus ? null : listBox.tabStops, value, listBox.selection);
-  const activeOption = useOptionalStoreSelector(autocomplete?.active, (current) => current === id);
+  const activeOption = useOptionalStoreSelector(virtualFocus, (current) => current === id);
   const active = virtualFocus ? activeOption : isTabStop;
   let tabIndex: number | undefined = -1;
   if (resolvedDisabled) tabIndex = undefined;
@@ -163,24 +173,13 @@ function ListBoxOptionPart({
       }}
       onPointerDown={(event: PointerEvent<HTMLDivElement>) => {
         onPointerDown?.(event);
-        if (
-          !event.defaultPrevented &&
-          autocomplete &&
-          !autocomplete.disableVirtualFocus &&
-          event.pointerType !== "touch"
-        )
+        if (!event.defaultPrevented && virtualFocus && event.pointerType !== "touch")
           event.preventDefault();
       }}
       onPointerEnter={(event: PointerEvent<HTMLDivElement>) => {
         onPointerEnter?.(event);
-        if (
-          event.defaultPrevented ||
-          resolvedDisabled ||
-          !autocomplete ||
-          autocomplete.disableVirtualFocus
-        )
-          return;
-        autocomplete.setActiveId(id);
+        if (event.defaultPrevented || resolvedDisabled || !virtualFocus) return;
+        virtualFocus.set(id);
       }}
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
         onKeyDown?.(event);
@@ -209,25 +208,44 @@ export function ListBoxOption(props: ListBoxOptionProps) {
   // Inside a collection pass the option only records itself, so the real options know the
   // whole collection before they render.
   const collecting = useIsCollectionPass();
-  if (collecting) return <CollectedListBoxOption {...props} />;
-  return <ListBoxOptionPart {...props} />;
+  const autocomplete = useAutocompleteOptionContext();
+  const { value, disabled, textValue, children } = props;
+  const renderedText = resolveAutocompleteItemText(children);
+  // Only a label that can change after a DOM crawl needs the query inside
+  // the part. Otherwise pass the match so unchanged options skip their effects.
+  const needsCrawl =
+    textValue === undefined && (typeof children !== "string" || children !== renderedText.text);
+  let filter: OptionContext | undefined;
+  let matches = true;
+  if (autocomplete) {
+    if (!collecting && needsCrawl) filter = autocomplete;
+    else
+      matches = autocomplete.isItemVisible(
+        textValue ?? renderedText.text ?? props["aria-label"] ?? value,
+      );
+  }
+  if (collecting)
+    return <CollectedListBoxOption value={value} disabled={disabled} visible={matches} />;
+
+  // With virtual focus the input holds DOM focus and owns the active option.
+  const virtualFocus = autocomplete?.disableVirtualFocus ? undefined : autocomplete?.active;
+  return (
+    <ListBoxOptionPart
+      option={props}
+      renderedText={renderedText}
+      virtualFocus={virtualFocus}
+      filter={filter}
+      matches={matches}
+    />
+  );
 }
 
 function CollectedListBoxOption({
   value,
   disabled,
-  textValue,
-  children,
-  ...props
-}: ListBoxOptionProps) {
-  const autocomplete = useAutocompleteOptionContext();
+  visible,
+}: Pick<ListBoxOptionProps, "value" | "disabled"> & { visible: boolean }) {
   const listBox = useListBoxContext("ListBoxOption");
-  // The text the real option filters on in its first render, before it can crawl its element.
-  let label = textValue;
-  const renderedText = resolveAutocompleteItemText(children).text;
-  if (label === undefined && renderedText) label = renderedText;
-  if (label === undefined) label = props["aria-label"] ?? value;
-  // An option the filter hides renders nothing, so it must not be recorded as a stop either.
-  useCollectedItem(listBox.seed, value, disabled, autocomplete?.isItemVisible(label) ?? true);
+  useCollectedItem(listBox.seed, value, disabled, visible);
   return null;
 }

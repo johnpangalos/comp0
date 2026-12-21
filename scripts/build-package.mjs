@@ -52,24 +52,66 @@ const packageName = JSON.parse(
 ).name;
 console.log(`Built ${packageName}: ${files.length} files, ${compiledFiles} React-compiled.`);
 
-// Native Node follows every re-export in the component library, even for one Button.
-// Bundle the compiled modules once. Library mode keeps process.env.NODE_ENV dynamic
-// for development warnings. Browser bundlers still get the individual modules.
-if (packageName === "@comp0/react") {
+// Native Node follows every re-export in a barrel package, even for one import.
+// Bundle the compiled modules once for the "node" export condition while keeping
+// process.env.NODE_ENV dynamic for development warnings. Browser bundlers still
+// receive the individual unbundled ESM modules for tree-shaking.
+const nodeBundleConfigs = {
+  "@comp0/core": {
+    entry: { node: path.join(outputDirectory, "index.js") },
+    external: [/^react(?:-dom)?(\/|$)/],
+  },
+  "@comp0/react": {
+    entry: { node: path.join(outputDirectory, "index.js") },
+    external: [/^react(?:-dom)?(\/|$)/, "@comp0/core"],
+  },
+  "@comp0/genui": {
+    entry: {
+      node: path.join(outputDirectory, "index.js"),
+      "rsc/node": path.join(outputDirectory, "rsc/index.js"),
+      "rsc/client.node": path.join(outputDirectory, "rsc/client.js"),
+      "composition/node": path.join(outputDirectory, "composition/index.js"),
+      "mcp/node": path.join(outputDirectory, "mcp/index.js"),
+    },
+    external: [/^react(?:-dom)?(\/|$)/, "@comp0/core", "@comp0/react"],
+  },
+};
+
+const nodeConfig = nodeBundleConfigs[packageName];
+if (nodeConfig) {
   const { build } = await import("vite");
   await build({
     configFile: false,
     publicDir: false,
+    // Keep the server entry pointing to the client entry. Otherwise the two
+    // can share an implementation chunk that has lost its "use client" marker.
+    plugins: [
+      {
+        name: "rsc-client-boundary",
+        enforce: "pre",
+        resolveId(id, importer) {
+          if (packageName !== "@comp0/genui" || id !== "./client.js" || !importer) return;
+          if (path.dirname(importer) !== path.join(outputDirectory, "rsc")) return;
+          return { id: "./client.node.mjs", external: true };
+        },
+      },
+    ],
+    logLevel: "warn",
     build: {
       emptyOutDir: false,
+      minify: false,
       lib: {
-        entry: path.join(outputDirectory, "index.js"),
+        entry: nodeConfig.entry,
         formats: ["es"],
-        fileName: () => "node.mjs",
+        fileName: (_format, entryName) => `${entryName}.mjs`,
       },
       rolldownOptions: {
-        external: [/^react(?:-dom)?(\/|$)/, "@comp0/core"],
-        output: { keepNames: true },
+        external: nodeConfig.external,
+        output: {
+          chunkFileNames: "node-chunks/[name]-[hash].mjs",
+          keepNames: true,
+          minify: true,
+        },
       },
     },
   });

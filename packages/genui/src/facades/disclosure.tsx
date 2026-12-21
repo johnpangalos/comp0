@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { isValidElement, useState, type ReactNode } from "react";
 import {
   Accordion,
   AccordionHeader,
@@ -16,7 +16,15 @@ import {
 import { useHeadingLevel } from "../bridge/heading-level.js";
 import { type CatalogProps } from "../catalog/types.js";
 import { tabsProps, accordionProps, disclosureProps } from "./disclosure.props.js";
-import { asNode, asRecords, asText } from "../safe.js";
+import { asRecords, asText } from "../safe.js";
+
+function asNode(value: unknown): ReactNode {
+  if (value === null || value === undefined) return null;
+  if (typeof value === "string") return value;
+  if (isValidElement(value)) return value;
+  if (Array.isArray(value)) return value.map((item) => asNode(item));
+  return null;
+}
 
 export function TabsFacade({ tabs, label }: CatalogProps<typeof tabsProps>) {
   const entries = asRecords(tabs, 24).filter((tab) => asText(tab.label) !== "");

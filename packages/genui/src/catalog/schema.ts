@@ -72,12 +72,32 @@ export function isShape(value: unknown): value is PropShape {
   return typeof value === "object" && value !== null && !("~standard" in value);
 }
 
+export type ShapeMeta = {
+  entries: ShapeEntry[];
+  known: ReadonlySet<string>;
+  allowedList: string;
+};
+
+const shapeMetaCache = new WeakMap<PropShape, ShapeMeta>();
+
+/** Cached shape entries and O(1) key lookup metadata for validators. */
+export function shapeMeta(shape: PropShape): ShapeMeta {
+  let cached = shapeMetaCache.get(shape);
+  if (cached === undefined) {
+    const entries = Object.entries(shape).map(([key, schema]) => {
+      const optional = key.endsWith("?");
+      return { name: optional ? key.slice(0, -1) : key, schema, optional };
+    });
+    const known = new Set(entries.map((entry) => entry.name));
+    cached = { entries, known, allowedList: entries.map((entry) => entry.name).join(", ") };
+    shapeMetaCache.set(shape, cached);
+  }
+  return cached;
+}
+
 /** The keys of a shape in order, with `?` taken off optional ones. */
 export function shapeEntries(shape: PropShape): ShapeEntry[] {
-  return Object.entries(shape).map(([key, schema]) => {
-    const optional = key.endsWith("?");
-    return { name: optional ? key.slice(0, -1) : key, schema, optional };
-  });
+  return shapeMeta(shape).entries;
 }
 
 /** The shape of the binding object a model writes: `{ "$bind": "seats", "initial": 3 }`. */

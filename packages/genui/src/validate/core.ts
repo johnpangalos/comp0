@@ -5,7 +5,7 @@ import {
   jsonSchemaOf,
   kindOf,
   maxBindingName,
-  shapeEntries,
+  shapeMeta,
   type JsonSchema,
   type PropSchema,
   type PropShape,
@@ -55,8 +55,23 @@ type Checked = { ok: true; value: unknown } | { ok: false };
 const failed: Checked = { ok: false };
 const accepted = (value: unknown): Checked => ({ ok: true, value });
 
+export type CachedValidatedNode = {
+  key: string;
+  entry: CatalogSpec;
+  node: ValidNode;
+  extraNodes: number;
+  maxRelativeDepth: number;
+  declarations: readonly { name: string; initial: JsonValue | undefined }[];
+  expressions: readonly {
+    path: string;
+    source: string;
+    names: readonly string[];
+    component?: string;
+  }[];
+};
+
 type Context = {
-  leaves: WeakMap<object, ValidNode> | undefined;
+  subtrees: WeakMap<object, CachedValidatedNode> | undefined;
   index: ReadonlyMap<string, CatalogSpec>;
   open: ReadonlySet<string>;
   reporting: boolean;
@@ -67,6 +82,7 @@ type Context = {
   expressions: { path: string; source: string; names: readonly string[]; component?: string }[];
   nodes: number;
   depth: number;
+  maxDepth: number;
   nodeLimitReported: boolean;
   component: string | undefined;
 };
@@ -257,15 +273,18 @@ function reportUnknownKeys(
   context: Context,
   value: Record<string, unknown>,
   path: string,
-  known: readonly string[],
+  known: ReadonlySet<string>,
+  allowedList: string,
 ) {
-  for (const key of Object.keys(value)) {
-    if (!known.includes(key)) {
+  if (!context.reporting || context.quiet > 0) return;
+  for (const key in value) {
+    if (!Object.hasOwn(value, key)) continue;
+    if (!known.has(key)) {
       reportClosed(
         context,
         childPointer(path, key),
         "unknown-prop",
-        `${key} is not a property here; allowed properties: ${known.join(", ")}`,
+        `${key} is not a property here; allowed properties: ${allowedList}`,
       );
     }
   }
@@ -273,10 +292,11 @@ function reportUnknownKeys(
 
 function checkShape(shape: PropShape, value: unknown, path: string, context: Context): Checked {
   if (!isRecord(value)) return mismatch(context, path, describeType(shape), value);
-  const entries = shapeEntries(shape);
+  const meta = shapeMeta(shape);
   const result: Record<string, unknown> = {};
   let valid = true;
-  for (const entry of entries) {
+  for (let i = 0; i < meta.entries.length; i += 1) {
+    const entry = meta.entries[i]!;
     const raw = Object.hasOwn(value, entry.name) ? value[entry.name] : undefined;
     const childPath = childPointer(path, entry.name);
     const checked = checkEntry(entry, raw, childPath, path, context, (item) =>
@@ -288,12 +308,7 @@ function checkShape(shape: PropShape, value: unknown, path: string, context: Con
       valid = false;
     }
   }
-  reportUnknownKeys(
-    context,
-    value,
-    path,
-    entries.map((entry) => entry.name),
-  );
+  reportUnknownKeys(context, value, path, meta.known, meta.allowedList);
   return valid ? accepted(result) : failed;
 }
 
@@ -407,6 +422,42 @@ function checkLibrary(schema: PropSchema, value: unknown, path: string, context:
   return failed;
 }
 
+type JsonObjectMeta = {
+  properties: Record<string, unknown>;
+  entries: readonly { name: string; optional: boolean; schema: JsonSchema }[];
+  known: ReadonlySet<string>;
+  allowedList: string;
+};
+
+const jsonObjectMetaCache = new WeakMap<JsonSchema, JsonObjectMeta>();
+
+function jsonObjectMeta(json: JsonSchema): JsonObjectMeta {
+  let meta = jsonObjectMetaCache.get(json);
+  if (meta === undefined) {
+    const properties = (isRecord(json.properties) ? json.properties : {}) as Record<
+      string,
+      unknown
+    >;
+    const required = new Set(Array.isArray(json.required) ? json.required : []);
+    const entries: { name: string; optional: boolean; schema: JsonSchema }[] = [];
+    const names = Object.keys(properties);
+    for (let i = 0; i < names.length; i += 1) {
+      const name = names[i]!;
+      const child = properties[name];
+      if (!isRecord(child)) continue;
+      entries.push({ name, optional: !required.has(name), schema: child });
+    }
+    meta = {
+      properties,
+      entries,
+      known: new Set(names),
+      allowedList: names.join(", "),
+    };
+    jsonObjectMetaCache.set(json, meta);
+  }
+  return meta;
+}
+
 function checkJsonObject(
   json: JsonSchema,
   value: unknown,
@@ -414,30 +465,30 @@ function checkJsonObject(
   context: Context,
 ): Checked {
   if (!isRecord(value)) return mismatch(context, path, describeJsonType(json), value);
-  const properties = (isRecord(json.properties) ? json.properties : {}) as Record<string, unknown>;
-  const required = new Set(Array.isArray(json.required) ? json.required : []);
+  const meta = jsonObjectMeta(json);
   const result: Record<string, unknown> = {};
   let valid = true;
-  for (const [name, child] of Object.entries(properties)) {
-    if (!isRecord(child)) continue;
-    const entry = { name, optional: !required.has(name) };
-    const raw = Object.hasOwn(value, name) ? value[name] : undefined;
-    const childPath = childPointer(path, name);
+  for (let i = 0; i < meta.entries.length; i += 1) {
+    const entry = meta.entries[i]!;
+    const raw = Object.hasOwn(value, entry.name) ? value[entry.name] : undefined;
+    const childPath = childPointer(path, entry.name);
     const checked = checkEntry(entry, raw, childPath, path, context, (item) =>
-      checkJson(child, item, childPath, context),
+      checkJson(entry.schema, item, childPath, context),
     );
     if (checked?.ok) {
-      if (checked.value !== undefined) result[name] = checked.value;
+      if (checked.value !== undefined) result[entry.name] = checked.value;
     } else if (!entry.optional) {
       valid = false;
     }
   }
   const extra = json.additionalProperties;
   if (extra === undefined || extra === false) {
-    reportUnknownKeys(context, value, path, Object.keys(properties));
+    reportUnknownKeys(context, value, path, meta.known, meta.allowedList);
   } else {
-    for (const [key, item] of Object.entries(value)) {
-      if (!Object.hasOwn(properties, key)) result[key] = item;
+    for (const key in value) {
+      if (Object.hasOwn(value, key) && !Object.hasOwn(meta.properties, key)) {
+        result[key] = value[key];
+      }
     }
   }
   return valid ? accepted(result) : failed;
@@ -575,9 +626,20 @@ function checkNodes(value: unknown, path: string, context: Context): Checked {
   return accepted(result);
 }
 
+function hasOpenUnder(open: ReadonlySet<string>, path: string) {
+  if (open.has(path)) return true;
+  if (open.size === 0) return false;
+  const prefix = `${path}/`;
+  for (const candidate of open) {
+    if (candidate.startsWith(prefix)) return true;
+  }
+  return false;
+}
+
 function validateNodeAt(value: unknown, path: string, context: Context): ValidNode | undefined {
   const outerComponent = context.component;
   context.depth += 1;
+  if (context.depth > context.maxDepth) context.maxDepth = context.depth;
   try {
     if (!isRecord(value)) {
       context.component = undefined;
@@ -640,20 +702,42 @@ function validateNodeAt(value: unknown, path: string, context: Context): ValidNo
       }
       return undefined;
     }
-    // A cached leaf still counts toward both limits. Only closed parser objects are
-    // shared across prefixes. Bindings, expressions and nested nodes need a fresh walk.
-    const cached = context.leaves?.get(value);
-    if (cached && cached.key === path && cached.entry === entry) return cached;
-    const nodes = context.nodes;
-    const declarations = context.declarations.length;
-    const expressions = context.expressions.length;
+    // Only closed parser objects are shared across prefixes. Replay their node
+    // budget, binding declarations, and expressions in document order when they
+    // still fit within the global node and depth limits.
+    const cached = context.subtrees?.get(value);
+    if (
+      cached &&
+      cached.key === path &&
+      cached.entry === entry &&
+      context.nodes + cached.extraNodes <= maxNodes &&
+      context.depth + cached.maxRelativeDepth <= maxNodeDepth
+    ) {
+      context.nodes += cached.extraNodes;
+      if (context.depth + cached.maxRelativeDepth > context.maxDepth) {
+        context.maxDepth = context.depth + cached.maxRelativeDepth;
+      }
+      for (let i = 0; i < cached.declarations.length; i += 1) {
+        context.declarations.push(cached.declarations[i]!);
+      }
+      for (let i = 0; i < cached.expressions.length; i += 1) {
+        context.expressions.push(cached.expressions[i]!);
+      }
+      return cached.node;
+    }
+    const nodesBefore = context.nodes;
+    const outerMaxDepth = context.maxDepth;
+    context.maxDepth = context.depth;
+    const declarationsBefore = context.declarations.length;
+    const expressionsBefore = context.expressions.length;
     context.component = entry.name;
     const props: Record<string, unknown> = {};
     // A component without everything its schema requires is withheld: it would be a control
     // without a name, or a chart without data. While streaming it appears once the rest arrives.
     let withheld = false;
-    const entries = shapeEntries(entry.props);
-    for (const prop of entries) {
+    const meta = shapeMeta(entry.props);
+    for (let i = 0; i < meta.entries.length; i += 1) {
+      const prop = meta.entries[i]!;
       const raw = Object.hasOwn(value, prop.name) ? value[prop.name] : undefined;
       const childPath = childPointer(path, prop.name);
       context.component = entry.name;
@@ -665,28 +749,40 @@ function validateNodeAt(value: unknown, path: string, context: Context): ValidNo
       // A link whose URL is unsafe or unfinished still shows its text.
       else if (!prop.optional && (checked === undefined || !isUrl(prop.schema))) withheld = true;
     }
-    const names = entries.map((prop) => prop.name);
-    for (const key of Object.keys(value)) {
-      if (key !== "type" && !names.includes(key)) {
-        reportClosed(
-          context,
-          childPointer(path, key),
-          "unknown-prop",
-          `${key} is not a property of ${entry.name}; allowed: type, ${names.join(", ")}`,
-          path,
-        );
+    if (context.reporting && context.quiet === 0) {
+      for (const key in value) {
+        if (!Object.hasOwn(value, key)) continue;
+        if (key !== "type" && !meta.known.has(key)) {
+          reportClosed(
+            context,
+            childPointer(path, key),
+            "unknown-prop",
+            `${key} is not a property of ${entry.name}; allowed: type, ${meta.allowedList}`,
+            path,
+          );
+        }
       }
     }
+    const subtreeMaxDepth = context.maxDepth;
+    if (outerMaxDepth > context.maxDepth) context.maxDepth = outerMaxDepth;
     if (withheld) return undefined;
     const node = new ValidNode(path, entry, props);
-    if (
-      context.leaves &&
-      !context.open.has(path) &&
-      nodes === context.nodes &&
-      declarations === context.declarations.length &&
-      expressions === context.expressions.length
-    ) {
-      context.leaves.set(value, node);
+    if (context.subtrees && !hasOpenUnder(context.open, path)) {
+      context.subtrees.set(value, {
+        key: path,
+        entry,
+        node,
+        extraNodes: context.nodes - nodesBefore,
+        maxRelativeDepth: subtreeMaxDepth - context.depth,
+        declarations:
+          context.declarations.length > declarationsBefore
+            ? context.declarations.slice(declarationsBefore)
+            : [],
+        expressions:
+          context.expressions.length > expressionsBefore
+            ? context.expressions.slice(expressionsBefore)
+            : [],
+      });
     }
     return node;
   } finally {
@@ -721,13 +817,13 @@ function toParse(input: unknown, complete: boolean): PartialParse {
 export function validateWith(
   input: unknown,
   options: ValidateOptions & { catalog: readonly CatalogSpec[] },
-  leaves?: WeakMap<object, ValidNode>,
+  subtrees?: WeakMap<object, CachedValidatedNode>,
 ): ValidatedResponse {
   const complete = options.complete ?? true;
   const { catalog } = options;
   const parsed = toParse(input, complete);
   const context: Context = {
-    leaves: complete ? undefined : leaves,
+    subtrees: complete ? undefined : subtrees,
     index: indexOf(catalog),
     open: parsed.open,
     reporting: complete,
@@ -738,6 +834,7 @@ export function validateWith(
     expressions: [],
     nodes: 0,
     depth: 0,
+    maxDepth: 0,
     nodeLimitReported: false,
     component: undefined,
   };

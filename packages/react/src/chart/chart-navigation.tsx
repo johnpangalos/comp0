@@ -1,5 +1,5 @@
 import { useCollection, type Collection, type CollectionItem } from "@comp0/core";
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { useValueStore, type ValueStore } from "../internal/value-store.js";
 import { createRequiredContext } from "../internal/context.js";
 
@@ -8,7 +8,7 @@ type ChartNavigationContextValue = {
   collection: Collection<CollectionItem<SVGElement>>;
   getTargetIndex?: ((currentIndex: number, key: string) => number | undefined) | undefined;
   loop: boolean;
-  overlayElement: SVGGElement | null;
+  overlayElement: ValueStore<SVGGElement | null>;
   orientation: "horizontal" | "vertical" | "both";
   count: number;
   tabStopIndex: ValueStore<number>;
@@ -37,7 +37,9 @@ export function ChartNavigationProvider({
 }: ChartNavigationProviderProps) {
   const collection = useCollection<CollectionItem<SVGElement>>();
   const tabStopIndex = useValueStore(0);
-  const [overlayElement, setOverlayElement] = useState<SVGGElement | null>(null);
+  // Keep the overlay element in a store so mounting the overlay never forces a second
+  // full-chart commit across all marks; only the one active mark subscribes to it.
+  const overlayElement = useValueStore<SVGGElement | null>(null);
 
   return (
     <ChartNavigationContext
@@ -54,7 +56,7 @@ export function ChartNavigationProvider({
       {children}
       {paintActiveLast && (
         <g
-          ref={setOverlayElement}
+          ref={(node) => overlayElement.set(node)}
           tabIndex={-1}
           aria-hidden="true"
           pointerEvents="none"

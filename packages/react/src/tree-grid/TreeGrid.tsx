@@ -8,7 +8,12 @@ import {
   type ComponentProps,
   type KeyboardEvent,
 } from "react";
-import { useCollection, useCollectionNavigation, useComposedRefs } from "@comp0/core";
+import {
+  getRovingFocusTarget,
+  useCollection,
+  useCollectionNavigation,
+  useComposedRefs,
+} from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { FOCUSABLE_SELECTOR } from "../internal/focusable.js";
 import {
@@ -84,11 +89,6 @@ export function TreeGrid({
 
   const orderedRows = () =>
     rowCollection.items().filter((row): row is MountedRow => row.element !== null);
-  const visibleRows = () => {
-    const metadata = rowMetadata.get();
-    return orderedRows().filter((row) => metadata.get(row.key)?.visible && !row.disabled);
-  };
-
   const ownerRow = (key: string) => {
     if (key.startsWith("row:")) return key.slice(4);
     return cellCollection.get(key)?.rowValue;
@@ -332,8 +332,14 @@ export function TreeGrid({
     const rtl = writingDirection(event.currentTarget) === "rtl";
     const expandKey = rtl ? "ArrowLeft" : "ArrowRight";
     const collapseKey = rtl ? "ArrowRight" : "ArrowLeft";
-    const verticalKey = (key: string) =>
-      navigate(key, visibleRows(), row.key, { orientation: "vertical", typeahead: false });
+    const verticalKey = (key: string) => {
+      const currentMetadata = rowMetadata.get();
+      return getRovingFocusTarget(rowCollection.items(), row.key, key, {
+        orientation: "vertical",
+        isVisible: (candidate) =>
+          candidate.element !== null && Boolean(currentMetadata.get(candidate.key)?.visible),
+      });
+    };
     let moved = false;
 
     if (event.key === expandKey) {

@@ -1,6 +1,7 @@
 import { useState, type ComponentProps } from "react";
 import { sameOrder } from "../internal/same-order.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
+import { useValueStore } from "../internal/value-store.js";
 import { ChartInteractionProvider } from "./chart-interaction-context.js";
 import { ChartMetaContext, type HistogramBinOptions } from "./chart-meta.js";
 import { ChartContext, type ChartContextValue } from "./chart-shared.js";
@@ -22,13 +23,13 @@ export type ChartFigureProps = ComponentProps<"figure"> &
 
 /** The figure every chart root renders: shares the chart data, interaction state, and table hints. */
 export function ChartFigure({ as, context, ...props }: ChartFigureProps) {
-  const [title, setTitle] = useState<string | null>(null);
-  const [histogramBins, setHistogramBins] = useState<HistogramBinOptions | null>(null);
+  const title = useValueStore<string | null>(null);
+  const histogramBins = useValueStore<HistogramBinOptions | null>(null);
   const Part = partElement(as, "figure");
   return (
     <ChartInteractionProvider>
       <ChartContext value={context}>
-        <ChartMetaContext value={{ title, setTitle, histogramBins, setHistogramBins }}>
+        <ChartMetaContext value={{ title, histogramBins }}>
           <Part data-comp0="chart" {...props} />
         </ChartMetaContext>
       </ChartContext>

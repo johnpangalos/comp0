@@ -67,6 +67,7 @@ const hex4 = /^[0-9a-fA-F]{4}$/;
 
 /** Escapes a key for use in a JSON Pointer. */
 export function escapePointer(key: string): string {
+  if (!key.includes("~") && !key.includes("/")) return key;
   return key.replaceAll("~", "~0").replaceAll("/", "~1");
 }
 
@@ -77,6 +78,10 @@ export function childPointer(path: string, key: string | number): string {
 
 /** Sets an own data property, including a key such as `__proto__`, without touching prototypes. */
 function setOwn(target: Record<string, JsonValue>, key: string, value: JsonValue) {
+  if (key !== "__proto__" && !(key in Object.prototype)) {
+    target[key] = value;
+    return;
+  }
   Object.defineProperty(target, key, {
     value,
     enumerable: true,
@@ -85,10 +90,23 @@ function setOwn(target: Record<string, JsonValue>, key: string, value: JsonValue
   });
 }
 
+function isNumberChar(code: number): boolean {
+  return (
+    (code >= 48 && code <= 57) ||
+    code === 43 ||
+    code === 45 ||
+    code === 46 ||
+    code === 69 ||
+    code === 101
+  );
+}
+
 const none = Symbol("none");
 type Read = JsonValue | typeof none;
 
-type ClosedObjects = Map<number, { end: number; value: JsonValue }>;
+type ClosedContainers = Map<number, { end: number; value: JsonValue }>;
+type OpenArrayCheckpoint = { pos: number; items: JsonValue[] };
+type OpenArrays = Map<number, OpenArrayCheckpoint>;
 
 class Reader {
   readonly open = new Set<string>();
@@ -100,7 +118,8 @@ class Reader {
   constructor(
     readonly text: string,
     readonly final: boolean,
-    readonly closed?: ClosedObjects,
+    readonly closed?: ClosedContainers,
+    readonly openArrays?: OpenArrays,
   ) {}
 
   fail(path: string, message: string) {
@@ -147,7 +166,22 @@ class Reader {
       }
       return value;
     }
-    if (character === "[") return this.readArray(path, depth);
+    if (character === "[") {
+      if (!this.closed) return this.readArray(path, depth);
+      const start = this.position;
+      const cached = this.closed.get(start);
+      if (cached) {
+        this.position = cached.end;
+        return cached.value;
+      }
+      const issues = this.issues.length;
+      const value = this.readArray(path, depth);
+      if (!this.stopped && value !== none && this.issues.length === issues) {
+        this.closed.set(start, { end: this.position, value });
+        this.openArrays?.delete(start);
+      }
+      return value;
+    }
     if (character === '"') return this.readString(path);
     if (character === "-" || (character >= "0" && character <= "9")) return this.readNumber(path);
     if (character === "t" || character === "f" || character === "n") return this.readLiteral(path);
@@ -181,7 +215,7 @@ class Reader {
     const { text } = this;
     const start = this.position;
     let end = start;
-    while (end < text.length && /[0-9+\-.eE]/.test(text[end]!)) end += 1;
+    while (end < text.length && isNumberChar(text.charCodeAt(end))) end += 1;
     const token = text.slice(start, end);
     this.position = end;
     const touchesEnd = end >= text.length;
@@ -222,24 +256,29 @@ class Reader {
 
   readString(path: string): Read {
     const { text } = this;
+    const length = text.length;
     this.position += 1;
     let result = "";
     let chunkStart = this.position;
+    let hasSurrogate = false;
     for (;;) {
-      if (this.position >= text.length) {
-        result += text.slice(chunkStart);
+      if (this.position >= length) {
+        result = result === "" ? text.slice(chunkStart) : result + text.slice(chunkStart);
         this.open.add(path);
         this.stopped = true;
+        if (!hasSurrogate) return result;
         // A pair of surrogates split across two chunks is not a character yet.
-        return result.replace(trailingHighSurrogate, "").replace(loneSurrogate, "�");
+        return result.replace(trailingHighSurrogate, "").replace(loneSurrogate, "\uFFFD");
       }
-      const character = text[this.position]!;
-      if (character === '"') {
-        result += text.slice(chunkStart, this.position);
+      const code = text.charCodeAt(this.position);
+      if (code === 34) {
+        const piece = text.slice(chunkStart, this.position);
+        result = result === "" ? piece : result + piece;
         this.position += 1;
-        return result.replace(loneSurrogate, "�");
+        return hasSurrogate ? result.replace(loneSurrogate, "\uFFFD") : result;
       }
-      if (character !== "\\") {
+      if (code !== 92) {
+        if (code >= 0xd800 && code <= 0xdfff) hasSurrogate = true;
         this.position += 1;
         continue;
       }
@@ -247,22 +286,24 @@ class Reader {
       const escape = text[this.position + 1];
       if (escape === undefined) {
         // The backslash is the last character: the escape is not written yet.
-        this.position = text.length;
-        chunkStart = text.length;
+        this.position = length;
+        chunkStart = length;
         continue;
       }
       if (escape === "u") {
         const digits = text.slice(this.position + 2, this.position + 6);
         if (digits.length < 4 && /^[0-9a-fA-F]*$/.test(digits)) {
-          this.position = text.length;
-          chunkStart = text.length;
+          this.position = length;
+          chunkStart = length;
           continue;
         }
         if (!hex4.test(digits)) {
           this.fail(path, "Invalid \\u escape in a string");
           return none;
         }
-        result += String.fromCharCode(Number.parseInt(digits, 16));
+        const decodedCode = Number.parseInt(digits, 16);
+        if (decodedCode >= 0xd800 && decodedCode <= 0xdfff) hasSurrogate = true;
+        result += String.fromCharCode(decodedCode);
         this.position += 6;
         chunkStart = this.position;
         continue;
@@ -283,13 +324,40 @@ class Reader {
       this.fail(path, `Nesting is deeper than ${maxJsonDepth} levels`);
       return none;
     }
-    this.position += 1;
-    const items: JsonValue[] = [];
+    const start = this.position;
+    const baseIssues = this.issues.length;
+    const checkpoint = this.openArrays?.get(start);
+    let items: JsonValue[];
+    let lastSafePos: number;
+    let lastSafeLen: number;
+    let checkpointLen: number;
+    if (checkpoint) {
+      this.position = checkpoint.pos;
+      items = checkpoint.items.slice();
+      lastSafePos = checkpoint.pos;
+      lastSafeLen = items.length;
+      checkpointLen = items.length;
+    } else {
+      this.position += 1;
+      items = [];
+      lastSafePos = this.position;
+      lastSafeLen = 0;
+      checkpointLen = 0;
+    }
+    const saveCheckpoint = () => {
+      if (this.openArrays && lastSafeLen > checkpointLen) {
+        this.openArrays.set(start, {
+          pos: lastSafePos,
+          items: items.slice(0, lastSafeLen),
+        });
+      }
+    };
     for (;;) {
       this.skipSpace();
       if (this.atEnd()) {
         this.open.add(path);
         this.stopped = true;
+        saveCheckpoint();
         return items;
       }
       if (this.text[this.position] === "]") {
@@ -300,20 +368,27 @@ class Reader {
       if (value !== none) items.push(value);
       if (this.stopped) {
         this.open.add(path);
+        saveCheckpoint();
         return items;
       }
       this.skipSpace();
       if (this.atEnd()) {
         this.open.add(path);
         this.stopped = true;
+        saveCheckpoint();
         return items;
       }
       const next = this.text[this.position];
       if (next === ",") {
         this.position += 1;
+        if (this.issues.length === baseIssues) {
+          lastSafePos = this.position;
+          lastSafeLen = items.length;
+        }
       } else if (next !== "]") {
         this.fail(path, `Expected "," or "]" but found ${JSON.stringify(next)}`);
         this.open.add(path);
+        saveCheckpoint();
         return items;
       }
     }
@@ -413,27 +488,31 @@ export function parsePartialJson(text: string, options: ParseOptions = {}): Part
   return parse(text, options.final === true);
 }
 
-/** Per stream, a closed object in an unchanged prefix cannot grow or move. Compare
- * after removing fences so a closing fence cannot silently shift offsets. */
+/** Per stream, a closed container or completed array prefix in an unchanged prefix cannot grow or
+ * move. Compare after removing fences so a closing fence cannot silently shift offsets. */
 export function createPrefixParser() {
-  const closed: ClosedObjects = new Map();
-  const cache = { text: "", closed };
+  const closed: ClosedContainers = new Map();
+  const openArrays: OpenArrays = new Map();
+  const cache = { text: "", closed, openArrays };
   return (text: string) => parse(text, false, cache);
 }
 
 function parse(
   text: string,
   final: boolean,
-  cache?: { text: string; closed: ClosedObjects },
+  cache?: { text: string; closed: ClosedContainers; openArrays: OpenArrays },
 ): PartialParse {
   const clipped = text.length > maxJsonLength ? text.slice(0, maxJsonLength) : text;
   const { start, end } = unfence(clipped);
-  const source = clipped.slice(start, end);
+  const source = start === 0 && end === clipped.length ? clipped : clipped.slice(start, end);
   if (cache) {
-    if (!source.startsWith(cache.text)) cache.closed.clear();
+    if (!source.startsWith(cache.text)) {
+      cache.closed.clear();
+      cache.openArrays.clear();
+    }
     cache.text = source;
   }
-  const reader = new Reader(source, final, cache?.closed);
+  const reader = new Reader(source, final, cache?.closed, cache?.openArrays);
   if (clipped.length < text.length) {
     reader.issues.push({
       path: "",

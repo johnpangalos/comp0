@@ -240,10 +240,18 @@ export function stackedChartContext(
       );
       continue;
     }
-    const segmentLabels = value.segments.map((segment) => segment.label);
-    const duplicateSegment = segmentLabels.find(
-      (label, index) => segmentLabels.indexOf(label) !== index,
-    );
+    const segmentLabels: string[] = [];
+    const seenSegments = new Set<string>();
+    let duplicateSegment: string | undefined;
+    for (let i = 0; i < value.segments.length; i += 1) {
+      const label = value.segments[i]!.label;
+      if (seenSegments.has(label)) {
+        duplicateSegment = label;
+        break;
+      }
+      seenSegments.add(label);
+      segmentLabels.push(label);
+    }
     if (duplicateSegment !== undefined) {
       skipped(
         warn,
@@ -344,7 +352,7 @@ export function heatmapChartContext(
       );
       continue;
     }
-    const coordinate = JSON.stringify([value.x, value.y]);
+    const coordinate = `${value.x.length}:${value.x}:${value.y}`;
     if (coordinates.has(coordinate)) {
       skipped(
         warn,

@@ -1,5 +1,10 @@
-import { useLayoutEffect, type ComponentProps, type KeyboardEvent } from "react";
-import { useCollection, useCollectionNavigation } from "@comp0/core";
+import { useLayoutEffect, useRef, type ComponentProps, type KeyboardEvent } from "react";
+import {
+  useCollection,
+  useCollectionNavigation,
+  type CollectionItem,
+  type NavigableItem,
+} from "@comp0/core";
 import { useAutocompleteContext } from "../autocomplete/autocomplete-shared.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import {
@@ -26,6 +31,10 @@ export function MenuList({ as, children, onKeyDown, ref, ...props }: MenuListPro
   const ownContextMenu = contextMenu !== null && contextMenu.contentId === menu.contentId;
   const navigate = useCollectionNavigation();
   const collection = useCollection();
+  const navigableCache = useRef<{
+    items: readonly CollectionItem[];
+    navigable: readonly NavigableItem[];
+  } | null>(null);
   const context = { collection, close: menu.closeAll };
   const attachAutocompleteCollection = autocomplete?.attachCollection;
 
@@ -103,12 +112,24 @@ export function MenuList({ as, children, onKeyDown, ref, ...props }: MenuListPro
           }
           const items = collection.items();
           const activeElement = event.currentTarget.ownerDocument.activeElement;
-          const current = items.find((item) => item.element === activeElement)?.key;
+          const activeValue = activeElement?.getAttribute("data-value");
+          let currentItem = activeValue != null ? collection.get(activeValue) : undefined;
+          if (currentItem?.element !== activeElement) {
+            currentItem = items.find((item) => item.element === activeElement);
+          }
+          const current = currentItem?.key;
           // Disabled commands must remain discoverable by arrow focus; a
           // suggestion collection still skips disabled choices.
-          const navigable = autocomplete
-            ? items
-            : items.map(({ key, textValue }) => ({ key, textValue }));
+          let navigable: readonly NavigableItem[] = items;
+          if (!autocomplete) {
+            if (navigableCache.current?.items !== items) {
+              navigableCache.current = {
+                items,
+                navigable: items.map(({ key, textValue }) => ({ key, textValue })),
+              };
+            }
+            navigable = navigableCache.current.navigable;
+          }
           const key = navigate(event.key, navigable, current, {
             orientation: "vertical",
             loop: true,

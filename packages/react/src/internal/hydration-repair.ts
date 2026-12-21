@@ -35,7 +35,9 @@ export function useHydrationRepair(
     const element = ref.current;
     if (repaired.current || !element) return;
     repaired.current = true;
-    for (const [name, value] of Object.entries(attributes)) {
+    for (const name in attributes) {
+      if (!Object.hasOwn(attributes, name)) continue;
+      const value = attributes[name];
       if (value === undefined || element.getAttribute(name) === value) continue;
       if (value === null) element.removeAttribute(name);
       else element.setAttribute(name, value);

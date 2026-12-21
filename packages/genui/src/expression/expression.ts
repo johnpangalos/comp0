@@ -472,6 +472,20 @@ function run(node: ExpressionNode, read: (name: string) => unknown): ExpressionV
   return binary(node.operator, left, run(node.right, read));
 }
 
+// Keep reusable syntax private. A caller can retain or modify a public parse
+// result, and every evaluation must still read the host's current values.
+const evaluatedExpressions = new Map<string, Expression>();
+
+function expressionFor(source: string) {
+  const cached = evaluatedExpressions.get(source);
+  if (cached) return cached;
+  const result = parseExpression(source);
+  if (!result.ok) return;
+  if (evaluatedExpressions.size >= 256) evaluatedExpressions.clear();
+  evaluatedExpressions.set(source, result.expression);
+  return result.expression;
+}
+
 /**
  * Evaluates an expression. `read` supplies the value of a bound name; anything unset or not a
  * string, number, or boolean reads as `null`, and an operation on `null` gives `null`. The
@@ -481,14 +495,8 @@ export function evaluateExpression(
   expression: Expression | string,
   read: ((name: string) => unknown) | Readonly<Record<string, unknown>>,
 ): ExpressionValue {
-  let parsed: Expression;
-  if (typeof expression === "string") {
-    const result = parseExpression(expression);
-    if (!result.ok) return null;
-    parsed = result.expression;
-  } else {
-    parsed = expression;
-  }
+  const parsed = typeof expression === "string" ? expressionFor(expression) : expression;
+  if (!parsed) return null;
   const reader =
     typeof read === "function"
       ? read

@@ -1,3 +1,4 @@
+import { Profiler } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { checkValidity, fireKeyDown, render, setup } from "../../test/render.js";
 import {
@@ -111,6 +112,38 @@ describe("Combobox", () => {
     expect(document.getElementById("mounted-paris")?.hasAttribute("data-active")).toBe(false);
   });
 
+  it("keeps the first enabled option highlighted as results change without typing", () => {
+    function results(first: "enabled" | "disabled" | "absent") {
+      return (
+        <Combobox autoHighlight defaultOpen allowEmptyCollection>
+          <ComboboxInput aria-label="City" />
+          <ComboboxPopover>
+            {first !== "absent" && (
+              <ComboboxOption value="paris" id="paris" disabled={first === "disabled"}>
+                Paris
+              </ComboboxOption>
+            )}
+            <ComboboxOption value="prague" id="prague">
+              Prague
+            </ComboboxOption>
+          </ComboboxPopover>
+        </Combobox>
+      );
+    }
+    const { getByRole, rerender } = setup(results("enabled"));
+    const input = getByRole("combobox");
+    const highlighted = () => input.getAttribute("aria-activedescendant");
+    expect(highlighted()).toBe("paris");
+    rerender(results("disabled"));
+    expect(highlighted()).toBe("prague");
+    rerender(results("enabled"));
+    expect(highlighted()).toBe("paris");
+    rerender(results("absent"));
+    expect(highlighted()).toBe("prague");
+    rerender(results("enabled"));
+    expect(highlighted()).toBe("paris");
+  });
+
   it("automatically highlights the first visible enabled option after editing", async () => {
     const { container, user } = setup(
       <Combobox autoHighlight defaultOpen>
@@ -187,5 +220,28 @@ describe("Combobox", () => {
 
     await user.keyboard("{Enter}");
     expect(new FormData(form).get("city")).toBe("krakow");
+  });
+
+  it("does not re-render unchanged options while typing with allowEmptyCollection", async () => {
+    let optionRenders = 0;
+    const { container, user } = setup(
+      <Combobox open allowEmptyCollection>
+        <ComboboxInput aria-label="Search" />
+        <ComboboxPopover>
+          <Profiler id="opt-a" onRender={() => (optionRenders += 1)}>
+            <ComboboxOption value="a">Alpha</ComboboxOption>
+          </Profiler>
+          <ComboboxOption value="b">Beta</ComboboxOption>
+        </ComboboxPopover>
+      </Combobox>,
+      document,
+      { strictMode: false },
+    );
+    const input = container.querySelector<HTMLInputElement>("input[role='combobox']")!;
+    const rendersBefore = optionRenders;
+    await user.click(input);
+    await user.type(input, "xyz");
+    expect(input.value).toBe("xyz");
+    expect(optionRenders).toBe(rendersBefore);
   });
 });

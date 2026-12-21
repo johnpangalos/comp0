@@ -2,6 +2,7 @@ import { useLayoutEffect } from "react";
 import { type Collection, type CollectionItem } from "@comp0/core";
 import { createRequiredContext } from "../internal/context.js";
 import { useWarnOnce } from "../internal/dev.js";
+import { createValueStore, type ValueStore } from "../internal/value-store.js";
 
 export type ConnectConnection = { from: string; to: string };
 
@@ -19,46 +20,82 @@ export type ConnectPort = CollectionItem & {
   anchor: HTMLElement;
 };
 
-type ConnectDrag = {
+export type ConnectDrag = {
   output: ConnectPort;
   target: ConnectPort | null;
   x: number;
   y: number;
 };
 
+export type PortDirectory = {
+  ports: readonly ConnectPort[];
+  inputs: ReadonlyMap<string, ConnectPort>;
+  outputs: ReadonlyMap<string, ConnectPort>;
+  outputsByKind: ReadonlyMap<string, readonly ConnectPort[]>;
+  inputByAnchor: WeakMap<Element, ConnectPort>;
+};
+
+export const EMPTY_PORT_DIRECTORY: PortDirectory = {
+  ports: [],
+  inputs: new Map(),
+  outputs: new Map(),
+  outputsByKind: new Map(),
+  inputByAnchor: new WeakMap(),
+};
+
+export function buildPortDirectory(ports: readonly ConnectPort[]): PortDirectory {
+  const inputs = new Map<string, ConnectPort>();
+  const outputs = new Map<string, ConnectPort>();
+  const outputsByKind = new Map<string, ConnectPort[]>();
+  const inputByAnchor = new WeakMap<Element, ConnectPort>();
+  for (let i = 0; i < ports.length; i += 1) {
+    const port = ports[i]!;
+    if (port.direction === "input") {
+      inputs.set(port.value, port);
+      inputByAnchor.set(port.anchor, port);
+    } else {
+      outputs.set(port.value, port);
+      const group = outputsByKind.get(port.kind);
+      if (group) group.push(port);
+      else outputsByKind.set(port.kind, [port]);
+    }
+  }
+  return { ports, inputs, outputs, outputsByKind, inputByAnchor };
+}
+
+export type ConnectionIndex = {
+  connections: readonly ConnectConnection[];
+  byInput: ReadonlyMap<string, ConnectConnection>;
+  byOutput: ReadonlyMap<string, readonly ConnectConnection[]>;
+};
+
+export function buildConnectionIndex(connections: readonly ConnectConnection[]): ConnectionIndex {
+  const byInput = new Map<string, ConnectConnection>();
+  const byOutput = new Map<string, ConnectConnection[]>();
+  for (let i = 0; i < connections.length; i += 1) {
+    const connection = connections[i]!;
+    byInput.set(connection.to, connection);
+    const group = byOutput.get(connection.from);
+    if (group) group.push(connection);
+    else byOutput.set(connection.from, [connection]);
+  }
+  return { connections, byInput, byOutput };
+}
+
 // Keep pointer coordinates out of context so moving the wire doesn't render every card.
 export function createConnectDrag() {
-  let current: ConnectDrag | null = null;
-  const listeners = new Set<() => void>();
-  return {
-    get: () => current,
-    set(next: ConnectDrag | null) {
-      if (current === next) return;
-      current = next;
-      for (const listener of listeners) listener();
-    },
-    subscribe(listener: () => void) {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-  };
+  return createValueStore<ConnectDrag | null>(null);
 }
 
 /** The connection state a Connect hands its parts. */
 export type ConnectContextValue = {
   instructionsId: string;
-  connections: readonly ConnectConnection[];
-  ports: readonly ConnectPort[];
-  inputs: ReadonlyMap<string, ConnectPort>;
-  outputs: ReadonlyMap<string, ConnectPort>;
-  byInput: ReadonlyMap<string, ConnectConnection>;
-  byOutput: ReadonlyMap<string, readonly ConnectConnection[]>;
-  selectedOutput: string | null;
-  drag: ReturnType<typeof createConnectDrag>;
-  element: HTMLElement | null;
-  /** Port registry; read back in document order through `ports`. */
+  connections: ValueStore<ConnectionIndex>;
+  directory: ValueStore<PortDirectory>;
+  selectedPort: ValueStore<ConnectPort | null>;
+  drag: ValueStore<ConnectDrag | null>;
+  element: ValueStore<HTMLElement | null>;
+  /** Port registry; read back in document order through `directory`. */
   portCollection: Collection<ConnectPort>;
   /** Card registry used for Up, Down, Home, and End card navigation. */
   cards: Collection;
@@ -80,7 +117,7 @@ export type ConnectInputContextValue = {
   kind: string;
   disabled: boolean;
   /** The input's native source selector, focused after disconnecting. */
-  select: HTMLElement | null;
+  focusSelect: () => void;
   setTrigger: (element: HTMLElement | null) => void;
   setSelect: (element: HTMLElement | null) => void;
 };

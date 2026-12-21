@@ -69,9 +69,18 @@ export function HeatmapChartPlot({ children, ref, ...props }: HeatmapChartPlotPr
     if (rowDifference !== 0) return rowDifference;
     return columnIndices.get(first.x)! - columnIndices.get(second.x)!;
   });
+  // A row is contiguous. Link the occupied slots above and below each cell as
+  // we visit the rows, so vertical navigation also skips gaps in constant time.
+  const above: (number | undefined)[] = [];
+  const below: (number | undefined)[] = [];
+  const lastInColumn: (number | undefined)[] = [];
   const cells = orderedValues.map((value, index): HeatmapChartCellState => {
     const columnIndex = columnIndices.get(value.x)!;
     const rowIndex = rowIndices.get(value.y)!;
+    const previous = lastInColumn[columnIndex];
+    above[index] = previous;
+    if (previous !== undefined) below[previous] = index;
+    lastInColumn[columnIndex] = index;
     return {
       value,
       index,
@@ -86,29 +95,11 @@ export function HeatmapChartPlot({ children, ref, ...props }: HeatmapChartPlotPr
   const getTargetIndex = (currentIndex: number, key: string) => {
     const current = cells[currentIndex];
     if (!current || !key.startsWith("Arrow")) return undefined;
-    const candidates = cells.filter((cell) => {
-      if (key === "ArrowLeft") {
-        return cell.rowIndex === current.rowIndex && cell.columnIndex < current.columnIndex;
-      }
-      if (key === "ArrowRight") {
-        return cell.rowIndex === current.rowIndex && cell.columnIndex > current.columnIndex;
-      }
-      if (key === "ArrowUp") {
-        return cell.columnIndex === current.columnIndex && cell.rowIndex < current.rowIndex;
-      }
-      return cell.columnIndex === current.columnIndex && cell.rowIndex > current.rowIndex;
-    });
-    candidates.sort((first, second) => {
-      const firstDistance =
-        Math.abs(first.columnIndex - current.columnIndex) +
-        Math.abs(first.rowIndex - current.rowIndex);
-      const secondDistance =
-        Math.abs(second.columnIndex - current.columnIndex) +
-        Math.abs(second.rowIndex - current.rowIndex);
-      return firstDistance - secondDistance;
-    });
-    const target = candidates[0];
-    return target?.index ?? currentIndex;
+    if (key === "ArrowUp") return above[currentIndex] ?? currentIndex;
+    if (key === "ArrowDown") return below[currentIndex] ?? currentIndex;
+    const target = cells[currentIndex + (key === "ArrowLeft" ? -1 : 1)];
+    if (target?.rowIndex === current.rowIndex) return target.index;
+    return currentIndex;
   };
   const xTicks = columns.map((label, index) => ({
     label,
@@ -135,14 +126,10 @@ export function HeatmapChartPlot({ children, ref, ...props }: HeatmapChartPlotPr
       >
         <g role="presentation" data-comp0="heatmap-chart-cells">
           {cells.map((cell) => {
-            if (children)
-              return (
-                <Fragment key={JSON.stringify([cell.value.x, cell.value.y])}>
-                  {children(cell)}
-                </Fragment>
-              );
+            const key = `${cell.value.x.length}:${cell.value.x}:${cell.value.y}`;
+            if (children) return <Fragment key={key}>{children(cell)}</Fragment>;
             return (
-              <Fragment key={JSON.stringify([cell.value.x, cell.value.y])}>
+              <Fragment key={key}>
                 <g aria-hidden="true" data-comp0="heatmap-chart-cell">
                   <rect
                     x={cell.x}

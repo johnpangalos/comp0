@@ -208,3 +208,41 @@ it("walks sibling wrappers once and falls back when a wrapper has multiple items
       .map((item) => item.key),
   ).toEqual(["39", "0"]);
 });
+
+it("recovers nested group order without sorting and keeps enabled items in sync", () => {
+  const collection = createCollection();
+  const root = document.createElement("div");
+  const groups = Array.from({ length: 4 }, (_, g) => {
+    const group = document.createElement("div");
+    for (let i = 0; i < 6; i += 1) {
+      const item = document.createElement("button");
+      const key = `${g}-${i}`;
+      item.textContent = key;
+      group.append(item);
+      collection.register({ key, textValue: key, disabled: i % 2 === 1, element: item });
+    }
+    root.append(group);
+    return group;
+  });
+  document.body.append(root);
+  const enabledBefore = collection.enabledItems();
+  const keys = (items: CollectionItem[]) => items.map((item) => item.key);
+  const ordered = groups.map((group) => Array.from(group.children, (node) => node.textContent));
+  expect(keys(enabledBefore)).toEqual(ordered.flat().filter((_, index) => index % 2 === 0));
+  for (const group of groups.slice().reverse()) root.append(group);
+  const compare = vi.spyOn(Node.prototype, "compareDocumentPosition");
+  try {
+    expect(keys(collection.items())).toEqual(ordered.slice().reverse().flat());
+    // One comparison detects the reorder. The subtree walk does the rest.
+    expect(compare.mock.calls.length).toBeLessThanOrEqual(1);
+  } finally {
+    compare.mockRestore();
+  }
+  const enabledAfterReorder = collection.enabledItems();
+  enabledAfterReorder.shift();
+  expect(collection.enabledItems()[0]?.key).toBe("3-0");
+  const firstEl = groups[3]!.firstElementChild as HTMLElement;
+  collection.register({ key: "3-0", textValue: "3-0", disabled: true, element: firstEl });
+  expect(collection.enabledItems()[0]?.key).toBe("3-2");
+  root.remove();
+});

@@ -13,15 +13,39 @@ export function findTypeaheadMatch(
   search: string,
   currentKey?: string,
 ) {
-  const enabled = items.filter((item) => !item.disabled);
-  if (!search || !enabled.length) return undefined;
+  const length = items.length;
+  if (!search || length === 0) return undefined;
 
-  const startIndex = Math.max(0, enabled.findIndex((item) => item.key === currentKey) + 1);
-  const ordered = [...enabled.slice(startIndex), ...enabled.slice(0, startIndex)];
+  let startIndex = 0;
+  if (currentKey !== undefined) {
+    for (let i = 0; i < length; i += 1) {
+      const item = items[i]!;
+      if (!item.disabled && item.key === currentKey) {
+        startIndex = (i + 1) % length;
+        break;
+      }
+    }
+  }
+
   const normalizedSearch = search.toLocaleLowerCase();
+  const firstCode = normalizedSearch.charCodeAt(0);
+  // Skip locale lowercasing when both leading characters are ASCII letters other
+  // than Turkish dotted/dotless i, which is the only ASCII locale folding exception.
+  const asciiFast = firstCode < 128 && firstCode !== 105;
 
-  return ordered.find((item) => item.textValue.toLocaleLowerCase().startsWith(normalizedSearch))
-    ?.key;
+  for (let offset = 0; offset < length; offset += 1) {
+    const item = items[(startIndex + offset) % length]!;
+    if (item.disabled || !item.textValue) continue;
+    if (asciiFast) {
+      const code = item.textValue.charCodeAt(0);
+      if (code < 128 && code !== 73) {
+        const lower = code >= 65 && code <= 90 ? code + 32 : code;
+        if (lower !== firstCode) continue;
+      }
+    }
+    if (item.textValue.toLocaleLowerCase().startsWith(normalizedSearch)) return item.key;
+  }
+  return undefined;
 }
 
 /**

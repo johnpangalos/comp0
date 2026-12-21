@@ -145,7 +145,17 @@ export function useTreeGroupCount() {
 
 /** The row's own text for typeahead: the item's content minus any nested group. */
 export function treeRowText(element: HTMLElement) {
-  const clone = element.cloneNode(true) as HTMLElement;
-  for (const group of clone.querySelectorAll('[role="group"]')) group.remove();
-  return clone.textContent?.replace(/\s+/g, " ").trim() ?? "";
+  let text = "";
+  const walk = (node: Node) => {
+    for (let child = node.firstChild; child; child = child.nextSibling) {
+      if (child.nodeType === 3 || child.nodeType === 4) {
+        text += child.nodeValue ?? "";
+      } else if (child.nodeType === 1) {
+        if ((child as Element).getAttribute("role") === "group") continue;
+        walk(child);
+      }
+    }
+  };
+  walk(element);
+  return text.replace(/\s+/g, " ").trim();
 }

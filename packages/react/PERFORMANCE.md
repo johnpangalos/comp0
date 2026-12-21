@@ -497,3 +497,42 @@ Inventory grows a full-width heading into occupied rows on a 100-column grid. Wh
 TextReview inserts a header and changes the context of every tenth quote. Imported anchors with short, equal-length sides now share a lookup per quote and context length. Removing a large group of shared highlights can avoid Firefox repainting each deletion when no unrelated highlight competes for paint order. The Firefox cleanup time is near the timer resolution. The second review mounted slightly slower in Chromium and Firefox, and WebKit showed little change on either TextReview workload.
 
 In Node 24.12, validating one new GenUI edit after 100 separate updates to 800 progress bars fell from 283 to 14.7 ms over nine alternating pairs. Each historical update to an independent built-in leaf reuses the target indexes and validates the changed props. Structural turns refresh the indexes. The current edit still receives full validation. These times exclude rendering.
+
+## After next.39
+
+GenUI replays a historical batch of independent built-in leaf updates by validating each intermediate value and staging the result per target. Repeated updates build on the last staged value. Only a fully valid batch changes the document or its revisions. Appends, state contracts, custom vocabularies and the current turn keep full validation.
+
+In Node 24.12, validating one new edit after 100 replies to an 800-item view took 228.7 → 14.4 ms with two updates per reply and 255.2 → 18.3 ms with five. These are medians across nine alternating pairs against next.39, excluding rendering. With one update per reply, 31 pairs measured 14.77 → 15.00 ms.
+
+Autocomplete checks the local filter in the ListBoxOption wrapper when the label is a plain string with stable whitespace or has an explicit textValue. The compiler can reuse the inner part when the match stays the same. Options that need their rendered text still read it after commit.
+
+Each cell shows median milliseconds per input with 1,500 options, comparing packed next.39 with the integrated code. Seven pairs ran in alternating order after warm-up on a shared machine. Times include a layout read and exclude final paint.
+
+| Options                                              |  Chromium 160 |   Firefox 160 |   WebKit 27.2 |
+| ---------------------------------------------------- | ------------: | ------------: | ------------: |
+| Plain labels, all stay visible                       |  19.60 → 4.68 |  33.33 → 6.67 |  15.00 → 2.33 |
+| Plain labels, switch between 1,000 and 1,500 results |  20.22 → 8.23 | 37.00 → 18.17 |  15.50 → 7.00 |
+| Nested elements with textValue                       |  19.17 → 3.30 |  30.17 → 5.33 |  14.67 → 2.00 |
+| Nested elements without textValue                    | 18.10 → 13.78 | 31.83 → 25.50 | 14.50 → 12.83 |
+| Stable results supplied by the app                   |   1.00 → 0.85 |   2.67 → 3.33 |   0.83 → 0.67 |
+
+Firefox was slower with 1,500 app-supplied results. A further 21 pairs with reversed page creation order measured 2.33 → 2.83 ms. With 50 app-supplied results both builds measured 0.67 ms in Firefox.
+
+### Component audit after the first GenUI and Autocomplete changes
+
+The starting build included the two changes above on top of next.39. Across all 147 production examples, the median time to import an example, render it and read layout in Chromium 160 went from 17.65 to 17.15 ms. The median estimated compressed JavaScript size rose from 90,863 to 91,450 bytes. Each example ran in six alternating pairs of fresh documents on localhost with React already loaded. These measurements exclude page bootstrap, styling and paint. All 147 server HTML comparisons matched.
+
+The table gives median milliseconds per operation in nine alternating pairs after warm-up. Browser interactions include synchronous layout. The GenUI rows measure validation in Node 24.12 without rendering. Replaying a historical append can validate just the new subtree when the container accepts arbitrary nodes and the existing identity, depth and size constraints still hold.
+
+| Workload                                                  | Before | After |
+| --------------------------------------------------------- | -----: | ----: |
+| GenUI edit after 850 appends to 100 progress bars         | 877.60 | 10.17 |
+| GenUI edit after 850 updates to 400 text items            | 562.73 |  9.44 |
+| Connect, select an output among 400 controlled port pairs |   4.35 |  0.88 |
+| Tree, move one row among 1,500                            |   0.84 |  0.33 |
+| Sankey, move one node among 1,200                         |   1.78 |  0.65 |
+| Heatmap, mount 1,200 cells with a table                   |  39.90 | 25.30 |
+| Heatmap, rerender with a new title                        |   7.30 | 10.60 |
+| ListBox, type to select the next option among 3,000       |   2.00 |  2.30 |
+
+Two slowdowns repeated with browser page creation order reversed. The synchronous Heatmap title update took 7.2 → 9.3 ms across 17 pairs. Selecting the next ListBox match took 1.9 → 2.3 ms across 21 pairs. The isolated typeahead helper avoids copying the list on an early match, but focus, selection and layout still dominate the keypress.

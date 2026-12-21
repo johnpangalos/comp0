@@ -2,6 +2,7 @@ import { useEffect, useRef, type ComponentProps } from "react";
 import { dataAttr } from "@comp0/core";
 import { isAfter, isBefore } from "../internal/date.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
+import { useStoreMatch } from "../internal/value-store.js";
 import { calendarDayLabel, useCalendarContext } from "../calendar/calendar-shared.js";
 import { useRangeCalendarContext } from "../date-range-picker/date-range-shared.js";
 
@@ -36,7 +37,7 @@ export function RangeCalendarCell({
       previewEnd = rangeCalendar.previewDate;
     }
   }
-  const isFocusedDate = date === calendar.focusedDate;
+  const isFocusedDate = useStoreMatch(calendar.focusedDate, date);
   const rangeStart = Boolean(start && date === start);
   const rangeEnd = Boolean(end && date === end);
   const inRange = Boolean(start && end && isAfter(date, start) && isBefore(date, end));

@@ -36,7 +36,7 @@ export type AutocompleteContextValue = {
 export const [AutocompleteContext, , useAutocompleteContext] =
   createRequiredContext<AutocompleteContextValue>("Autocomplete");
 
-type AutocompleteOptionContextValue = Pick<
+export type AutocompleteOptionContextValue = Pick<
   AutocompleteContextValue,
   "active" | "disableVirtualFocus" | "setActiveId"
 > & {
@@ -48,6 +48,15 @@ export const [AutocompleteOptionContext, , useAutocompleteOptionContext] =
   createRequiredContext<AutocompleteOptionContextValue>("Autocomplete");
 
 export function resolveAutocompleteItemText(children: ReactNode) {
+  if (typeof children === "string") {
+    return { hasElement: false, text: children.replace(/\s+/g, " ").trim() || undefined };
+  }
+  if (typeof children === "number" || typeof children === "bigint") {
+    return { hasElement: false, text: String(children) };
+  }
+  if (children === null || children === undefined || typeof children === "boolean") {
+    return { hasElement: false, text: undefined };
+  }
   let text = "";
   let hasElement = false;
 

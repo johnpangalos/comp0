@@ -122,7 +122,7 @@ export function Select({
       visitSelectOptions(child.props.children);
     });
   };
-  if (registeredText === undefined) visitSelectOptions(children);
+  if (selected && registeredText === undefined) visitSelectOptions(children);
   useFormReset({
     controlRef: selectRef,
     form,

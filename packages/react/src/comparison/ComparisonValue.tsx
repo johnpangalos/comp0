@@ -2,6 +2,7 @@ import { type ComponentProps } from "react";
 import { dataAttr } from "@comp0/core";
 import { useWarnOnce } from "../internal/dev.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
+import { useStoreSelector } from "../internal/value-store.js";
 import { VisuallyHidden } from "../visually-hidden/VisuallyHidden.js";
 import { useComparisonContext, useComparisonRowContext } from "./comparison-shared.js";
 
@@ -35,8 +36,11 @@ export function ComparisonValue({
   const warnOnce = useWarnOnce();
   const { options } = useComparisonContext("ComparisonValue");
   const { differs } = useComparisonRowContext("ComparisonValue");
-  const recommended = options.get(option);
-  if (options.size > 0 && recommended === undefined) {
+  const recommended = useStoreSelector(options, (map) => {
+    if (map.size === 0) return false;
+    return map.get(option);
+  });
+  if (recommended === undefined) {
     warnOnce(
       `comparison-option:${option}`,
       `ComparisonValue option "${option}" does not match any ComparisonOption value.`,

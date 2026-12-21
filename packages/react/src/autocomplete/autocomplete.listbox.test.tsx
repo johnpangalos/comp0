@@ -1,4 +1,4 @@
-import { act, Fragment, Profiler } from "react";
+import { act, Fragment, Profiler, useLayoutEffect } from "react";
 import { describe, expect, it, vi } from "vitest";
 import {
   Autocomplete,
@@ -10,6 +10,7 @@ import {
   TextArea,
   TextField,
 } from "../index.js";
+import { useListBoxContext } from "../list-box/list-box-shared.js";
 import { fireKeyDown, setup } from "../../test/render.js";
 
 function CityOptions() {
@@ -661,4 +662,69 @@ it("leaves stable options untouched when only the externally filtered query chan
   rerender(search("al"));
   expect((getByRole("searchbox") as HTMLInputElement).value).toBe("al");
   expect(committed).not.toHaveBeenCalled();
+});
+
+it("only re-registers stable local results when they reappear", () => {
+  const observe = vi.fn<(collection: ReturnType<typeof useListBoxContext>["collection"]) => void>();
+  function Probe() {
+    const { collection } = useListBoxContext("Probe");
+    useLayoutEffect(() => {
+      observe(collection);
+    }, [collection]);
+    return null;
+  }
+  const options = (
+    <ListBox aria-label="Results">
+      <Probe />
+      <ListBoxOption value="a">Alpha</ListBoxOption>
+      <ListBoxOption value="b" textValue="Alpine">
+        <span>Mountain</span>
+      </ListBoxOption>
+    </ListBox>
+  );
+  const filter = (text: string, query: string) => text.startsWith(query);
+  const search = (inputValue: string) => (
+    <Autocomplete inputValue={inputValue} filter={filter} disableAutoFocusFirst>
+      <SearchField>
+        <SearchFieldInput aria-label="Search" />
+      </SearchField>
+      {options}
+    </Autocomplete>
+  );
+  const { rerender, getAllByRole } = setup(search("A"));
+  const collection = observe.mock.lastCall![0];
+  const register = vi.spyOn(collection, "register");
+  try {
+    rerender(search("Al"));
+    expect(getAllByRole("option")).toHaveLength(2);
+    rerender(search("Alph"));
+    expect(getAllByRole("option").map((el) => el.textContent)).toEqual(["Alpha"]);
+    expect(collection.get("b")).toBeUndefined();
+    expect(register).not.toHaveBeenCalled();
+    rerender(search("Alp"));
+    expect(collection.get("b")?.textValue).toBe("Alpine");
+    expect(register.mock.calls.map(([item]) => item.key)).toEqual(["b"]);
+  } finally {
+    register.mockRestore();
+  }
+});
+
+it("keeps the registered spacing of plain labels while the local filter changes", async () => {
+  const { getByRole, user } = setup(
+    <Autocomplete filter={(text, query) => text.includes(query)}>
+      <SearchField>
+        <SearchFieldInput aria-label="City" />
+      </SearchField>
+      <ListBox aria-label="Cities">
+        <ListBoxOption value="ny">{"New  York"}</ListBoxOption>
+        <ListBoxOption value="nj">New Jersey</ListBoxOption>
+      </ListBox>
+    </Autocomplete>,
+  );
+  const input = getByRole("searchbox");
+  await user.type(input, "New  ");
+  const option = getByRole("option");
+  expect(option.textContent).toBe("New  York");
+  expect(input.getAttribute("aria-activedescendant")).toBe(option.id);
+  expect(document.activeElement).toBe(input);
 });

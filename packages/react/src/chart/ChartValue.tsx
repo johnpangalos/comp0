@@ -1,5 +1,11 @@
-import { useStoreSelector } from "../internal/value-store.js";
-import { useId, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
+import { useStoreMatch, useStoreSelector, type ValueStore } from "../internal/value-store.js";
+import {
+  useId,
+  useSyncExternalStore,
+  type ComponentProps,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 import { composeRefs, dataAttr, useCollectionNavigation } from "@comp0/core";
 import { writingDirection } from "../internal/writing-direction.js";
@@ -36,11 +42,18 @@ export function ChartValue({
   const generatedId = useId();
   const interaction = useChartInteraction("ChartValue");
   const navigation = useChartNavigation("ChartValue");
-  const active = useStoreSelector(interaction.state, (state) => state.active?.key === generatedId);
-  const tabStop = useStoreSelector(navigation.tabStopIndex, (index) => {
-    if (index >= navigation.count) return details.index === 0;
-    return details.index === index;
-  });
+  const active = useStoreMatch(interaction.activeKey, generatedId);
+  const itemIndex = details.index;
+  const tabStopSubscribe = (listener: () => void) =>
+    itemIndex === 0
+      ? navigation.tabStopIndex.subscribe(listener)
+      : navigation.tabStopIndex.subscribeValue(itemIndex, listener);
+  const tabStopRead = () => {
+    const index = navigation.tabStopIndex.get();
+    if (index >= navigation.count) return itemIndex === 0;
+    return itemIndex === index;
+  };
+  const tabStop = useSyncExternalStore(tabStopSubscribe, tabStopRead, tabStopRead);
   const valueId = id ?? generatedId;
 
   const navigate = useCollectionNavigation();
@@ -48,7 +61,10 @@ export function ChartValue({
 
   const moveFocus = (event: KeyboardEvent<SVGGElement>) => {
     const items = collection.items();
-    const currentIndex = items.findIndex((item) => item.key === generatedId);
+    const currentIndex =
+      items[details.index]?.key === generatedId
+        ? details.index
+        : items.findIndex((item) => item.key === generatedId);
     if (currentIndex === -1) return;
     const customTargetIndex = navigation.getTargetIndex?.(currentIndex, event.key);
     if (customTargetIndex !== undefined) {
@@ -75,21 +91,6 @@ export function ChartValue({
     });
     composeRefs(ref)(element);
   };
-  let activeOverlay: ReactNode;
-  if (active && navigation.overlayElement) {
-    activeOverlay = createPortal(
-      <g
-        aria-hidden="true"
-        pointerEvents="none"
-        data-active=""
-        data-comp0={`${fallbackSlot}-active`}
-      >
-        {/* The SVG instance inherits the mark’s tab stop unless explicitly excluded. */}
-        <use href={`#${valueId}`} tabIndex={-1} />
-      </g>,
-      navigation.overlayElement,
-    );
-  }
   return (
     <>
       <g
@@ -129,7 +130,33 @@ export function ChartValue({
       >
         {children}
       </g>
-      {activeOverlay}
+      {active && (
+        <ActiveChartOverlay
+          overlayElement={navigation.overlayElement}
+          fallbackSlot={fallbackSlot}
+          valueId={valueId}
+        />
+      )}
     </>
+  );
+}
+
+function ActiveChartOverlay({
+  overlayElement,
+  fallbackSlot,
+  valueId,
+}: {
+  overlayElement: ValueStore<SVGGElement | null>;
+  fallbackSlot: string;
+  valueId: string;
+}) {
+  const element = useStoreSelector(overlayElement, (value) => value);
+  if (!element) return null;
+  return createPortal(
+    <g aria-hidden="true" pointerEvents="none" data-active="" data-comp0={`${fallbackSlot}-active`}>
+      {/* The SVG instance inherits the mark’s tab stop unless explicitly excluded. */}
+      <use href={`#${valueId}`} tabIndex={-1} />
+    </g>,
+    element,
   );
 }

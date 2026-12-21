@@ -4,7 +4,7 @@ import { ExampleSkeleton } from "./ExampleSkeleton.js";
 import { Suspense, useEffect, useRef } from "react";
 import { exampleRegistry } from "../../examples/registry.js";
 import { cn } from "./cn.js";
-import { fitPreview } from "./preview-fit.js";
+import { observePreview } from "./preview-fit.js";
 
 type ComponentPreviewProps = {
   slug: string;
@@ -23,13 +23,7 @@ export function ComponentPreview({ slug, className }: ComponentPreviewProps) {
     const stageElement = stage.current;
     if (!frameElement || !stageElement) return;
     // The stage changes size when the lazy example arrives and when its media loads.
-    const observer = new ResizeObserver(() => {
-      const { cropped } = fitPreview(frameElement, stageElement);
-      frameElement.toggleAttribute("data-cropped", cropped);
-    });
-    observer.observe(frameElement);
-    observer.observe(stageElement);
-    return () => observer.disconnect();
+    return observePreview(frameElement, stageElement);
   }, []);
 
   const Example = exampleRegistry[slug];

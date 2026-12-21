@@ -75,7 +75,7 @@ export function HistogramChartPlot({
   ref,
   ...props
 }: HistogramChartPlotProps) {
-  const { setHistogramBins } = useChartMeta("HistogramChartPlot");
+  const { histogramBins } = useChartMeta("HistogramChartPlot");
   const context = useChartKind("HistogramChartPlot", "HistogramChart", "histogram");
   const warn = useWarnOnce();
   const {
@@ -85,9 +85,17 @@ export function HistogramChartPlot({
   } = binHistogram(warn, "HistogramChartPlot", context.values, { binCount, xMin, xMax });
   // Tells the default ChartTable how this plot grouped the observations.
   useEffect(() => {
-    setHistogramBins({ binCount, xMin, xMax });
-    return () => setHistogramBins(null);
-  }, [binCount, setHistogramBins, xMax, xMin]);
+    const current = histogramBins.get();
+    if (
+      !current ||
+      current.binCount !== binCount ||
+      current.xMin !== xMin ||
+      current.xMax !== xMax
+    ) {
+      histogramBins.set({ binCount, xMin, xMax });
+    }
+    return () => histogramBins.set(null);
+  }, [binCount, histogramBins, xMax, xMin]);
   const yScale = createChartScale(
     warn,
     "HistogramChartPlot y axis",

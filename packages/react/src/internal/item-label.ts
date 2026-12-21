@@ -2,6 +2,9 @@ import { Children, isValidElement, type ReactNode } from "react";
 
 /** Text authored in JSX, excluding decorative branches; custom components can supply an explicit label. */
 export function staticItemText(children: ReactNode): string {
+  if (typeof children === "string") return children;
+  if (typeof children === "number" || typeof children === "bigint") return String(children);
+  if (children === null || children === undefined || typeof children === "boolean") return "";
   let text = "";
   Children.forEach(children, (child) => {
     if (typeof child === "string" || typeof child === "number" || typeof child === "bigint") {

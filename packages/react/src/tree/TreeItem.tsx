@@ -1,3 +1,4 @@
+import { useSelected } from "../internal/selection.js";
 import { useStoreSelector } from "../internal/value-store.js";
 import {
   Children,
@@ -61,7 +62,7 @@ function TreeItemPart({
   const resolvedDisabled = Boolean(disabled);
   const unavailable = resolvedDisabled || collapsed;
   const selected = useStoreSelector(tree.selection, (item) => item.value === value);
-  const open = useStoreSelector(tree.open, (keys) => keys.has(value));
+  const open = useSelected(tree.open, value);
   const ariaLabel = props["aria-label"];
   const elementRef = useRef<HTMLDivElement | null>(null);
   const itemRef = useComposedRefs(elementRef, ref);

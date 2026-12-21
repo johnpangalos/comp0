@@ -37,10 +37,18 @@ export function assignRef<T>(ref: PossibleRef<T>, value: T | null): RefCleanup |
 /** Combines refs into one callback ref that preserves every ref cleanup. */
 export function composeRefs<T>(...refs: PossibleRef<T>[]): RefCallback<T> {
   return (value) => {
-    const cleanups = refs.flatMap((ref) => assignRef(ref, value) ?? []);
-    if (value === null || cleanups.length === 0) return undefined;
+    let cleanups: RefCleanup[] | undefined;
+    for (let i = 0; i < refs.length; i += 1) {
+      const cleanup = assignRef(refs[i], value);
+      if (cleanup) {
+        cleanups ??= [];
+        cleanups.push(cleanup);
+      }
+    }
+    if (value === null || !cleanups) return undefined;
+    const list = cleanups;
     return () => {
-      for (const cleanup of cleanups) cleanup();
+      for (let i = 0; i < list.length; i += 1) list[i]!();
     };
   };
 }
@@ -116,7 +124,7 @@ export function useEventCallback(
 }
 
 function isEventHandler(key: string, value: unknown) {
-  return /^on[A-Z]/.test(key) && typeof value === "function";
+  return typeof value === "function" && /^on[A-Z]/.test(key);
 }
 
 /** Chains handlers, allowing the first to prevent the second by default. */
@@ -148,10 +156,13 @@ export function mergeProps<TProps extends readonly (object | undefined | null)[]
 ): MergedProps<TProps> {
   const merged: Record<string, unknown> = {};
 
-  for (const props of propsList) {
+  for (let i = 0; i < propsList.length; i += 1) {
+    const props = propsList[i] as Record<string, unknown> | undefined | null;
     if (!props) continue;
 
-    for (const [key, value] of Object.entries(props)) {
+    for (const key in props) {
+      if (!Object.hasOwn(props, key)) continue;
+      const value = props[key];
       if (value === undefined) continue;
       const current = merged[key];
 

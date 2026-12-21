@@ -125,11 +125,12 @@ export function validateEdits(source: string, options: ValidateEditsOptions): Va
     !options.state &&
     options.vocabulary.specs.every((entry) => builtInVocabulary.get(entry.name) === entry);
   function independentLeaf(target: JsxElement) {
-    if (!builtInsOnly || target.children.length) return false;
+    if (!builtInsOnly) return false;
     const entry = options.vocabulary.get(target.name);
-    return (
-      entry !== undefined && !entry.identity && !entry.parents && !entry.children && !entry.binding
-    );
+    if (!entry || entry.identity || entry.parents || entry.binding) return false;
+    if (!entry.children) return target.children.length === 0;
+    if (entry.children !== "text" && entry.children !== "label") return false;
+    return target.children.every((child) => child.kind === "text");
   }
   function updatedProps(operation: JsxElement, target: JsxElement) {
     if (operation.children.length) {
@@ -169,6 +170,164 @@ export function validateEdits(source: string, options: ValidateEditsOptions): Va
 
   let historyTargets = new Map<string, JsxElement>();
   let validatedTargets: Map<string, ValidJsxElement> | undefined;
+  let historyMeta: { count: number; depths: Map<string, number> } | undefined;
+
+  function computeHistoryMeta() {
+    let count = 0;
+    const depths = new Map<string, number>();
+    const stack = document.map((node) => ({ node, depth: 0 }));
+    while (stack.length) {
+      const { node, depth } = stack.pop()!;
+      count += 1;
+      if (node.kind === "element") {
+        if (isComponentId(node.props.id)) depths.set(node.props.id, depth);
+        for (const child of node.children) stack.push({ node: child, depth: depth + 1 });
+      }
+    }
+    return { count, depths };
+  }
+
+  // History needs only the final version of each leaf. Validate each change
+  // against the previous one, but publish nothing until the whole turn passes.
+  // A rejected update has already reported its error. Only return false if
+  // the turn needs the full document and its constraints.
+  function replayUpdates(operations: JsxElement[]) {
+    if (!operations.every((operation) => operation.name === "Update")) return false;
+    const pending = new Map<
+      string,
+      { raw: JsxElement; validated: ValidJsxElement; revision: number }
+    >();
+    for (const operation of operations) {
+      const id = operation.props.id;
+      if (!isComponentId(id)) return false;
+      const previous = pending.get(id);
+      const target = previous?.raw ?? historyTargets.get(id);
+      if (!target || !independentLeaf(target)) return false;
+      const props = updatedProps(operation, target);
+      if (!props) return true;
+      const raw = { ...target, props };
+      const valid = validate([raw]);
+      if (!valid) return true;
+      const validated = valid[0];
+      validatedTargets ??= named(validatedDocument);
+      if (validated?.kind !== "element" || validated.id !== id || !validatedTargets.has(id))
+        return false;
+      const revision = (previous?.revision ?? revisions.get(id) ?? 0) + 1;
+      pending.set(id, { raw, validated, revision });
+    }
+    for (const [id, change] of pending) {
+      historyTargets.get(id)!.props = change.raw.props;
+      validatedTargets!.get(id)!.props = change.validated.props;
+      revisions.set(id, change.revision);
+    }
+    return true;
+  }
+
+  // Replay historical Append turns targeting generic "nodes" containers without
+  // deep-copying or re-validating the entire prior document when every appended
+  // child is an independent built-in subtree within the global node and depth caps.
+  function replayAppends(operations: JsxElement[], turnIndex: number) {
+    if (!operations.every((operation) => operation.name === "Append")) return false;
+    historyMeta ??= computeHistoryMeta();
+    validatedTargets ??= named(validatedDocument);
+    let projectedCount = historyMeta.count;
+    const addedIds = new Set<string>();
+    const staged: {
+      targetId: string;
+      rawChildren: JsxNode[];
+      validatedChildren: ValidJsxNode[];
+      newTargets: { id: string; raw: JsxElement; validated: ValidJsxElement; depth: number }[];
+    }[] = [];
+    for (let opIndex = 0; opIndex < operations.length; opIndex += 1) {
+      const operation = operations[opIndex]!;
+      const targetId = operation.props.to;
+      if (!isComponentId(targetId)) return false;
+      if (Object.keys(operation.props).some((key) => key !== "to")) return false;
+      if (!operation.children.length) return false;
+      const target = historyTargets.get(targetId);
+      const validatedTarget = validatedTargets.get(targetId);
+      const targetDepth = historyMeta.depths.get(targetId);
+      if (!target || !validatedTarget || targetDepth === undefined) return false;
+      const targetEntry = options.vocabulary.get(target.name);
+      if (
+        !targetEntry ||
+        targetEntry.children !== "nodes" ||
+        targetEntry.identity ||
+        targetEntry.parents
+      ) {
+        return false;
+      }
+      // Verify every top-level child can be validated standalone (no outer parent/identity scope)
+      // and check node count, depth, and duplicate IDs before committing anything.
+      let addedNodes = 0;
+      const newIdsInOp: { id: string; depth: number }[] = [];
+      const stack = operation.children.map((child) => ({
+        node: child,
+        depth: targetDepth + 1,
+        top: true,
+      }));
+      while (stack.length) {
+        const { node, depth, top } = stack.pop()!;
+        addedNodes += 1;
+        if (
+          projectedCount + addedNodes > maxJsxNodes ||
+          (node.kind === "element" && depth >= maxJsxDepth)
+        ) {
+          return false;
+        }
+        if (node.kind === "element") {
+          const entry = options.vocabulary.get(node.name);
+          if (!entry) return false;
+          if (top && (entry.parents || entry.identity)) return false;
+          if (isComponentId(node.props.id)) {
+            if (historyTargets.has(node.props.id) || addedIds.has(node.props.id)) return false;
+            addedIds.add(node.props.id);
+            newIdsInOp.push({ id: node.props.id, depth });
+          }
+          for (const child of node.children)
+            stack.push({ node: child, depth: depth + 1, top: false });
+        }
+      }
+      const rawChildren = operation.children.map((child) =>
+        copy(child, `/edit/${turnIndex}/${opIndex}`),
+      );
+      const validated = validateJsx({ nodes: rawChildren, errors: [], complete: true }, options);
+      if (validated.errors.length) {
+        for (const error of validated.errors) report(error.path, error.code, error.message);
+        return true;
+      }
+      const rawMap = named(rawChildren);
+      const validMap = named(validated.nodes);
+      const newTargets: {
+        id: string;
+        raw: JsxElement;
+        validated: ValidJsxElement;
+        depth: number;
+      }[] = [];
+      for (const { id, depth } of newIdsInOp) {
+        const raw = rawMap.get(id);
+        const valid = validMap.get(id);
+        if (!raw || !valid) return false;
+        newTargets.push({ id, raw, validated: valid, depth });
+      }
+      projectedCount += addedNodes;
+      staged.push({ targetId, rawChildren, validatedChildren: validated.nodes, newTargets });
+    }
+    for (const item of staged) {
+      historyTargets.get(item.targetId)!.children.push(...item.rawChildren);
+      validatedTargets.get(item.targetId)!.children.push(...item.validatedChildren);
+      revisions.set(item.targetId, (revisions.get(item.targetId) ?? 0) + 1);
+      for (const added of item.newTargets) {
+        historyTargets.set(added.id, added.raw);
+        validatedTargets.set(added.id, added.validated);
+        historyMeta.depths.set(added.id, added.depth);
+        revisions.set(added.id, 0);
+      }
+    }
+    historyMeta.count = projectedCount;
+    return true;
+  }
+
   function turn(text: string, index: number, current: boolean): JsxEditOperation[] {
     const parsed = parsePartialJsx(text, { final: true });
     for (const error of parsed.errors) report(error.path, error.code, error.message);
@@ -212,6 +371,7 @@ export function validateEdits(source: string, options: ValidateEditsOptions): Va
       validatedDocument = valid;
       historyTargets = named(document);
       validatedTargets = undefined;
+      historyMeta = undefined;
       for (const id of historyTargets.keys()) if (!revisions.has(id)) revisions.set(id, 0);
       return [];
     }
@@ -223,32 +383,8 @@ export function validateEdits(source: string, options: ValidateEditsOptions): Va
       );
       return [];
     }
-    // A single historical update has no later operation to roll it back and
-    // needs no operation snapshot. Commit both representations only on success.
-    const first = nodes[0]!;
-    if (
-      !current &&
-      nodes.length === 1 &&
-      first.name === "Update" &&
-      isComponentId(first.props.id)
-    ) {
-      const id = first.props.id;
-      const target = historyTargets.get(id);
-      if (target && independentLeaf(target)) {
-        const props = updatedProps(first, target);
-        if (!props) return [];
-        validatedTargets ??= named(validatedDocument);
-        const existing = validatedTargets.get(id);
-        const [candidate] = validate([{ ...target, props }]) ?? [];
-        if (errors.length) return [];
-        if (existing && candidate?.kind === "element" && candidate.id === id) {
-          target.props = props;
-          existing.props = candidate.props;
-          revisions.set(id, (revisions.get(id) ?? 0) + 1);
-          return [];
-        }
-      }
-    }
+    if (!current && builtInsOnly && (replayUpdates(nodes) || replayAppends(nodes, index)))
+      return [];
     const next = document.map((node) => copy(node));
     const nextRevisions = new Map(revisions);
     const targets = named(next);
@@ -329,6 +465,7 @@ export function validateEdits(source: string, options: ValidateEditsOptions): Va
     validatedDocument = nextValidated;
     historyTargets = targets;
     validatedTargets = undefined;
+    historyMeta = undefined;
     revisions = nextRevisions;
     return operations;
   }

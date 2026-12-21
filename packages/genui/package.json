@@ -32,24 +32,29 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
+      "node": "./dist/node.mjs",
       "default": "./dist/index.js"
     },
     "./rsc": {
       "types": "./dist/rsc/index.d.ts",
+      "node": "./dist/rsc/node.mjs",
       "default": "./dist/rsc/index.js"
     },
     "./rsc/client": {
       "types": "./dist/rsc/client.d.ts",
+      "node": "./dist/rsc/client.node.mjs",
       "default": "./dist/rsc/client.js"
     },
     "./mcp": {
       "types": "./dist/mcp/index.d.ts",
+      "node": "./dist/mcp/node.mjs",
       "default": "./dist/mcp/index.js"
     },
     "./genui.prompt.md": "./genui.prompt.md",
     "./package.json": "./package.json",
     "./vocabulary": {
       "types": "./dist/composition/index.d.ts",
+      "node": "./dist/composition/node.mjs",
       "default": "./dist/composition/index.js"
     }
   },

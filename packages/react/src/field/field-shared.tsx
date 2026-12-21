@@ -37,7 +37,6 @@ export function useFieldIds(id: string | undefined) {
 }
 
 export const fieldFeedbackPart = Symbol("comp0.field-feedback-part");
-
 type FieldFeedbackComponent = {
   [fieldFeedbackPart]?: "description" | "error" | "character-count";
 };
@@ -49,17 +48,31 @@ export function fieldFeedback(children: ReactNode, invalid = false) {
   let characterCountMounted = false;
 
   const visit = (nodes: ReactNode) => {
-    Children.forEach(nodes, (child) => {
-      if (!isValidElement<{ children?: ReactNode; forceMount?: boolean }>(child)) return;
-      const part = (child.type as FieldFeedbackComponent)[fieldFeedbackPart];
+    if (nodes === null || nodes === undefined || typeof nodes === "boolean") return;
+    if (typeof nodes === "string" || typeof nodes === "number") return;
+    if (Array.isArray(nodes)) {
+      for (let i = 0; i < nodes.length; i += 1) {
+        visit(nodes[i]);
+        if (descriptionMounted && errorMounted && characterCountMounted) return;
+      }
+      return;
+    }
+    if (isValidElement<{ children?: ReactNode; forceMount?: boolean }>(nodes)) {
+      const type = nodes.type as FieldFeedbackComponent;
+      const part = type[fieldFeedbackPart];
       if (part === "description") descriptionMounted = true;
-      if (part === "error" && (invalid || Boolean(child.props.forceMount))) {
+      if (part === "error" && (invalid || Boolean(nodes.props.forceMount))) {
         errorMounted = true;
       }
       if (part === "character-count") characterCountMounted = true;
       if (!descriptionMounted || !errorMounted || !characterCountMounted) {
-        visit(child.props.children);
+        visit(nodes.props.children);
       }
+      return;
+    }
+    // Delegate iterables, lazy children and promises to React.
+    Children.forEach(nodes, (child) => {
+      if (isValidElement(child)) visit(child);
     });
   };
   visit(children);

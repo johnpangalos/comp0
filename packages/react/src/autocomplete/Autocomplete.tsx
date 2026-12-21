@@ -1,3 +1,4 @@
+import { useCollectionBatch } from "../internal/collection-batch.js";
 import { useValueStore } from "../internal/value-store.js";
 import { useCallback, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
@@ -51,6 +52,7 @@ export function Autocomplete({
   const previousInputValue = useRef(inputValue);
   const active = useValueStore("");
   const setActiveId = active.set;
+  const schedule = useCollectionBatch();
   const [collectionId, setCollectionId] = useState<string>();
   const [collectionVersion, setCollectionVersion] = useState(0);
 
@@ -58,16 +60,20 @@ export function Autocomplete({
   // Identity matters: collections attach from an effect that depends on this
   // function, so a new function per render (after a compiler bailout) would
   // re-attach and bump the version forever.
-  const attachCollection = useCallback((collection: Collection) => {
-    attachedCollection.current = collection;
-    const unsubscribe = collection.subscribe(() => setCollectionVersion((version) => version + 1));
-    setCollectionVersion((version) => version + 1);
-    return () => {
-      unsubscribe();
-      if (attachedCollection.current === collection) attachedCollection.current = null;
-      setCollectionVersion((version) => version + 1);
-    };
-  }, []);
+  const attachCollection = useCallback(
+    (collection: Collection) => {
+      attachedCollection.current = collection;
+      const bump = () => setCollectionVersion((version) => version + 1);
+      const unsubscribe = collection.subscribe(() => schedule(bump));
+      bump();
+      return () => {
+        unsubscribe();
+        if (attachedCollection.current === collection) attachedCollection.current = null;
+        schedule(bump);
+      };
+    },
+    [schedule],
+  );
   const clearActive = () => setActiveId("");
 
   const setInputValue = (nextInputValue: string, inputType?: string) => {

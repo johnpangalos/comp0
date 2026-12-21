@@ -1,3 +1,4 @@
+import { keyedListeners } from "./value-store.js";
 import { useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { createValueStore, type ValueStore } from "./value-store.js";
 import {
@@ -72,6 +73,7 @@ export type ParentOf = (key: string) => string | null | undefined;
 /** The owner's handle on a fine-grained tab stop: items read it with `useIsTabStop`. */
 export type TabStopStore = {
   subscribe: (listener: () => void) => () => void;
+  subscribeKey: (key: string, listener: () => void) => () => void;
   /** The key of the one item rendered with tabIndex 0 under `selection`. */
   get: (selection: TabStopSelection) => string;
   /**
@@ -98,14 +100,39 @@ function createTabStopStore<TItem extends CollectionItem<Element>>(
   schedule: ReturnType<typeof useCollectionBatch>,
 ): OwnedTabStopStore {
   const listeners = new Set<() => void>();
+  const keyed = keyedListeners<string>();
+  let subscriberCount = 0;
   let active = true;
   let focused = { key: "", epoch: 0, allowDisabled: false };
   // Valid only while subscribed to the collection, which is what invalidates it.
   let cached: { selection: TabStopSelection; key: string } | null = null;
   let unsubscribeCollection: (() => void) | null = null;
-  const notify = () => {
+  const ensureCollection = () => {
+    unsubscribeCollection ??= collection.subscribe(() => {
+      schedule(notifyAll);
+    });
+  };
+  const releaseCollection = () => {
+    if (subscriberCount > 0 || !unsubscribeCollection) return;
+    unsubscribeCollection();
+    unsubscribeCollection = null;
+    cached = null;
+  };
+  const notifyAll = () => {
+    const previous = cached;
     cached = null;
     if (!active) return;
+    if (previous) {
+      const nextKey = resolve(previous.selection);
+      cached = { selection: previous.selection, key: nextKey };
+      if (nextKey !== previous.key) {
+        keyed.notify(previous.key);
+        keyed.notify(nextKey);
+      }
+      for (const listener of listeners) listener();
+      return;
+    }
+    keyed.notifyAll();
     for (const listener of listeners) listener();
   };
   const resolve = (selection: TabStopSelection) => {
@@ -141,7 +168,8 @@ function createTabStopStore<TItem extends CollectionItem<Element>>(
       // Layout effects may also reconnect, such as when a hidden Activity becomes visible.
       if (!active) {
         active = true;
-        notify();
+        cached = null;
+        notifyAll();
       }
       return () => {
         active = false;
@@ -149,16 +177,22 @@ function createTabStopStore<TItem extends CollectionItem<Element>>(
     },
     subscribe(listener) {
       listeners.add(listener);
-      unsubscribeCollection ??= collection.subscribe(() => {
-        cached = null;
-        schedule(notify);
-      });
+      subscriberCount += 1;
+      ensureCollection();
       return () => {
         listeners.delete(listener);
-        if (listeners.size > 0 || !unsubscribeCollection) return;
-        unsubscribeCollection();
-        unsubscribeCollection = null;
-        cached = null;
+        subscriberCount -= 1;
+        releaseCollection();
+      };
+    },
+    subscribeKey(key, listener) {
+      const unsubscribe = keyed.subscribe(key, listener);
+      subscriberCount += 1;
+      ensureCollection();
+      return () => {
+        unsubscribe();
+        subscriberCount -= 1;
+        releaseCollection();
       };
     },
     get(selection) {
@@ -173,13 +207,26 @@ function createTabStopStore<TItem extends CollectionItem<Element>>(
         focused.allowDisabled === allowDisabled
       )
         return;
+      const previous = cached;
       focused = { key, epoch: selection.epoch, allowDisabled };
-      notify();
+      cached = null;
+      if (!active) return;
+      if (previous && previous.selection === selection) {
+        const nextKey = resolve(selection);
+        cached = { selection, key: nextKey };
+        if (nextKey !== previous.key) {
+          keyed.notify(previous.key);
+          keyed.notify(nextKey);
+        }
+        for (const listener of listeners) listener();
+        return;
+      }
+      notifyAll();
     },
     forget(key) {
       if (!key || focused.key !== key) return;
       focused = { ...focused, key: "" };
-      notify();
+      notifyAll();
     },
   };
 }
@@ -247,7 +294,7 @@ export function useIsTabStop(
 ) {
   const subscribe = (listener: () => void) => {
     if (!store) return subscribeToNothing();
-    const stop = store.subscribe(listener);
+    const stop = store.subscribeKey(key, listener);
     if (!("get" in selection)) return stop;
     const unselect = selection.subscribe(listener);
     return () => {

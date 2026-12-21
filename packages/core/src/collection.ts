@@ -76,23 +76,60 @@ function orderSiblings<TItem extends CollectionItem<Element>>(
   }
 }
 
+// A grouped list can span many parents. Visit each descendant once after a
+// reorder, falling back to sorting if the common subtree is mostly unrelated.
+function orderNested<TItem extends CollectionItem<Element>>(items: TItem[]) {
+  const first = items[0]?.element;
+  if (!first) return;
+  let root: Node | null = first;
+  const byElement = new Map<Node, TItem>();
+  for (const item of items) {
+    if (!item.element) return;
+    byElement.set(item.element, item);
+    while (root && !root.contains(item.element)) root = root.parentNode;
+    if (!root) return;
+  }
+  if (byElement.size !== items.length) return;
+  const walker = first.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
+  const ordered: TItem[] = [];
+  let remaining = 8 * items.length;
+  for (let node: Node | null = root; node && remaining > 0; node = walker.nextNode()) {
+    remaining--;
+    const item = byElement.get(node);
+    if (item) ordered.push(item);
+    if (ordered.length === items.length) return ordered;
+  }
+}
+
 function inDocumentOrder(items: readonly { element: Element | null }[]) {
   for (let index = 1; index < items.length; index += 1) {
     const previous = items[index - 1]?.element;
     const next = items[index]?.element;
     if (!previous || !next || previous.nextElementSibling === next) continue;
+    const prevParent = previous.parentElement;
+    if (prevParent && prevParent.nextElementSibling?.firstElementChild === next) continue;
     if (previous.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_PRECEDING) return false;
   }
   return true;
 }
 
 function sameItem(a: CollectionItem<Element>, b: CollectionItem<Element>) {
-  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
-  for (const key of keys) {
+  for (const key in a) {
     if (
+      Object.hasOwn(a, key) &&
       !Object.is(a[key as keyof CollectionItem<Element>], b[key as keyof CollectionItem<Element>])
-    )
+    ) {
       return false;
+    }
+  }
+  for (const key in b) {
+    if (
+      Object.hasOwn(b, key) &&
+      !Object.hasOwn(a, key) &&
+      b[key as keyof CollectionItem<Element>] !== undefined
+    ) {
+      return false;
+    }
   }
   return true;
 }
@@ -141,6 +178,7 @@ export function createCollection<
         sorted =
           orderSiblings(sorted, (item) => item.element) ??
           orderSiblings(sorted, (item) => item.element?.parentElement) ??
+          orderNested(sorted) ??
           sortByDocumentPosition(sorted);
       }
       return sorted;
