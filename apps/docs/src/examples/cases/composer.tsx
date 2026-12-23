@@ -18,7 +18,7 @@ export function Example() {
           setGenerating(true);
         }}
         onStop={() => setGenerating(false)}
-        className="flex items-end gap-2 rounded-3xl border border-zinc-950/15 bg-white p-2 shadow-sm focus-within:border-teal-600 focus-within:ring-3 focus-within:ring-teal-600/20 dark:border-white/20 dark:bg-zinc-800 dark:focus-within:border-teal-400"
+        className="flex items-end gap-2 rounded-3xl border border-zinc-500 bg-white p-2 shadow-sm focus-within:border-teal-600 focus-within:ring-3 focus-within:ring-teal-600/20 dark:border-zinc-500 dark:bg-zinc-800 dark:focus-within:border-teal-400"
       >
         <ComposerInput
           aria-label="Message"

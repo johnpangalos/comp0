@@ -31,7 +31,7 @@ export function Example() {
         Meeting time
       </Label>
       <div className="flex gap-1.5">
-        <div className="w-full overflow-hidden rounded-lg border border-zinc-950/10 bg-white outline-zinc-900 focus-within:outline-2 dark:border-white/10 dark:bg-zinc-900 dark:outline-zinc-100">
+        <div className="w-full overflow-hidden rounded-lg border border-zinc-500 bg-white outline-zinc-900 focus-within:outline-2 dark:border-zinc-500 dark:bg-zinc-900 dark:outline-zinc-100">
           <TimeField
             id="meeting-time"
             name="meetingTime"

@@ -174,7 +174,7 @@ const DiagnosticsEditor = memo(function DiagnosticsEditor() {
       </Description>
       <div
         ref={editorContainerRef}
-        className="relative h-64 overflow-visible rounded-lg border border-zinc-950/10 bg-zinc-950 shadow-sm dark:border-white/10"
+        className="relative h-64 overflow-visible rounded-lg border border-zinc-950/10 bg-zinc-950 shadow-sm dark:border-zinc-500"
       >
         <pre
           ref={gutterRef}

@@ -25,7 +25,7 @@ export function Example() {
           <PinInputField
             key={digit}
             aria-label={`Digit ${digit}`}
-            className="h-11 w-full min-w-0 rounded-lg border border-zinc-950/10 bg-white text-center text-lg text-zinc-950 outline-zinc-500 focus-visible:outline-2 sm:text-base dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-50 dark:outline-zinc-300 shadow-xs"
+            className="h-11 w-full min-w-0 rounded-lg border border-zinc-500 bg-white text-center text-lg text-zinc-950 outline-zinc-500 focus-visible:outline-2 sm:text-base dark:border-zinc-500 dark:bg-zinc-900 dark:text-zinc-50 dark:outline-zinc-300 shadow-xs"
           />
         ))}
       </PinInput>

@@ -27,7 +27,7 @@ export function Example() {
         {editing ? "Editing. Tab moves to the next control." : "Read-only code preview."}
       </Description>
       <CodeEditor
-        className="min-h-40 w-full resize-y overflow-auto rounded-lg border border-zinc-950/10 bg-zinc-950 p-4 font-mono text-sm/6 text-zinc-100 outline-zinc-500 [tab-size:2] focus-visible:outline-2 data-readonly:cursor-text dark:border-white/10 dark:outline-zinc-300"
+        className="min-h-40 w-full resize-y overflow-auto rounded-lg border border-zinc-950/10 bg-zinc-950 p-4 font-mono text-sm/6 text-zinc-100 outline-zinc-500 [tab-size:2] focus-visible:outline-2 data-readonly:cursor-text dark:border-zinc-500 dark:outline-zinc-300"
         defaultValue={initialCode}
         name="source"
         readOnly={!editing}

@@ -249,7 +249,7 @@ export function Example() {
         ))}
       </ul>
       <form
-        className="grid grid-cols-1 gap-2 rounded-xl border border-zinc-950/10 p-3 dark:border-white/15"
+        className="grid grid-cols-1 gap-2 rounded-xl border border-zinc-500 p-3 dark:border-zinc-500"
         onSubmit={(event) => {
           event.preventDefault();
           const form = event.currentTarget;

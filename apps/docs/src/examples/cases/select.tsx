@@ -18,7 +18,7 @@ export function Example() {
       name="size"
     >
       <Label className="text-sm font-medium text-zinc-900 dark:text-zinc-100">Size</Label>
-      <SelectTrigger className="flex w-full items-center justify-between gap-2 rounded-lg border border-zinc-950/10 bg-white px-3 py-2.5 text-left text-sm text-zinc-950 outline-zinc-900 focus-visible:outline-2 sm:py-2 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-50 dark:outline-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 font-medium shadow-xs">
+      <SelectTrigger className="flex w-full items-center justify-between gap-2 rounded-lg border border-zinc-500 bg-white px-3 py-2.5 text-left text-sm text-zinc-950 outline-zinc-900 focus-visible:outline-2 sm:py-2 dark:border-zinc-500 dark:bg-zinc-900 dark:text-zinc-50 dark:outline-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 font-medium shadow-xs">
         <SelectValue />
         <ChevronDownIcon className="size-4 shrink-0 text-zinc-400" aria-hidden="true" />
       </SelectTrigger>

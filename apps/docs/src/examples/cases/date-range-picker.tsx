@@ -24,7 +24,7 @@ export function Example() {
       <div className="grid grid-cols-[1fr_auto] items-end gap-2 sm:grid-cols-[1fr_1fr_auto]">
         <span className="grid min-w-0 sm:w-36 gap-1 text-xs text-zinc-600 dark:text-zinc-400">
           Check-in
-          <span className="overflow-hidden rounded-lg border border-zinc-950/15 bg-white outline-zinc-900 focus-within:outline-2 dark:border-white/15 dark:bg-zinc-900 dark:outline-zinc-100">
+          <span className="overflow-hidden rounded-lg border border-zinc-500 bg-white outline-zinc-900 focus-within:outline-2 dark:border-zinc-500 dark:bg-zinc-900 dark:outline-zinc-100">
             <DateRangePickerStartField
               aria-label="Check-in"
               className="w-[calc(100%+2.5rem)] border-0 bg-transparent px-2 py-2 text-sm text-zinc-950 outline-none dark:text-zinc-50 [&::-webkit-calendar-picker-indicator]:hidden"
@@ -33,7 +33,7 @@ export function Example() {
         </span>
         <span className="grid min-w-0 sm:w-36 gap-1 text-xs text-zinc-600 dark:text-zinc-400">
           Check-out
-          <span className="overflow-hidden rounded-lg border border-zinc-950/15 bg-white outline-zinc-900 focus-within:outline-2 dark:border-white/15 dark:bg-zinc-900 dark:outline-zinc-100">
+          <span className="overflow-hidden rounded-lg border border-zinc-500 bg-white outline-zinc-900 focus-within:outline-2 dark:border-zinc-500 dark:bg-zinc-900 dark:outline-zinc-100">
             <DateRangePickerEndField
               aria-label="Check-out"
               className="w-[calc(100%+2.5rem)] border-0 bg-transparent px-2 py-2 text-sm text-zinc-950 outline-none dark:text-zinc-50 [&::-webkit-calendar-picker-indicator]:hidden"

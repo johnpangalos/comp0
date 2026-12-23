@@ -52,7 +52,7 @@ export function Example() {
             setStatus(`Sent. Files: ${files.length}.${text ? ` Text: “${text}”.` : ""}`);
             setFiles([]);
           }}
-          className="grid grid-cols-1 gap-2 rounded-3xl border border-zinc-950/15 bg-white p-2 shadow-sm group-data-accept:border-teal-600 group-data-reject:border-red-600 focus-within:border-teal-600 dark:border-white/20 dark:bg-zinc-800 dark:focus-within:border-teal-400"
+          className="grid grid-cols-1 gap-2 rounded-3xl border border-zinc-500 bg-white p-2 shadow-sm group-data-accept:border-teal-600 group-data-reject:border-red-600 focus-within:border-teal-600 dark:border-zinc-500 dark:bg-zinc-800 dark:focus-within:border-teal-400"
         >
           <ComposerAttachments
             aria-label="Attached files"

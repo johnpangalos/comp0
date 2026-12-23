@@ -29,7 +29,7 @@ export function Example() {
     <Autocomplete filter={containsText} inputValue={query} onInputChange={setQuery}>
       <SearchField as="div" className="flex w-full max-w-xs flex-col gap-1.5">
         <Label className="text-sm font-medium text-zinc-900 dark:text-zinc-100">Recipients</Label>
-        <div className="flex flex-wrap gap-1 rounded-lg border border-zinc-950/10 bg-white p-1.5 dark:border-white/10 dark:bg-zinc-900">
+        <div className="flex flex-wrap gap-1 rounded-lg border border-zinc-500 bg-white p-1.5 dark:border-zinc-500 dark:bg-zinc-900">
           {recipients.map((recipient) => (
             <span
               key={recipient}

@@ -15,10 +15,10 @@ export function Example() {
       <Label className="text-sm font-medium text-zinc-900 dark:text-zinc-100">City</Label>
       <div className="flex">
         <ComboboxInput
-          className="w-full rounded-l-lg border border-r-0 border-zinc-950/10 bg-white px-3 py-2.5 text-base text-zinc-950 outline-zinc-900 focus-visible:z-10 focus-visible:outline-2 sm:py-2 sm:text-sm dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-50 dark:outline-zinc-100 shadow-xs"
+          className="w-full rounded-l-lg border border-r-0 border-zinc-500 bg-white px-3 py-2.5 text-base text-zinc-950 outline-zinc-900 focus-visible:z-10 focus-visible:outline-2 sm:py-2 sm:text-sm dark:border-zinc-500 dark:bg-zinc-900 dark:text-zinc-50 dark:outline-zinc-100 shadow-xs"
           placeholder="Filter cities"
         />
-        <ComboboxTrigger className="group rounded-r-lg border border-zinc-950/10 bg-white px-3 text-zinc-500 outline-zinc-900 focus-visible:z-10 focus-visible:outline-2 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-400 dark:outline-zinc-100">
+        <ComboboxTrigger className="group rounded-r-lg border border-zinc-500 bg-white px-3 text-zinc-500 outline-zinc-900 focus-visible:z-10 focus-visible:outline-2 dark:border-zinc-500 dark:bg-zinc-900 dark:text-zinc-400 dark:outline-zinc-100">
           <ChevronDownIcon
             className="size-4 transition-transform duration-150 ease-out group-data-open:rotate-180 motion-reduce:transition-none"
             aria-hidden="true"
