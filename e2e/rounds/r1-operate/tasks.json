@@ -1,0 +1,20 @@
+[
+  {
+    "id": "chart-tooltip-hoverable",
+    "title": "Chart tooltips on the docs examples vanish when the pointer moves onto them",
+    "goal": "A low-vision person using screen magnification hovers a chart mark, a tooltip appears, and they cannot move the pointer onto it to read it: it disappears or switches to another mark. This happens on the chart examples (bar, line, pie, sankey, map, heatmap and every other *-chart page, in apps/docs/src/examples/cases) and fails WCAG 2.2 SC 1.4.13 Content on Hover or Focus, which requires that the pointer can be moved over hover content without it disappearing. It is not exempt: the content is author-drawn, not a browser title tooltip. ChartTooltip itself already has pointer enter/leave handling, but the examples turn pointer events off on it (pointer-events-none); check also that the gap between mark and tooltip does not dismiss it. In the end, on every chart example: after hovering a mark, moving the pointer onto the tooltip keeps the same tooltip visible with the same text, Escape still dismisses it without moving the pointer (also while the pointer is on the tooltip), and hovering another mark still shows that mark's details.",
+    "tests": ["chart", "bar-chart", "pie-chart", "map-chart", "heatmap-chart", "sankey-chart"]
+  },
+  {
+    "id": "chart-arrow-reachability",
+    "title": "Arrow keys never reach Alaska in the map chart",
+    "goal": "A keyboard user on /components/map-chart tabs to one state and moves with the arrow keys, but no sequence of arrow keys, Home or End ever focuses Alaska, so they cannot reach its tooltip and highlight at all (the mouse can). This fails WCAG 2.2 SC 2.1.1 Keyboard; the data table elsewhere does not make the chart's own function keyboard operable. The cause is in the spatial navigation of packages/react/src/chart/chart-navigation.tsx (nearestChartPoint and the map's use of it): picking only the nearest point in each direction leaves points nobody else points to. In the end every mark of every chart, for any data layout, must be reachable by keyboard alone from any starting mark, with arrows still moving in the pressed direction where there is a mark that way, and the way back must work too.",
+    "tests": ["chart", "map-chart"]
+  },
+  {
+    "id": "grid-list-reorder-without-drag",
+    "title": "Reordering within a grid list needs dragging for pointer users",
+    "goal": "A person who can point and click but cannot drag (motor impairment, head pointer, switch-driven mouse) cannot change the order of rows in a GridList: on /components/grid-list (Reorder a list, Kanban board columns, Transfer list) clicking the grip does nothing (GridListDragHandle ignores pointer clicks) and GridListMoveButton only appends to another list. This fails WCAG 2.2 SC 2.5.7 Dragging Movements; dragging is not essential for reordering, and a keyboard alternative does not satisfy 2.5.7. accessibility/grid-list.json records it as open. In the end a single-pointer, no-drag way must move an item to a chosen position within its list: for example clicking the grip and then clicking the destination row puts the item at that row's position (as Resizer and FloatingPanel do with click-to-place), or visible move up / move down controls. It must work on the docs examples in both directions, respect canReorder and pinned rows, leave dragging and keyboard moves working, and update the verdict file. New optional API is allowed.",
+    "tests": ["grid-list"]
+  }
+]

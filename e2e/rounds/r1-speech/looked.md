@@ -1,0 +1,53 @@
+# Speech, round 1: where this planner looked
+
+- /components/autocomplete, 4.1.3: typed "zz" into Destination: the list empties and nothing is said (task).
+- /components/combobox, 4.1.3: typed "zz" into City: only empty groups remain and nothing is said (task).
+- /components/tag-picker, 4.1.3: typed "zz": the list is gone and nothing is said (task).
+- /components/mention-field, 4.1.3: typed "@zz": an empty listbox, nothing said (task).
+- /components/pin-input, 4.1.3: "Checking …" is printed in a plain paragraph (task).
+- /components/file-trigger, 4.1.3: chose a file: its name replaces "No file selected" silently (task).
+- /components/map, 4.1.3: selected a place (announced), zoomed: the zoom text changes silently (task).
+- /components/drop-zone, 4.1.3: chose a file: its name is announced, fine.
+- /components/composer, 4.1.3: sent a message and attached and removed files: each announced, fine.
+- /components/select, 3.3.1: read Select.tsx and the open verdict; the docs have no required select (task).
+- /components/calendar, 4.1.2: focused and picked days: selected is never said (task).
+- /components/range-calendar, 4.1.2: same on the button inside the selected cell (task).
+- /components/date-picker, 4.1.2: opened the popup onto the selected day: not told as selected (task).
+- /components/month-picker, 4.1.2: opened onto the selected month: only its name (task).
+- /components/year-picker, 4.1.2: opened onto the selected year: "current date" only, not selected (task).
+- /components/week-picker, 4.1.2: opened onto the selected week: only its name (task).
+- /components/text-field, 3.3.1: submitted the native validation example: invalid field read with its message, fine.
+- /components/checkbox, 3.3.1: saved the required group empty: invalid and alert, fine.
+- /components/error-summary, 3.3.1: submitted empty: alert, links and invalid fields, fine.
+- /components/password-field, 3.3.1: submitted empty: the message is read with the field, fine.
+- /components/number-field, 3.3.1: typed 999: native range validity only, nothing detected before a submit.
+- /components/date-field, 3.3.2: typed into the date and time inputs: labelled and described, fine.
+- /components/color-field, 3.3.1: a native color input, fine.
+- /components/steps, 4.1.3: Continue and Back: a change of content, the step list marks the current step, fine.
+- /components/toast, 4.1.3: Save: a role=status region holds the message (inserted region, reader gap), fine.
+- /components/alert, 4.1.3: the payment alert is role=alert (reader gap), fine.
+- /components/presence, 4.1.3: someone joins: announced, fine.
+- /components/progress-bar, 4.1.3: the value is exposed on the progressbar, fine.
+- /components/tool-call, 4.1.3: Approve: "Booking" announced, fine.
+- /components/run, 4.1.3: Run again: progress announced, fine.
+- /components/suggestions, 4.1.3: chose one: announced, fine.
+- /components/copy-button, 4.1.3: copied: announced, fine.
+- /components/list-box, 4.1.3: the "Selected:" line repeats state the options already tell, fine.
+- /components/video-review, 4.1.2: sliders have names and time value text, fine.
+- /components/color-picker, 4.1.2: sliders have names and value text, fine.
+- /components/table, 1.3.1: grid, headers, row selection and resize separators are named, fine.
+- /components/comparison, 1.3.1: a table with row and column headers, fine.
+- /components/citation, 2.5.3: the accessible names hold the visible numbers, fine.
+- /components/heatmap-chart, 1.1.1: each cell is a named image, fine.
+- /components/map-chart, 1.1.1: each state is named with party and votes, fine (keyboard reach left to "operate").
+- /components/sankey-chart, 1.1.1: each step is named with its flows, fine.
+- /components/model-review, 4.1.3: moved the pin with arrows: the position is in a live region, fine.
+- /components/image-review, 4.1.3: moved the crosshair and opened threads: told, fine.
+- /components/discussion, 4.1.2: Resolve turns into a focused Reopen, fine.
+- /components/edit-review, 4.1.3: accept and keep: focus moves to the next named change, fine.
+- /genui/examples/repair-desk, 3.3.1: submitted empty (native required) and an unknown ticket (announced), fine.
+- /genui/examples/screening-ballot, 4.1.2: sent the prompt: the form streams in with named fields, fine.
+- /genui/examples/record-crates, 1.3.1: streamed table with caption and headers, fine.
+- /genui/examples/print-proof, 4.1.2: streamed select and slider are named, fine.
+- /genui/examples/night-train, 1.3.1: streamed departures table, fine.
+- /genui/examples/soundcheck, 1.1.1: the chart comes with a data table, fine.

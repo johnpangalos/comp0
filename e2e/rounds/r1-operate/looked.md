@@ -1,0 +1,26 @@
+- /components/map-chart, 2.1.1: walked arrows, Home and End from every state: Alaska is never reached, fails
+- /components/map-chart, 2.5.8: measured small states: below 24px but map shapes are essential presentation, fine
+- /components/number-field, 2.5.8: measured steppers: 35x18 stacked, but typing in the input is an equivalent control, left out
+- every /components page, 2.5.8: measured all targets in the live example with the spacing exception: only map and number field stood out
+- every /components page, 2.4.7: tabbed the live example and compared screenshots with focus and without: indicators present
+- /components/breadcrumbs, 2.4.7: checked computed outline on the first link: 2px solid, fine
+- /components/disclosure, 2.4.7: checked computed outline on the summary: 2px solid, fine
+- /components/tabs, 2.4.7: checked computed outline on the tab: 2px solid, fine
+- /components/bar-chart, 1.4.13: hovered a mark and moved onto the tooltip: it vanishes, fails
+- /components/line-chart, 1.4.13: same on a line point: it vanishes, fails
+- /components/pie-chart, 1.4.13: same on a slice: it vanishes, fails
+- /components/heatmap-chart, 1.4.13: same on a cell: tooltip switches to the cell underneath, fails
+- /components/stacked-column-chart, 1.4.13: same: tooltip switches to another segment, fails
+- every *-chart page, 1.4.13: pressed Escape while hovering a mark: tooltip closes, fine
+- every *-chart page except sankey, 2.1.1: walked arrows from the tab stop: only the map leaves a mark out
+- /components/tooltip, 1.4.13: hovered, moved onto the content, pressed Escape: stays and dismisses, fine
+- /components/preview, 1.4.13: hovered, moved onto the card, pressed Escape: stays and dismisses, fine
+- /components/grid-list, 2.5.7: read GridListDragHandle and GridListMoveButton: no click-to-place within a list, fails (known open)
+- /components/resizer, 2.5.7: read Resizer: a click on the separator starts click-to-place, fine
+- /components/floating-panel, 2.5.7: read the drag handle: a click starts a move that the next click places, fine
+- /components/inventory, 2.5.7: read Inventory click handling: click-to-place exists, fine
+- /components/map, 2.5.7: read the example: pan and zoom buttons stand in for dragging, fine
+- tag-group, tag-picker, composer, toast, edit-review, tool-call pages, 2.4.3: pressed each button by keyboard: focus never fell to body
+- run, suggestions, discussion, image-review, video-review, audio-review, model-review pages, 2.4.3: same: fine
+- all non-chart component pages, 2.4.3: opened, then pressed follow-up close, remove or confirm buttons: focus kept
+- /components/carousel, 2.2.2: read CarouselAutoplayToggle and pressed it: a pause control exists, fine
