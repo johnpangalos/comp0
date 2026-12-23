@@ -39,6 +39,11 @@ export type SankeyChartPlotState = {
   links: readonly SankeyChartLinkState[];
 };
 
+function connectionCount(count: number) {
+  if (count === 1) return "1 connection";
+  return `${count} connections`;
+}
+
 export type SankeyChartNodeProps = Omit<
   ComponentProps<"g">,
   "aria-label" | "children" | "role" | "tabIndex"
@@ -53,6 +58,8 @@ export function SankeyChartNode({ node, ref, ...props }: SankeyChartNodeProps) {
   const outgoingTotal = node.outgoing.reduce((sum, link) => sum + link.value, 0);
   const formattedIncoming = context.formatY(incomingTotal);
   const formattedOutgoing = context.formatY(outgoingTotal);
+  const incomingCount = connectionCount(node.incoming.length);
+  const outgoingCount = connectionCount(node.outgoing.length);
   return (
     <ChartValue
       {...props}
@@ -61,7 +68,7 @@ export function SankeyChartNode({ node, ref, ...props }: SankeyChartNodeProps) {
       details={{
         kind: "sankey",
         index: node.index,
-        label: `${context.nodeLabel}: ${node.value.label}, Incoming ${context.valueLabel}: ${formattedIncoming} across ${node.incoming.length} connections, Outgoing ${context.valueLabel}: ${formattedOutgoing} across ${node.outgoing.length} connections`,
+        label: `${context.nodeLabel}: ${node.value.label}, Incoming ${context.valueLabel}: ${formattedIncoming} across ${incomingCount}, Outgoing ${context.valueLabel}: ${formattedOutgoing} across ${outgoingCount}`,
         value: node.value,
         incoming: node.incoming,
         outgoing: node.outgoing,
