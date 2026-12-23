@@ -41,7 +41,7 @@ export function Example() {
           >
             <span
               aria-hidden="true"
-              className="grid size-5 shrink-0 place-items-center rounded-sm border border-zinc-950/10 bg-white text-teal-950 ring-2 ring-transparent group-data-focus-visible:ring-teal-600 dark:border-white/10 dark:bg-zinc-900 dark:text-teal-100 dark:group-data-focus-visible:ring-teal-400"
+              className="grid size-5 shrink-0 place-items-center rounded-sm border border-zinc-500 bg-white text-teal-950 ring-2 ring-transparent group-data-focus-visible:ring-teal-600 dark:border-zinc-500 dark:bg-zinc-900 dark:text-teal-100 dark:group-data-focus-visible:ring-teal-400"
             >
               <span className="invisible group-data-checked:visible">✓</span>
             </span>

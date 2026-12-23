@@ -36,7 +36,7 @@ export function Example() {
           >
             <span
               aria-hidden="true"
-              className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border border-zinc-950/20 bg-white group-data-checked:border-zinc-900 dark:border-white/20 dark:bg-zinc-900 dark:group-data-checked:border-zinc-100"
+              className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border border-zinc-500 bg-white group-data-checked:border-zinc-900 dark:border-zinc-500 dark:bg-zinc-900 dark:group-data-checked:border-zinc-100"
             >
               <span className="size-2 rounded-full bg-zinc-900 opacity-0 group-data-checked:opacity-100 dark:bg-zinc-100" />
             </span>

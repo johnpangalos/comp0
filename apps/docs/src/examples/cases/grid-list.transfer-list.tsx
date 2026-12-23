@@ -96,7 +96,7 @@ export function Example() {
                     >
                       <GridListDragHandle
                         aria-label={`Drag ${framework.name}`}
-                        className="cursor-grab rounded-md p-0.5 text-zinc-400 outline-zinc-500 hover:bg-zinc-950/5 hover:text-zinc-700 focus-visible:outline-2 dark:outline-zinc-300 dark:hover:bg-white/5 dark:hover:text-zinc-200"
+                        className="cursor-grab rounded-md p-0.5 text-zinc-500 dark:text-zinc-400 outline-zinc-500 hover:bg-zinc-950/5 hover:text-zinc-700 focus-visible:outline-2 dark:outline-zinc-300 dark:hover:bg-white/5 dark:hover:text-zinc-200"
                       >
                         <DragGrip />
                       </GridListDragHandle>
@@ -110,7 +110,7 @@ export function Example() {
                         }
                         className="group flex min-w-0 cursor-pointer items-center gap-2 rounded-md outline-none"
                       >
-                        <span className="grid size-4 shrink-0 place-items-center rounded-sm border border-zinc-950/20 bg-white text-white ring-2 ring-transparent group-data-focus-visible:ring-teal-600 group-data-checked:border-teal-600 group-data-checked:bg-teal-600 dark:border-white/20 dark:bg-zinc-900 dark:group-data-focus-visible:ring-teal-400 dark:group-data-checked:border-teal-400 dark:group-data-checked:bg-teal-400">
+                        <span className="grid size-4 shrink-0 place-items-center rounded-sm border border-zinc-500 bg-white text-white ring-2 ring-transparent group-data-focus-visible:ring-teal-600 group-data-checked:border-teal-600 group-data-checked:bg-teal-600 dark:border-zinc-500 dark:bg-zinc-900 dark:group-data-focus-visible:ring-teal-400 dark:group-data-checked:border-teal-400 dark:group-data-checked:bg-teal-400">
                           {checked && <CheckIcon className="size-3" aria-hidden="true" />}
                         </span>
                         <span className="min-w-0">
@@ -125,7 +125,7 @@ export function Example() {
                       <GridListMoveButton
                         to={collection.destination}
                         aria-label={`Move ${framework.name} to ${collection.destination}`}
-                        className="cursor-pointer rounded-md p-1 text-zinc-400 outline-zinc-500 hover:bg-zinc-950/5 hover:text-zinc-700 focus-visible:outline-2 dark:outline-zinc-300 dark:hover:bg-white/5 dark:hover:text-zinc-200"
+                        className="cursor-pointer rounded-md p-1 text-zinc-500 dark:text-zinc-400 outline-zinc-500 hover:bg-zinc-950/5 hover:text-zinc-700 focus-visible:outline-2 dark:outline-zinc-300 dark:hover:bg-white/5 dark:hover:text-zinc-200"
                       >
                         <collection.MoveIcon className="size-4" aria-hidden="true" />
                       </GridListMoveButton>

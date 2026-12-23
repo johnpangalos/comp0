@@ -68,7 +68,7 @@ export function Example() {
         onChange={setAnnounce}
         className="group flex min-h-8 cursor-pointer items-center gap-2.5 text-sm font-medium"
       >
-        <span className="h-5 w-9 shrink-0 rounded-full bg-zinc-200 p-0.5 ring-2 ring-transparent transition-colors group-data-checked:bg-zinc-900 group-data-focus-visible:ring-zinc-500 motion-reduce:transition-none dark:bg-zinc-700 dark:group-data-checked:bg-zinc-100">
+        <span className="h-5 w-9 shrink-0 rounded-full bg-zinc-500 p-0.5 ring-2 ring-transparent transition-colors group-data-checked:bg-zinc-900 group-data-focus-visible:ring-zinc-500 motion-reduce:transition-none dark:bg-zinc-500 dark:group-data-checked:bg-zinc-100">
           <span className="block size-4 rounded-full bg-white shadow-sm transition-transform group-data-checked:translate-x-4 motion-reduce:transition-none dark:group-data-checked:bg-zinc-900" />
         </span>
         Announce who joins and leaves

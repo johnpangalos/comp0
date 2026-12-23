@@ -36,7 +36,7 @@ export function Example() {
           >
             <GridListDragHandle
               aria-label={`Reorder ${name}`}
-              className="cursor-grab rounded-md p-1 text-zinc-400 outline-zinc-500 hover:bg-zinc-950/5 hover:text-zinc-700 active:cursor-grabbing focus-visible:outline-2 dark:text-zinc-500 dark:outline-zinc-300 dark:hover:bg-white/5 dark:hover:text-zinc-200"
+              className="cursor-grab rounded-md p-1 text-zinc-500 outline-zinc-500 hover:bg-zinc-950/5 hover:text-zinc-700 active:cursor-grabbing focus-visible:outline-2 dark:text-zinc-400 dark:outline-zinc-300 dark:hover:bg-white/5 dark:hover:text-zinc-200"
             >
               <DragGrip />
             </GridListDragHandle>

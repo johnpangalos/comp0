@@ -54,7 +54,7 @@ export function Example() {
             className="w-72 max-w-full min-w-56 min-h-44 overflow-auto rounded-xl border border-zinc-950/10 bg-white shadow-xl outline-zinc-500 data-active:outline-2 data-active:outline-teal-600 data-moving:outline-dashed data-resizing:outline-dashed dark:border-white/10 dark:bg-zinc-900 dark:outline-zinc-300"
           >
             <FloatingPanelHeader className="flex cursor-grab items-center gap-2 border-b border-zinc-950/10 px-3 py-2 data-moving:cursor-grabbing dark:border-white/10">
-              <FloatingPanelDragHandle className="cursor-grab touch-none rounded-md p-1 text-zinc-400 outline-zinc-500 hover:bg-zinc-100 active:cursor-grabbing focus-visible:outline-2 data-moving:cursor-grabbing dark:outline-zinc-300 dark:hover:bg-zinc-800">
+              <FloatingPanelDragHandle className="cursor-grab touch-none rounded-md p-1 text-zinc-500 dark:text-zinc-400 outline-zinc-500 hover:bg-zinc-100 active:cursor-grabbing focus-visible:outline-2 data-moving:cursor-grabbing dark:outline-zinc-300 dark:hover:bg-zinc-800">
                 <MoveGrip />
               </FloatingPanelDragHandle>
               <FloatingPanelTitle className="flex-1 text-sm font-semibold text-zinc-950 dark:text-white">
@@ -75,7 +75,7 @@ export function Example() {
                 Footer
               </button>
             </div>
-            <FloatingPanelResizeHandle className="absolute right-1 bottom-1 size-7 cursor-nwse-resize rounded-md text-zinc-400 outline-zinc-500 hover:bg-zinc-100 hover:text-zinc-700 focus-visible:outline-2 dark:outline-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100">
+            <FloatingPanelResizeHandle className="absolute right-1 bottom-1 size-7 cursor-nwse-resize rounded-md text-zinc-500 dark:text-zinc-400 outline-zinc-500 hover:bg-zinc-100 hover:text-zinc-700 focus-visible:outline-2 dark:outline-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100">
               <ResizeGrip />
             </FloatingPanelResizeHandle>
           </FloatingPanelSurface>
@@ -90,7 +90,7 @@ export function Example() {
             className="w-72 max-w-full min-w-56 min-h-44 overflow-auto rounded-xl border border-zinc-950/10 bg-white shadow-xl outline-zinc-500 data-active:outline-2 data-active:outline-teal-600 data-moving:outline-dashed data-resizing:outline-dashed dark:border-white/10 dark:bg-zinc-900 dark:outline-zinc-300"
           >
             <FloatingPanelHeader className="flex cursor-grab items-center gap-2 border-b border-zinc-950/10 px-3 py-2 data-moving:cursor-grabbing dark:border-white/10">
-              <FloatingPanelDragHandle className="cursor-grab touch-none rounded-md p-1 text-zinc-400 outline-zinc-500 hover:bg-zinc-100 active:cursor-grabbing focus-visible:outline-2 data-moving:cursor-grabbing dark:outline-zinc-300 dark:hover:bg-zinc-800">
+              <FloatingPanelDragHandle className="cursor-grab touch-none rounded-md p-1 text-zinc-500 dark:text-zinc-400 outline-zinc-500 hover:bg-zinc-100 active:cursor-grabbing focus-visible:outline-2 data-moving:cursor-grabbing dark:outline-zinc-300 dark:hover:bg-zinc-800">
                 <MoveGrip />
               </FloatingPanelDragHandle>
               <FloatingPanelTitle className="flex-1 text-sm font-semibold text-zinc-950 dark:text-white">
@@ -110,7 +110,7 @@ export function Example() {
                 defaultValue="Header"
               />
             </div>
-            <FloatingPanelResizeHandle className="absolute right-1 bottom-1 size-7 cursor-nwse-resize rounded-md text-zinc-400 outline-zinc-500 hover:bg-zinc-100 hover:text-zinc-700 focus-visible:outline-2 dark:outline-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100">
+            <FloatingPanelResizeHandle className="absolute right-1 bottom-1 size-7 cursor-nwse-resize rounded-md text-zinc-500 dark:text-zinc-400 outline-zinc-500 hover:bg-zinc-100 hover:text-zinc-700 focus-visible:outline-2 dark:outline-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100">
               <ResizeGrip />
             </FloatingPanelResizeHandle>
           </FloatingPanelSurface>
