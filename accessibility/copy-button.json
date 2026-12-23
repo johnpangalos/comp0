@@ -1,0 +1,10 @@
+{
+  "2.2.1": {
+    "verdict": "holds",
+    "test": "packages/react/src/copy-button/copy-button.wcag.test.tsx: copy button timing keeps the outcome as long as resetDelay says and stays usable after it"
+  },
+  "4.1.3": {
+    "verdict": "holds",
+    "test": "packages/react/src/copy-button/copy-button.screen-reader.test.tsx: copy button for a screen reader announces a refused copy"
+  }
+}

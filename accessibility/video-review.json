@@ -1,0 +1,10 @@
+{
+  "2.2.1": {
+    "verdict": "not-applicable",
+    "reason": "VideoReview has no timer: no comment, marker or control disappears by itself."
+  },
+  "2.2.2": {
+    "verdict": "holds",
+    "test": "packages/react/src/video-review/video-review.wcag.browser.test.tsx: does not start moving by itself and leaves the native pause controls on"
+  }
+}
