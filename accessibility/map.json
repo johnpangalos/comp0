@@ -1,0 +1,14 @@
+{
+  "2.1.4": {
+    "verdict": "holds",
+    "test": "packages/react/src/map/map.wcag.test.tsx: acts on plus, minus and equals only while the viewport itself has focus"
+  },
+  "2.5.1": {
+    "verdict": "holds",
+    "test": "packages/react/src/map/map.wcag.test.tsx: pans, zooms and resets with single clicks on its controls"
+  },
+  "2.5.7": {
+    "verdict": "holds",
+    "test": "packages/react/src/map/map.wcag.test.tsx: pans, zooms and resets with single clicks on its controls"
+  }
+}

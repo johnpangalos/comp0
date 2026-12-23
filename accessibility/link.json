@@ -1,0 +1,6 @@
+{
+  "1.4.13": {
+    "verdict": "not-applicable",
+    "reason": "Link shows no content on hover or focus; it only sets data attributes for the consumer's styles."
+  }
+}

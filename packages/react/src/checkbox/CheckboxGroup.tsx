@@ -84,6 +84,7 @@ export function CheckboxGroup<T extends string = string>({
     name,
     form: props.form,
     disabled,
+    invalid: resolvedInvalid,
     collection,
     onChange: change,
   };

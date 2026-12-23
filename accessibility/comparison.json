@@ -1,0 +1,6 @@
+{
+  "4.1.3": {
+    "verdict": "not-applicable",
+    "reason": "A static native table: no action in it changes content or produces a status message."
+  }
+}
