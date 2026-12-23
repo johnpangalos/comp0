@@ -1,0 +1,10 @@
+{
+  "2.1.4": {
+    "verdict": "holds",
+    "test": "packages/react/src/tag-group/tag-group.screen-reader.test.tsx: tag group for a screen reader changes nothing when a letter or Delete is typed with focus outside the tags"
+  },
+  "4.1.3": {
+    "verdict": "fixed",
+    "test": "packages/react/src/tag-group/tag-group.screen-reader.test.tsx: tag group for a screen reader says where focus lands after a remove button takes its tag away"
+  }
+}

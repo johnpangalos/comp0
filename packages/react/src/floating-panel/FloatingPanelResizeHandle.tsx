@@ -1,13 +1,15 @@
 import {
   useRef,
+  useState,
   type ComponentProps,
   type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
 } from "react";
-import { dataAttr } from "@comp0/core";
+import { dataAttr, useComposedRefs } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
+import { DRAG_DISTANCE, useClickToPlace } from "./floating-panel-placement.js";
 import { useFloatingPanelContext, type FloatingPanelSize } from "./floating-panel-shared.js";
 
 const RESIZE_STEP = 16;
@@ -31,11 +33,16 @@ export function FloatingPanelResizeHandle({
   onPointerDown,
   onPointerMove,
   onPointerUp,
+  ref,
   ...props
 }: FloatingPanelResizeHandleProps) {
   const panel = useFloatingPanelContext("FloatingPanelResizeHandle");
   const keyboardSize = useRef<FloatingPanelSize | null>(null);
   const pointerResize = useRef<PointerResize | null>(null);
+
+  const handleRef = useRef<HTMLButtonElement | null>(null);
+  const press = useRef<{ x: number; y: number; dragged: boolean } | null>(null);
+  const [placing, setPlacing] = useState(false);
 
   const currentSize = () => {
     const rect = panel.measure();
@@ -78,18 +85,24 @@ export function FloatingPanelResizeHandle({
       `Panel resized to ${Math.round(size.width)} by ${Math.round(size.height)} pixels.`,
     );
   };
-  const beginKeyboardResize = () => {
+  const beginKeyboardResize = (byClick = false) => {
     const size = currentSize();
     if (!size) return;
     keyboardSize.current = size;
     panel.setResizing(true);
-    panel.announce(
-      "Resizing panel. Use the arrow keys to make changes, Enter or Space to finish, Escape to cancel.",
-    );
+    setPlacing(byClick);
+    let instructions =
+      "Resizing panel. Use the arrow keys to make changes, Enter or Space to finish, Escape to cancel.";
+    if (byClick) {
+      instructions =
+        "Resizing panel. Click where the resize handle should go, or use the arrow keys. Escape cancels.";
+    }
+    panel.announce(instructions);
   };
   const commitKeyboardResize = () => {
     const size = currentSize();
     keyboardSize.current = null;
+    setPlacing(false);
     panel.setResizing(false);
     if (size) announceSize(size);
   };
@@ -97,6 +110,7 @@ export function FloatingPanelResizeHandle({
     const size = keyboardSize.current;
     if (!size) return;
     keyboardSize.current = null;
+    setPlacing(false);
     panel.setSize(size);
     panel.setResizing(false);
     panel.announce("Panel resize cancelled.");
@@ -109,12 +123,26 @@ export function FloatingPanelResizeHandle({
     announceSize(nextSize);
   };
 
+  useClickToPlace({
+    placing: placing && panel.open,
+    handle: handleRef,
+    place: resizeBy,
+    finish() {
+      // The size was announced by the resize itself.
+      keyboardSize.current = null;
+      setPlacing(false);
+      panel.setResizing(false);
+    },
+  });
+  const composedRef = useComposedRefs(handleRef, ref);
+
   const isNativeButton = as === undefined || as === "button";
   const Part = partElement(as, "button");
   return (
     <Part
       data-comp0="floating-panel-resize-handle"
       {...props}
+      ref={composedRef}
       type={isNativeButton ? (props.type ?? "button") : undefined}
       disabled={disabled}
       aria-label={props["aria-label"] ?? "Resize panel"}
@@ -125,17 +153,27 @@ export function FloatingPanelResizeHandle({
       style={{ touchAction: "none", ...props.style }}
       onBlur={(event: FocusEvent<HTMLButtonElement>) => {
         onBlur?.(event);
-        if (!event.defaultPrevented && keyboardSize.current) cancelKeyboardResize();
+        // Clicking the destination moves focus, so it must not cancel a resize begun by a click.
+        if (!event.defaultPrevented && !placing && keyboardSize.current) cancelKeyboardResize();
       }}
       onClick={(event: MouseEvent<HTMLButtonElement>) => {
         onClick?.(event);
-        if (event.defaultPrevented || disabled || event.detail !== 0) return;
-        if (keyboardSize.current) commitKeyboardResize();
-        else beginKeyboardResize();
+        if (event.defaultPrevented || disabled) return;
+        if (event.detail === 0) {
+          if (keyboardSize.current) commitKeyboardResize();
+          else beginKeyboardResize();
+          return;
+        }
+        const pressed = press.current;
+        press.current = null;
+        if (!pressed || pressed.dragged) return;
+        event.currentTarget.focus();
+        beginKeyboardResize(true);
       }}
       onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => {
         onKeyDown?.(event);
         if (event.defaultPrevented || disabled) return;
+        if (event.key === "Tab" && placing) commitKeyboardResize();
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
           if (keyboardSize.current) commitKeyboardResize();
@@ -159,8 +197,11 @@ export function FloatingPanelResizeHandle({
         onPointerDown?.(event);
         if (event.defaultPrevented || disabled) return;
         const startingSize = keyboardSize.current;
+        // A second click on the handle only ends the resize.
+        press.current = { x: event.clientX, y: event.clientY, dragged: Boolean(startingSize) };
         if (startingSize) {
           keyboardSize.current = null;
+          setPlacing(false);
           panel.setSize(startingSize);
           panel.setResizing(false);
         }
@@ -179,6 +220,11 @@ export function FloatingPanelResizeHandle({
       }}
       onPointerMove={(event: PointerEvent<HTMLButtonElement>) => {
         onPointerMove?.(event);
+        const pressed = press.current;
+        if (pressed) {
+          const distance = Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y);
+          if (distance >= DRAG_DISTANCE) pressed.dragged = true;
+        }
         const resize = pointerResize.current;
         if (event.defaultPrevented || !resize || resize.pointerId !== event.pointerId) return;
         panel.setSize(

@@ -1,0 +1,10 @@
+{
+  "2.1.4": {
+    "verdict": "holds",
+    "test": "packages/react/src/floating-panel/floating-panel.screen-reader.test.tsx: floating panel for a screen reader changes nothing when letters or arrows are typed without starting a move"
+  },
+  "2.5.7": {
+    "verdict": "fixed",
+    "test": "packages/react/src/floating-panel/floating-panel.wcag.browser.test.tsx: floating panel with a single pointer and no dragging moves and resizes to where the next click after a handle lands"
+  }
+}

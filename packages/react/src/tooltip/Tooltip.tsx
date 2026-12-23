@@ -44,6 +44,9 @@ export function Tooltip({
     },
     scheduleClose() {
       window.clearTimeout(closeTimer.current);
+      // Content shown for keyboard focus stays while that focus does, wherever the
+      // pointer goes (WCAG 1.4.13); blur closes it.
+      if (triggerRef.current?.matches(":focus-visible")) return;
       closeTimer.current = window.setTimeout(() => setOpen(false), 150);
     },
     triggerId: `${baseId}-trigger`,
