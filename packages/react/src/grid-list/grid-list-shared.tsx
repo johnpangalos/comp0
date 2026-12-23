@@ -45,6 +45,8 @@ export type GridListGroupSource = {
   list: string;
   value: string;
   label: string;
+  /** Set when a click on the drag handle started the move. */
+  placing?: boolean | undefined;
 };
 
 export type GridListGroupDropTarget = {
@@ -83,6 +85,9 @@ export type GridListReorderGroupContextValue = {
   retargetKeyboardMove: (direction: "up" | "down" | "left" | "right") => void;
   commitKeyboardMove: () => void;
   cancelKeyboardMove: () => void;
+  /** Starts a move by clicks: the next click on a row or list chooses where it goes. */
+  startPlacing: (list: string, value: string) => void;
+  place: (list: string, value: string | null) => void;
   moveWithin: (list: string, value: string, delta: -1 | 1) => void;
 };
 
@@ -118,6 +123,11 @@ export type GridListDndContextValue = {
   retargetKeyboardMove: (direction: "up" | "down" | "left" | "right") => void;
   commitKeyboardMove: () => void;
   cancelKeyboardMove: () => void;
+  /** True while a move started by clicking the drag handle waits for its destination. */
+  placing: boolean;
+  startPlacing: (value: string) => void;
+  /** Moves the row being placed to the position of row `value`, or to the end with null. */
+  place: (value: string | null) => void;
 };
 
 export const [GridListDndContext, , useOptionalGridListDndContext] =

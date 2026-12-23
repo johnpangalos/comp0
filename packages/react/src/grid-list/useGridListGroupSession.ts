@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { warnOnce } from "../internal/dev.js";
 import { gridListMessages } from "./grid-list-announcements.js";
+import { targetForPlace } from "./grid-list-order.js";
 import {
   currentPosition,
   destinationValues,
@@ -152,6 +153,35 @@ export function useGridListGroupSession(options: {
       }
       if (source) announce(gridListMessages.cancelled(source.label));
       clear();
+    },
+    startPlacing(list: string, rowValue: string) {
+      if (transaction.locked()) return;
+      if (!order[list]?.includes(rowValue)) return;
+      const label = registry.rowLabel(rowValue);
+      setSource({ list, value: rowValue, label, placing: true });
+      setTarget(null);
+      announce(gridListMessages.placing(label));
+    },
+    place(list: string, rowValue: string | null) {
+      if (!source) return;
+      if (rowValue === source.value) {
+        announce(gridListMessages.cancelled(source.label));
+        clear();
+        return;
+      }
+      // Within its list the row takes the clicked row's position; in another it goes ahead of it.
+      let moveTarget: GridListGroupDropTarget = { list, value: rowValue, edge: "before" };
+      if (rowValue === null) moveTarget = { list, value: null, edge: "after" };
+      else if (list === source.list) {
+        const dropped = targetForPlace(order[list] ?? [], source.value, rowValue);
+        if (dropped) moveTarget = { list, ...dropped };
+      }
+      const proposal = proposalFor(source, moveTarget);
+      if (!proposal) {
+        announce(gridListMessages.blocked(source.label));
+        return;
+      }
+      commit(proposal, source.label);
     },
     cancelKeyboardMove() {
       if (source) announce(gridListMessages.cancelled(source.label));

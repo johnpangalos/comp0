@@ -99,7 +99,8 @@ export default component({
     },
     {
       keys: ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"],
-      action: "Moves one available cell in the requested row or column direction.",
+      action:
+        "Moves one available cell along the row or column. With missing cells, Left and Right continue into the next row.",
     },
     { keys: ["Home", "End"], action: "Moves to the first or last supplied cell." },
     { keys: ["Escape"], action: "Dismisses an open ChartTooltip." },

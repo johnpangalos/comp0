@@ -91,6 +91,8 @@ export function GridListReorderGroup({
     retargetKeyboardMove: session.retargetKeyboardMove,
     commitKeyboardMove: session.commitKeyboardMove,
     cancelKeyboardMove: session.cancelKeyboardMove,
+    startPlacing: session.startPlacing,
+    place: session.place,
     moveWithin: session.moveWithin,
   };
 

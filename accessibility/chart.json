@@ -1,8 +1,7 @@
 {
   "1.4.13": {
     "verdict": "holds",
-    "test": "packages/react/src/chart/chart.wcag.browser.test.tsx: chart content on hover or focus can be hovered, stays until left, and closes on Escape without moving focus",
-    "reason": "The component holds. The docs examples (apps/docs/src/examples/cases/*-chart.tsx) add pointer-events-none to ChartTooltip, which stops the pointer moving onto it there."
+    "test": "packages/react/src/chart/chart.wcag.browser.test.tsx: chart content on hover or focus can be hovered, stays until left, and closes on Escape without moving focus"
   },
   "2.1.4": {
     "verdict": "holds",

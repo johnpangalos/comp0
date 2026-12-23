@@ -66,15 +66,22 @@ export function GridListDragHandle({
       onClick={(event: MouseEvent<HTMLButtonElement>) => {
         onClick?.(event);
         if (event.defaultPrevented) return;
+        // A pointer click picks the row up (or puts it back) for the next click to place.
+        if (event.detail !== 0) {
+          if (moving) drag.store.session()?.cancelKeyboardMove();
+          else drag.store.session()?.startPlacing(item.value);
+          return;
+        }
         // Assistive technology can activate the button with a synthesized
         // click that never produces key events.
-        if (event.detail !== 0) return;
         if (moving) drag.store.session()?.commitKeyboardMove();
         else drag.store.session()?.beginKeyboardMove(item.value);
       }}
       onBlur={(event: FocusEvent<HTMLButtonElement>) => {
         onBlur?.(event);
-        if (moving) drag.store.session()?.cancelKeyboardMove();
+        // Focus leaves on the way to the destination of a click-to-place move.
+        const session = drag.store.session();
+        if (moving && !session?.placing) session?.cancelKeyboardMove();
       }}
     />
   );

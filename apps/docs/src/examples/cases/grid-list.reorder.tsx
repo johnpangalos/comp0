@@ -50,8 +50,8 @@ export function Example() {
         ))}
       </GridList>
       <p className="text-base text-zinc-600 sm:text-sm dark:text-zinc-400">
-        Drag any non-interactive part of a row, or press Alt+Arrow. The named grip is an explicit
-        drag affordance. notes.txt always stays last.
+        Drag any non-interactive part of a row, click a grip and then the row where it should go, or
+        press Alt+Arrow. notes.txt always stays last.
       </p>
     </div>
   );

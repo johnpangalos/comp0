@@ -18,6 +18,31 @@ type Interaction = {
 const empty: Interaction = { active: null, hoveredKey: null, dismissedKey: null };
 const outsideChart = createValueStore(empty);
 
+type Point = { x: number; y: number };
+
+/** How long the pointer rests on another mark, on its way to the tooltip, before that mark wins. */
+const restDelay = 300;
+/** Slack around the point the pointer left from. */
+const slack = 8;
+
+/** Whether `point` lies on the way from around `from` to `to`: the hull of the two boxes. */
+function headingTo(point: Point, from: Point, to: DOMRect) {
+  let start = 0;
+  let end = 1;
+  // Each edge is linear in t, so each one narrows the range of t whose box holds the point.
+  const keep = (atStart: number, atEnd: number) => {
+    if (atStart >= 0 && atEnd >= 0) return;
+    if (atStart < 0 && atEnd < 0) end = -1;
+    else if (atStart < 0) start = Math.max(start, atStart / (atStart - atEnd));
+    else end = Math.min(end, atStart / (atStart - atEnd));
+  };
+  keep(point.x - (from.x - slack), point.x - to.left);
+  keep(from.x + slack - point.x, to.right - point.x);
+  keep(point.y - (from.y - slack), point.y - to.top);
+  keep(from.y + slack - point.y, to.bottom - point.y);
+  return start <= end;
+}
+
 type ChartInteractionContextValue = {
   state: ValueStore<Interaction>;
   activeKey: ValueStore<string | null>;
@@ -27,9 +52,11 @@ type ChartInteractionContextValue = {
   cancelHoverClear: () => void;
   clearFocused: (key: string) => void;
   dismissActive: () => void;
-  scheduleHoverClear: (key: string) => void;
+  pointerMoved: (point: Point) => void;
+  scheduleHoverClear: (key: string, point?: Point) => void;
   setFocused: (value: ActiveChartValue) => void;
-  setHovered: (value: ActiveChartValue) => void;
+  setHovered: (value: ActiveChartValue, point?: Point) => void;
+  setSurface: (element: HTMLElement | null) => void;
 };
 
 export const [ChartInteractionContext, useChartInteraction, useOptionalChartInteraction] =
@@ -60,6 +87,12 @@ function createInteraction(generatedId: string): ChartInteractionContextValue {
   let focused: ActiveChartValue | null = null;
   let hovered: ActiveChartValue | null = null;
   let dismissedKey: string | null = null;
+  let surface: HTMLElement | null = null;
+  let pointer: Point | undefined;
+  // Where the pointer was at Escape: a mark uncovered by the tooltip is not a new hover.
+  let dismissedAt: Point | undefined;
+  // Set while the pointer crosses from a mark to the tooltip, over gaps and other marks.
+  let travel: { from: Point; to: DOMRect; over: ActiveChartValue | null } | null = null;
   function publish(active: ActiveChartValue | null) {
     state.set({ active, hoveredKey: hovered?.key ?? null, dismissedKey });
     activeKey.set(active?.key ?? null);
@@ -69,15 +102,32 @@ function createInteraction(generatedId: string): ChartInteractionContextValue {
     if (dismissedKey === value.key) dismissedKey = null;
     publish(value);
   }
+  function stopTravel() {
+    clearTimeout(hoverTimer);
+    travel = null;
+  }
+  function hover(value: ActiveChartValue) {
+    stopTravel();
+    hovered = value;
+    activate(value);
+  }
+  function endTravel() {
+    const over = travel?.over;
+    stopTravel();
+    if (over) {
+      hover(over);
+      return;
+    }
+    hovered = null;
+    publish(focused);
+  }
   return {
     state,
     activeKey,
     activeNodeId,
     contentId: `${generatedId}-chart-tooltip`,
     triggerId: `${generatedId}-chart-value`,
-    cancelHoverClear() {
-      clearTimeout(hoverTimer);
-    },
+    cancelHoverClear: stopTravel,
     clearFocused(key) {
       if (focused?.key !== key) return;
       focused = null;
@@ -86,11 +136,39 @@ function createInteraction(generatedId: string): ChartInteractionContextValue {
     dismissActive() {
       const { active } = state.get();
       if (!active) return;
+      stopTravel();
       dismissedKey = active.key;
+      dismissedAt = pointer;
       publish(active);
     },
-    scheduleHoverClear(key) {
+    pointerMoved(point) {
+      pointer = point;
+      if (!travel) return;
+      if (!headingTo(point, travel.from, travel.to)) {
+        endTravel();
+        return;
+      }
+      if (!travel.over) return;
       clearTimeout(hoverTimer);
+      hoverTimer = setTimeout(endTravel, restDelay);
+    },
+    scheduleHoverClear(key, point) {
+      if (travel) {
+        if (travel.over?.key !== key) return;
+        travel.over = null;
+        clearTimeout(hoverTimer);
+        return;
+      }
+      clearTimeout(hoverTimer);
+      const { active, hoveredKey } = state.get();
+      const to = surface?.getBoundingClientRect();
+      const from = pointer ?? point;
+      if (to?.width && from && point && hoveredKey === key && active?.key === key) {
+        if (headingTo(point, from, to)) {
+          travel = { from, to, over: null };
+          return;
+        }
+      }
       hoverTimer = setTimeout(() => {
         if (hovered?.key !== key) return;
         hovered = null;
@@ -98,13 +176,25 @@ function createInteraction(generatedId: string): ChartInteractionContextValue {
       }, 150);
     },
     setFocused(value) {
+      stopTravel();
       focused = value;
       activate(value);
     },
-    setHovered(value) {
-      clearTimeout(hoverTimer);
-      hovered = value;
-      activate(value);
+    setHovered(value, point) {
+      if (dismissedAt && point?.x === dismissedAt.x && point.y === dismissedAt.y) return;
+      dismissedAt = undefined;
+      if (travel && point && hovered?.key !== value.key) {
+        if (headingTo(point, travel.from, travel.to)) {
+          travel.over = value;
+          clearTimeout(hoverTimer);
+          hoverTimer = setTimeout(endTravel, restDelay);
+          return;
+        }
+      }
+      hover(value);
+    },
+    setSurface(element) {
+      surface = element;
     },
   };
 }

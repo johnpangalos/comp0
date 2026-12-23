@@ -153,7 +153,8 @@ function GridListItemPart({
           if (!event.defaultPrevented && !resolvedDisabled) gridList.setFocusedKey(value);
         }}
         onClick={(event: MouseEvent<HTMLDivElement>) => {
-          if (resolvedDisabled) {
+          const dnd = drag?.store.session();
+          if (resolvedDisabled && !dnd?.placing) {
             event.preventDefault();
             return;
           }
@@ -165,6 +166,10 @@ function GridListItemPart({
           const target =
             ownerWindow && event.target instanceof ownerWindow.HTMLElement ? event.target : null;
           if (target && focusableWithin(event.currentTarget).some((el) => el.contains(target))) {
+            return;
+          }
+          if (dnd?.placing) {
+            dnd.place(value);
             return;
           }
           gridList.setFocusedKey(value);

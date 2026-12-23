@@ -281,12 +281,16 @@ export function SankeyChartPlot({ children, ref, ...props }: SankeyChartPlotProp
     if (!links) return currentIndex;
     let bestIndex = currentIndex;
     let bestDistance = Number.POSITIVE_INFINITY;
+    let bestLayers = Number.POSITIVE_INFINITY;
     for (let i = 0; i < links.length; i += 1) {
       const link = links[i]!;
       const neighbor = nodesById.get(key === "ArrowLeft" ? link.source : link.target);
       if (!neighbor) continue;
+      // The nearest stage first: a link that skips one must not hide the stage it skips.
+      const layerGap = Math.abs(neighbor.layer - current.layer);
       const distance = Math.abs(neighbor.y - current.y);
-      if (distance < bestDistance) {
+      if (layerGap < bestLayers || (layerGap === bestLayers && distance < bestDistance)) {
+        bestLayers = layerGap;
         bestDistance = distance;
         bestIndex = neighbor.index;
       }
