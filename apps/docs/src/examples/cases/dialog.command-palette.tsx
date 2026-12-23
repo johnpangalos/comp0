@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   Autocomplete,
+  AutocompleteEmpty,
   Dialog,
   DialogContent,
   DialogTrigger,
@@ -8,6 +9,7 @@ import {
   ListBoxOption,
   SearchField,
   SearchFieldInput,
+  Status,
   containsText,
 } from "@comp0/react";
 
@@ -66,13 +68,19 @@ export function Example() {
                   </ListBoxOption>
                 ))}
               </ListBox>
+              <AutocompleteEmpty className="px-1 text-sm text-zinc-600 empty:sr-only dark:text-zinc-400">
+                No commands found
+              </AutocompleteEmpty>
             </SearchField>
           </Autocomplete>
         </DialogContent>
       </Dialog>
-      {lastCommand && (
-        <p className="text-base text-zinc-600 sm:text-sm dark:text-zinc-400">Ran {lastCommand}</p>
-      )}
+      <Status
+        as="p"
+        className="text-base text-zinc-600 empty:sr-only sm:text-sm dark:text-zinc-400"
+      >
+        {lastCommand && `Ran ${lastCommand}`}
+      </Status>
     </div>
   );
 }

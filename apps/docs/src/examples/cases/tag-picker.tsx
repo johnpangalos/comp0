@@ -1,4 +1,5 @@
 import {
+  AutocompleteEmpty,
   Button,
   Label,
   ListBox,
@@ -66,6 +67,9 @@ export function Example() {
               </TagPickerOption>
             ))}
           </ListBox>
+          <AutocompleteEmpty className="px-1 text-sm text-zinc-600 empty:sr-only dark:text-zinc-400">
+            No frameworks found
+          </AutocompleteEmpty>
         </>
       )}
     </TagPicker>

@@ -1,5 +1,6 @@
 import {
   Autocomplete,
+  AutocompleteEmpty,
   Label,
   ListBox,
   ListBoxOption,
@@ -23,7 +24,7 @@ export function Example() {
         />
         <ListBox
           aria-label="Destinations"
-          className="max-h-60 overflow-y-auto rounded-lg border border-zinc-950/10 bg-white p-1 dark:border-white/10 dark:bg-zinc-900"
+          className="max-h-60 empty:hidden overflow-y-auto rounded-lg border border-zinc-950/10 bg-white p-1 dark:border-white/10 dark:bg-zinc-900"
         >
           {destinations.map((destination) => (
             <ListBoxOption
@@ -35,6 +36,9 @@ export function Example() {
             </ListBoxOption>
           ))}
         </ListBox>
+        <AutocompleteEmpty className="px-1 text-sm text-zinc-600 empty:sr-only dark:text-zinc-400">
+          No destinations found
+        </AutocompleteEmpty>
       </SearchField>
     </Autocomplete>
   );

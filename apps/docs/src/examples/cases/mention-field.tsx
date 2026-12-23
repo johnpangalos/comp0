@@ -1,5 +1,6 @@
 import { Portraits } from "../portraits.js";
 import {
+  AutocompleteEmpty,
   Label,
   ListBox,
   ListBoxOption,
@@ -33,7 +34,7 @@ export function Example() {
         name="message"
         placeholder="Type @ to mention someone"
       />
-      <MentionFieldPopover className="w-56 rounded-lg border-0 bg-white shadow-lg ring-1 ring-zinc-950/10 dark:bg-zinc-900 dark:shadow-none dark:ring-white/10">
+      <MentionFieldPopover className="w-56 not-has-[[role=option]]:hidden rounded-lg border-0 bg-white shadow-lg ring-1 ring-zinc-950/10 dark:bg-zinc-900 dark:shadow-none dark:ring-white/10">
         <ListBox aria-label="Teammates" className="max-h-52 overflow-y-auto p-1 outline-none">
           {teammates.map((teammate) => (
             <ListBoxOption
@@ -53,6 +54,9 @@ export function Example() {
           ))}
         </ListBox>
       </MentionFieldPopover>
+      <AutocompleteEmpty className="px-1 text-sm text-zinc-600 empty:sr-only dark:text-zinc-400">
+        No teammates found
+      </AutocompleteEmpty>
     </MentionField>
   );
 }

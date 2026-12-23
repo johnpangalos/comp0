@@ -12,8 +12,8 @@
     "test": "packages/react/src/select/select.screen-reader.test.tsx: select for a screen reader changes no context on focus, and a letter acts only on the focused trigger"
   },
   "3.3.1": {
-    "verdict": "open",
-    "reason": "packages/react/src/select/Select.tsx: onInvalid cancels the browser's message and only focuses the trigger, with no aria-invalid or error text. Reproduce: submit a form holding an empty <Select required> with a FieldError; nothing says why. A fix needs a validate prop like TextField's (public API)."
+    "verdict": "holds",
+    "test": "packages/react/src/select/select.screen-reader.test.tsx: a required select for a screen reader says why an empty submit is refused, and clears it once chosen"
   },
   "3.3.2": {
     "verdict": "holds",

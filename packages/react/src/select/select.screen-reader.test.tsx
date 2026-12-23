@@ -122,3 +122,37 @@ describe("select for a screen reader", () => {
     document.removeEventListener("submit", onSubmit);
   });
 });
+
+describe("a required select for a screen reader", () => {
+  afterEach(async () => {
+    await act(() => virtual.stop());
+  });
+
+  it("says why an empty submit is refused, and clears it once chosen", async () => {
+    const view = setup(
+      <form onSubmit={(event) => event.preventDefault()}>
+        <Select required validate="native">
+          <Label>Shirt size</Label>
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <FieldError>Choose a shirt size</FieldError>
+          <SelectPopover>
+            <SelectOption value="small">Small</SelectOption>
+          </SelectPopover>
+        </Select>
+        <button type="submit">Add to bag</button>
+      </form>,
+    );
+    await act(() => virtual.start({ container: view.container }));
+    const trigger = view.getByRole("button", { name: /^Shirt size/ });
+    expect(view.queryByRole("alert")).toBeNull();
+    await view.user.click(view.getByRole("button", { name: "Add to bag" }));
+    expect(document.activeElement).toBe(trigger);
+    expect(trigger.getAttribute("aria-invalid")).toBe("true");
+    expect(await virtual.lastSpokenPhrase()).toContain("Choose a shirt size");
+    await view.user.keyboard("s");
+    expect(trigger.hasAttribute("aria-invalid")).toBe(false);
+    expect(view.queryByRole("alert")).toBeNull();
+  });
+});

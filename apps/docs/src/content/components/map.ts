@@ -22,7 +22,7 @@ export default component({
     code: snippet,
   },
   snippet,
-  imports: ["Map", "MapViewport", "MapLayer", "MapMarker", "MapControl"],
+  imports: ["Map", "MapViewport", "MapLayer", "MapMarker", "MapControl", "Status"],
   parts: [
     p("Map", "root", "Shares the visible area and selected location.", false, false, [
       prop("as", "ElementType", "Optional wrapper element."),

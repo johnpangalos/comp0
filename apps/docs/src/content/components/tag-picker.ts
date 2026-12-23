@@ -24,6 +24,7 @@ export default component({
     "TagPickerInput",
     "TagPickerOption",
     "TextField",
+    "AutocompleteEmpty",
   ],
   snippet:
     '<TagPicker name="framework">{({ value, remove }) => <><TagList aria-label="Selected frameworks">{value.map((value) => <Tag key={value} value={value}>{value}<button type="button" onClick={() => remove(value)}>Remove</button></Tag>)}</TagList><TextField><TagPickerInput aria-label="Add framework" /></TextField><ListBox aria-label="Frameworks"><TagPickerOption value="react">React</TagPickerOption></ListBox></>}</TagPicker>',
@@ -110,6 +111,14 @@ export default component({
           "Text used for filtering and announcements when children are rich.",
         ),
       ],
+    ),
+    p(
+      "AutocompleteEmpty",
+      "feedback",
+      "Status that shows its children only while the typed text matches nothing; keep it mounted, outside any popover, so the message is announced.",
+      false,
+      true,
+      [prop("children", "ReactNode", "The message, such as “No matches”.")],
     ),
   ],
   keyboard: [

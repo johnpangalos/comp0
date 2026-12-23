@@ -20,6 +20,8 @@ export default component({
     "DialogDescription",
     "DialogTitle",
     "DialogTrigger",
+    "AutocompleteEmpty",
+    "Status",
   ],
   snippet:
     "<Dialog>\n  <DialogTrigger>Open details</DialogTrigger>\n  <DialogContent>\n    <DialogTitle>Details</DialogTitle>\n    <DialogDescription>Everything about this release.</DialogDescription>\n    <DialogClose>Done</DialogClose>\n  </DialogContent>\n</Dialog>;",

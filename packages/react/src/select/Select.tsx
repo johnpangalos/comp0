@@ -1,7 +1,9 @@
 import { useSelectionState } from "../internal/selection.js";
 import {
   Children,
+  useEffect,
   useRef,
+  useState,
   isValidElement,
   useSyncExternalStore,
   type CSSProperties,
@@ -53,6 +55,11 @@ export type SelectProps<T extends string = string> = RootProps<{
   disabled?: boolean | undefined;
   invalid?: boolean | undefined;
   required?: boolean | undefined;
+  /**
+   * `native` shows the browser's constraint validation in FieldError: a failed submit marks the
+   * field invalid and focuses the trigger, and choosing an option clears it.
+   */
+  validate?: "native" | undefined;
   name?: string | undefined;
   form?: string | undefined;
   children?: ReactNode | undefined;
@@ -69,6 +76,7 @@ export function Select<T extends string = string>({
   disabled,
   invalid,
   required,
+  validate,
   name,
   form,
   as,
@@ -87,8 +95,15 @@ export function Select<T extends string = string>({
   const selectRef = useRef<HTMLSelectElement | null>(null);
   const resolvedDisabled = Boolean(disabled);
   const resolvedRequired = Boolean(required);
+  const [nativeMessage, setNativeMessage] = useState("");
+  // Counts refused submits, so the trigger is focused after the error that describes it renders.
+  const [refusals, setRefusals] = useState(0);
+  const validationMessage = validate === "native" ? nativeMessage : "";
   const resolvedInvalid =
-    props["aria-invalid"] === true || props["aria-invalid"] === "true" || Boolean(invalid);
+    validationMessage !== "" ||
+    props["aria-invalid"] === true ||
+    props["aria-invalid"] === "true" ||
+    Boolean(invalid);
   const feedback = useFieldFeedback(children, resolvedInvalid);
   const {
     value: selected,
@@ -142,7 +157,26 @@ export function Select<T extends string = string>({
     readValue: (element) => element.value,
   });
   const { controlId, descriptionId, errorId, labelId } = ids;
+  if (nativeMessage && (selected !== "" || !resolvedRequired || resolvedDisabled)) {
+    setNativeMessage("");
+  }
+  useEffect(() => {
+    if (!refusals) return;
+    selectRef.current?.ownerDocument.getElementById(controlId)?.focus();
+  }, [controlId, refusals]);
+  useEffect(() => {
+    const owner = selectRef.current?.form;
+    if (!nativeMessage || !owner) return;
+    const onReset = (event: Event) => {
+      queueMicrotask(() => {
+        if (!event.defaultPrevented) setNativeMessage("");
+      });
+    };
+    owner.addEventListener("reset", onReset);
+    return () => owner.removeEventListener("reset", onReset);
+  }, [nativeMessage]);
   const fieldContext = {
+    validationMessage: validationMessage || undefined,
     controlId,
     descriptionId,
     errorId,
@@ -197,7 +231,18 @@ export function Select<T extends string = string>({
                 onChange={() => undefined}
                 onInvalid={(event) => {
                   event.preventDefault();
-                  event.currentTarget.ownerDocument.getElementById(controlId)?.focus();
+                  const control = event.currentTarget;
+                  if (validate !== "native") {
+                    control.ownerDocument.getElementById(controlId)?.focus();
+                    return;
+                  }
+                  setNativeMessage(control.validationMessage);
+                  // Like the browser, only the form's first invalid control takes focus.
+                  const controls = [...(control.form?.elements ?? [control])];
+                  const first = controls.find((element) =>
+                    element.matches(":invalid:not(fieldset)"),
+                  );
+                  if (first === control) setRefusals((count) => count + 1);
                 }}
                 required={resolvedRequired}
                 style={nativeSelectStyle}

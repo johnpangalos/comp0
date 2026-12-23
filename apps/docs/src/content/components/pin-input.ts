@@ -15,7 +15,7 @@ export default component({
       "Wire onComplete to submit or verify as soon as the last field fills; pass name for form posts and mask for secret PINs.",
     code: '<PinInput name="otp" onComplete={verify} aria-label="Verification code">\n  <PinInputField aria-label="Digit 1" />\n  <PinInputField aria-label="Digit 2" />\n  <PinInputField aria-label="Digit 3" />\n  <PinInputField aria-label="Digit 4" />\n</PinInput>;',
   },
-  imports: ["PinInput", "PinInputField"],
+  imports: ["PinInput", "PinInputField", "Status"],
   snippet:
     '<PinInput name="otp" onComplete={verify} aria-label="Verification code">\n  <PinInputField aria-label="Digit 1" />\n  <PinInputField aria-label="Digit 2" />\n  <PinInputField aria-label="Digit 3" />\n  <PinInputField aria-label="Digit 4" />\n</PinInput>;',
   parts: [

@@ -5,7 +5,7 @@ import { setup } from "../../test/render.js";
 import { Label } from "../field/index.js";
 import { ListBox, ListBoxOption } from "../list-box/index.js";
 import { SearchField, SearchFieldInput } from "../search-field/index.js";
-import { Autocomplete, containsText } from "./index.js";
+import { Autocomplete, AutocompleteEmpty, containsText } from "./index.js";
 
 const onSubmit = vi.fn((event: SubmitEvent) => event.preventDefault());
 
@@ -78,5 +78,32 @@ describe("autocomplete for a screen reader", () => {
     await user.keyboard("o{ArrowDown}{Enter}");
     expect(document.activeElement).toBe(container.querySelector("input"));
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("says when nothing matches, each time the list comes up empty", async () => {
+    const view = setup(
+      <Autocomplete filter={containsText}>
+        <SearchField as="div">
+          <Label>Destination</Label>
+          <SearchFieldInput />
+          <ListBox aria-label="Destinations">
+            <ListBoxOption value="lisbon">Lisbon</ListBoxOption>
+          </ListBox>
+          <AutocompleteEmpty>No matches</AutocompleteEmpty>
+        </SearchField>
+      </Autocomplete>,
+    );
+    await act(() => virtual.start({ container: view.container }));
+    const status = view.getByRole("status");
+    const input = view.getByRole("searchbox");
+    await view.user.type(input, "Lis");
+    expect(status.textContent).toBe("");
+    await view.user.type(input, "zz");
+    await expect.poll(() => virtual.spokenPhraseLog()).toContain("polite: No matches");
+    await view.user.clear(input);
+    expect(status.textContent).toBe("");
+    await act(() => virtual.clearSpokenPhraseLog());
+    await view.user.type(input, "q");
+    await expect.poll(() => virtual.spokenPhraseLog()).toContain("polite: No matches");
   });
 });

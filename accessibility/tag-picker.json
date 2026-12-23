@@ -16,7 +16,7 @@
     "test": "packages/react/src/tag-picker/tag-picker.screen-reader.test.tsx: tag picker for a screen reader says the field is invalid with its description and error"
   },
   "4.1.3": {
-    "verdict": "open",
-    "reason": "Adding and removing tags is announced, but packages/react/src/autocomplete/Autocomplete.tsx says nothing when filtering leaves no option. Reproduce: in the docs example type 'zz'; the list empties silently."
+    "verdict": "holds",
+    "test": "packages/react/src/autocomplete/autocomplete.screen-reader.test.tsx: autocomplete for a screen reader says when nothing matches, each time the list comes up empty"
   }
 }

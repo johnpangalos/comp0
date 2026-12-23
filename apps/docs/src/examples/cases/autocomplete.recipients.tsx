@@ -2,6 +2,7 @@ import { Portraits } from "../portraits.js";
 import { useState } from "react";
 import {
   Autocomplete,
+  AutocompleteEmpty,
   Label,
   ListBox,
   ListBoxOption,
@@ -48,7 +49,7 @@ export function Example() {
         </div>
         <ListBox
           aria-label="Matching contacts"
-          className="rounded-lg border border-zinc-950/10 bg-white p-1 dark:border-white/10 dark:bg-zinc-900"
+          className="rounded-lg border border-zinc-950/10 bg-white p-1 empty:hidden dark:border-white/10 dark:bg-zinc-900"
           onChange={addRecipient}
         >
           {contacts.map((contact) => (
@@ -68,6 +69,9 @@ export function Example() {
             </ListBoxOption>
           ))}
         </ListBox>
+        <AutocompleteEmpty className="px-1 text-sm text-zinc-600 empty:sr-only dark:text-zinc-400">
+          No contacts found
+        </AutocompleteEmpty>
       </SearchField>
     </Autocomplete>
   );

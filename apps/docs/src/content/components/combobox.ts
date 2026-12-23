@@ -23,6 +23,7 @@ export default component({
     "ComboboxPopover",
     "ComboboxTrigger",
     "Label",
+    "ComboboxEmpty",
   ],
   snippet:
     '<Combobox name="city"><Label>City</Label><ComboboxInput /><ComboboxTrigger aria-label="Show suggestions" /><ComboboxPopover><ComboboxOptGroup label="Europe"><ComboboxOption value="Paris">Paris</ComboboxOption></ComboboxOptGroup></ComboboxPopover></Combobox>',
@@ -89,6 +90,14 @@ export default component({
         ),
         prop("disabled", "boolean", "Disables the trigger and inherits Combobox.disabled."),
       ],
+    ),
+    p(
+      "ComboboxEmpty",
+      "feedback",
+      "Status that shows its children only while no option matches the typed text; place it outside ComboboxPopover.",
+      false,
+      true,
+      [prop("children", "ReactNode", "The message, such as “No matches”.")],
     ),
     p("ComboboxPopover", "content", "The listbox results surface.", true, false, [
       prop("aria-label", "string", "Names the results list when there is no visible Label."),

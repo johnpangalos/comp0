@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PinInput, PinInputField } from "@comp0/react";
+import { PinInput, PinInputField, Status } from "@comp0/react";
 
 export function Example() {
   const [code, setCode] = useState("");
@@ -29,7 +29,9 @@ export function Example() {
           />
         ))}
       </PinInput>
-      <p className="text-base text-zinc-600 sm:text-sm dark:text-zinc-400">{status}</p>
+      <Status as="p" className="text-base text-zinc-600 sm:text-sm dark:text-zinc-400">
+        {status}
+      </Status>
     </div>
   );
 }

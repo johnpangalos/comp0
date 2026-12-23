@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   Autocomplete,
+  AutocompleteEmpty,
   Label,
   Menu,
   MenuItem,
@@ -9,6 +10,7 @@ import {
   MenuTrigger,
   SearchField,
   SearchFieldInput,
+  Status,
   containsText,
 } from "@comp0/react";
 
@@ -59,11 +61,17 @@ export function Example() {
                 </MenuItem>
               ))}
             </MenuList>
+            <AutocompleteEmpty className="px-1 text-sm text-zinc-600 empty:sr-only dark:text-zinc-400">
+              No commands found
+            </AutocompleteEmpty>
           </MenuPopover>
         </Menu>
-        {lastCommand && (
-          <p className="text-base text-zinc-600 sm:text-sm dark:text-zinc-400">Ran {lastCommand}</p>
-        )}
+        <Status
+          as="p"
+          className="text-base text-zinc-600 empty:sr-only sm:text-sm dark:text-zinc-400"
+        >
+          {lastCommand && `Ran ${lastCommand}`}
+        </Status>
       </div>
     </Autocomplete>
   );

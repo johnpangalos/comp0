@@ -53,6 +53,8 @@ export function Autocomplete({
   const active = useValueStore("");
   const setActiveId = active.set;
   const schedule = useCollectionBatch();
+  // Whether a typed query leaves no item, for AutocompleteEmpty alone to re-render on.
+  const empty = useValueStore(false);
   const [collectionId, setCollectionId] = useState<string>();
   const [collectionVersion, setCollectionVersion] = useState(0);
 
@@ -173,7 +175,13 @@ export function Autocomplete({
       clearActive();
   });
 
+  useLayoutEffect(() => {
+    const collection = attachedCollection.current;
+    empty.set(inputValue !== "" && collection !== null && collection.items().length === 0);
+  }, [collectionVersion, empty, inputValue]);
+
   const context = {
+    empty,
     active,
     attachCollection,
     collectionId,

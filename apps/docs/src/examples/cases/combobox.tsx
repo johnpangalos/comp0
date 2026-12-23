@@ -1,5 +1,6 @@
 import {
   Combobox,
+  ComboboxEmpty,
   ComboboxInput,
   ComboboxOptGroup,
   ComboboxOption,
@@ -25,10 +26,13 @@ export function Example() {
           />
         </ComboboxTrigger>
       </div>
+      <ComboboxEmpty className="px-1 text-sm text-zinc-600 empty:sr-only dark:text-zinc-400">
+        No cities found
+      </ComboboxEmpty>
       <ComboboxPopover
         placement="bottom"
         offset={4}
-        className="max-h-60 w-[anchor-size(width)] max-w-[anchor-size(width)] overflow-y-auto rounded-lg border-0 bg-white p-1 shadow-lg opacity-100 ring-1 ring-zinc-950/10 transition-[opacity,translate] duration-150 ease-out starting:-translate-y-1 starting:opacity-0 motion-reduce:transition-none dark:bg-zinc-900 dark:ring-white/10"
+        className="max-h-60 not-has-[[role=option]]:hidden w-[anchor-size(width)] max-w-[anchor-size(width)] overflow-y-auto rounded-lg border-0 bg-white p-1 shadow-lg opacity-100 ring-1 ring-zinc-950/10 transition-[opacity,translate] duration-150 ease-out starting:-translate-y-1 starting:opacity-0 motion-reduce:transition-none dark:bg-zinc-900 dark:ring-white/10"
       >
         <ComboboxOptGroup label="Europe">
           <div

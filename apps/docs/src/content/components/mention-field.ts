@@ -25,6 +25,7 @@ export default component({
     "MentionField",
     "MentionFieldInput",
     "MentionFieldPopover",
+    "AutocompleteEmpty",
   ],
   snippet:
     '<MentionField triggers={["@"]}>\n  <Label>Message</Label>\n  <MentionFieldInput name="message" />\n  <MentionFieldPopover>\n    <ListBox aria-label="Teammates">\n      <ListBoxOption value="Aisha">@Aisha</ListBoxOption>\n    </ListBox>\n  </MentionFieldPopover>\n</MentionField>;',
@@ -106,6 +107,14 @@ export default component({
       prop("disabled", "boolean", "Excludes this suggestion from selection."),
       prop("textValue", "string", "Matching text when children contain rich content."),
     ]),
+    p(
+      "AutocompleteEmpty",
+      "feedback",
+      "Status that shows its children only while the typed text matches nothing; keep it mounted, outside any popover, so the message is announced.",
+      false,
+      true,
+      [prop("children", "ReactNode", "The message, such as “No matches”.")],
+    ),
   ],
   keyboard: [
     { keys: ["ArrowDown"], action: "Moves virtual focus to the next suggestion." },

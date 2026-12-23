@@ -21,6 +21,8 @@ export type AutocompleteContextValue = {
    * changes (items mounting, unmounting, enabling) re-run the auto-focus logic.
    */
   attachCollection: (collection: Collection) => () => void;
+  /** True while a typed query leaves the collection without an item. */
+  empty: ValueStore<boolean>;
   disableVirtualFocus: boolean;
   inputRef: RefObject<HTMLInputElement | HTMLTextAreaElement | null>;
   inputValue: string;
