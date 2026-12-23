@@ -1,0 +1,14 @@
+{
+  "3.2.2": {
+    "verdict": "holds",
+    "test": "packages/react/src/rating/rating.screen-reader.test.tsx: rating for a screen reader says the chosen star on focus, checks it and submits nothing"
+  },
+  "3.3.1": {
+    "verdict": "holds",
+    "test": "packages/react/src/rating/rating.wcag.browser.test.tsx: rating errors and state reports a missing required rating in text on the group's first star"
+  },
+  "3.3.2": {
+    "verdict": "holds",
+    "test": "packages/react/src/rating/rating.screen-reader.test.tsx: rating for a screen reader reads the group's name, description and each star's state and position"
+  }
+}

@@ -150,6 +150,10 @@ export function ListBox<T extends string = string>({
         onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
           onKeyDown?.(event);
           if (event.defaultPrevented) return;
+          // A letter with Ctrl or Command is the browser's shortcut, not typeahead. AltGr,
+          // which types letters, reports Ctrl together with Alt.
+          const shortcut = event.metaKey || (event.ctrlKey && !event.altKey);
+          if (shortcut && event.key.length === 1) return;
           // Arrows move from the option holding focus, not from the selection, so a controlled
           // value that rejects the move still advances to the next option.
           const key = navigate(event.key, collection.items(), tabStops.get(selection.get()), {

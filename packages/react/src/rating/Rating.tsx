@@ -91,6 +91,8 @@ export function Rating({
     >
       <Part
         data-comp0="rating"
+        // Radios have no read-only state of their own, so the group says it.
+        aria-readonly={resolvedReadOnly || undefined}
         {...props}
         ref={composedRef}
         role={props.role ?? "radiogroup"}

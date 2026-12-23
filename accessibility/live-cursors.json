@@ -1,0 +1,14 @@
+{
+  "2.2.2": {
+    "verdict": "not-applicable",
+    "reason": "The library has no timer or animation: cursors move only when the host passes new positions from other people, and it chooses whether to."
+  },
+  "2.5.7": {
+    "verdict": "not-applicable",
+    "reason": "Nothing is dragged: onMove reports where the pointer is, selecting text is the browser's own, and following is one click."
+  },
+  "4.1.3": {
+    "verdict": "not-applicable",
+    "reason": "Cursors and selections are hidden on purpose and no part shows a status message; following someone moves focus."
+  }
+}
