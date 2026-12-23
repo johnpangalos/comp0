@@ -1,0 +1,6 @@
+{
+  "2.1.4": {
+    "verdict": "not-applicable",
+    "reason": "The grid has no letter, digit or punctuation shortcut: arrows, Home and End move, and Space or Enter sorts only from the focused column header."
+  }
+}

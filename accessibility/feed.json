@@ -1,0 +1,10 @@
+{
+  "2.1.4": {
+    "verdict": "not-applicable",
+    "reason": "The feed handles only PageDown, PageUp, Ctrl+Home and Ctrl+End; no letter, digit or punctuation key does anything."
+  },
+  "4.1.3": {
+    "verdict": "not-applicable",
+    "reason": "The feed renders no status message: busy is the aria-busy state of the feed, and any loading text is the consumer's own."
+  }
+}

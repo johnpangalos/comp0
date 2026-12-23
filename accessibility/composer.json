@@ -1,0 +1,6 @@
+{
+  "3.3.2": {
+    "verdict": "holds",
+    "test": "packages/react/src/composer/composer.screen-reader.test.tsx: composer for a screen reader says where focus lands as files are removed"
+  }
+}

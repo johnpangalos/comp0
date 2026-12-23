@@ -1,0 +1,18 @@
+{
+  "3.2.1": {
+    "verdict": "holds",
+    "test": "packages/react/src/radio/radio.screen-reader.test.tsx: radio group for a screen reader checks nothing and submits nothing when a radio receives focus"
+  },
+  "3.2.2": {
+    "verdict": "holds",
+    "test": "packages/react/src/radio/radio.screen-reader.test.tsx: radio group for a screen reader checks nothing and submits nothing when a radio receives focus"
+  },
+  "3.3.1": {
+    "verdict": "holds",
+    "test": "packages/react/src/radio/radio.screen-reader.test.tsx: radio group for a screen reader says the group's label, description, error, and that it is required and invalid"
+  },
+  "3.3.2": {
+    "verdict": "fixed",
+    "test": "packages/react/src/radio/radio.screen-reader.test.tsx: radio group for a screen reader says the group's label, description, error, and that it is required and invalid"
+  }
+}
