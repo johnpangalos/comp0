@@ -1,8 +1,8 @@
-import { useEffect, useRef, type ComponentProps } from "react";
+import { memo, useEffect, useRef, type ComponentProps } from "react";
 import { dataAttr } from "@comp0/core";
 import { isAfter, isBefore } from "../internal/date.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
-import { useStoreMatch } from "../internal/value-store.js";
+import { useStoreMatch, type ValueStore } from "../internal/value-store.js";
 import { calendarDayLabel, useCalendarContext } from "./calendar-shared.js";
 
 export type CalendarCellProps = ComponentProps<"td"> &
@@ -14,20 +14,58 @@ export type CalendarCellProps = ComponentProps<"td"> &
   };
 
 /** A day cell. Its children are the visible day content and default to the day number. */
-export function CalendarCell({ as, date, outsideMonth, children, ...props }: CalendarCellProps) {
+export function CalendarCell(props: CalendarCellProps) {
+  const { date } = props;
   const calendar = useCalendarContext("CalendarCell");
-  const buttonRef = useRef<HTMLButtonElement | null>(null);
-  const isFocusedDate = useStoreMatch(calendar.focusedDate, date);
-  const selected = date === calendar.value;
-  const isToday = date === calendar.today;
   let disabled = calendar.disabled;
   if (calendar.min && isBefore(date, calendar.min)) disabled = true;
   if (calendar.max && isAfter(date, calendar.max)) disabled = true;
-  const label = calendarDayLabel(date, calendar.locale);
+  return (
+    <CalendarDay
+      {...props}
+      disabled={disabled}
+      focusedDate={calendar.focusedDate}
+      isToday={date === calendar.today}
+      locale={calendar.locale}
+      selected={date === calendar.value}
+      selectDate={calendar.selectDate}
+      takeFocusRequest={calendar.takeFocusRequest}
+    />
+  );
+}
+
+type CalendarDayProps = CalendarCellProps & {
+  disabled: boolean;
+  focusedDate: ValueStore<string>;
+  isToday: boolean;
+  locale: string | undefined;
+  selected: boolean;
+  selectDate: (iso: string) => void;
+  takeFocusRequest: () => boolean;
+};
+
+/** Memoized so picking a date renders the old and new day instead of the whole month. */
+const CalendarDay = memo(function CalendarDay({
+  as,
+  date,
+  outsideMonth,
+  children,
+  disabled,
+  focusedDate,
+  isToday,
+  locale,
+  selected,
+  selectDate,
+  takeFocusRequest,
+  ...props
+}: CalendarDayProps) {
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const isFocusedDate = useStoreMatch(focusedDate, date);
+  const label = calendarDayLabel(date, locale);
   // Keyboard navigation re-renders the grid before focus can move; the newly
   // focused cell claims the pending request once it exists in the DOM.
   useEffect(() => {
-    if (isFocusedDate && calendar.takeFocusRequest()) buttonRef.current?.focus();
+    if (isFocusedDate && takeFocusRequest()) buttonRef.current?.focus();
   });
 
   let tabIndex = -1;
@@ -55,11 +93,11 @@ export function CalendarCell({ as, date, outsideMonth, children, ...props }: Cal
         data-selected={dataAttr(selected)}
         data-today={dataAttr(isToday)}
         onClick={() => {
-          if (!disabled) calendar.selectDate(date);
+          if (!disabled) selectDate(date);
         }}
       >
         {children ?? String(Number(date.slice(8)))}
       </button>
     </Part>
   );
-}
+});

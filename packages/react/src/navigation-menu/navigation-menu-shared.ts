@@ -1,5 +1,6 @@
 import { type Collection, type CollectionItem } from "@comp0/core";
 import { createRequiredContext } from "../internal/context.js";
+import { type Selection } from "../internal/selection.js";
 
 /** A focus stop of the navigation: a top-level trigger or a link, in the row or inside a panel. */
 export type NavigationStop = CollectionItem & {
@@ -11,7 +12,8 @@ export type NavigationStop = CollectionItem & {
 };
 
 export type NavigationMenuContextValue = {
-  value: string;
+  /** The open item; each item subscribes to its own answer. */
+  selection: Selection;
   open: (value: string) => void;
   close: () => void;
   scheduleOpen: (value: string, trigger: HTMLElement) => void;

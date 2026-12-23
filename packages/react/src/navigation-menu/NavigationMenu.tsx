@@ -6,13 +6,9 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import {
-  dataAttr,
-  useCollection,
-  useCollectionNavigation,
-  useControllableState,
-} from "@comp0/core";
+import { dataAttr, useCollection, useCollectionNavigation } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
+import { useSelectionState } from "../internal/selection.js";
 import {
   NavigationMenuContext,
   type NavigationMenuContextValue,
@@ -106,11 +102,11 @@ export function NavigationMenu({
   const navigate = useCollectionNavigation();
   const openTimer = useRef<number | undefined>(undefined);
   const closeTimer = useRef<number | undefined>(undefined);
-  const [value, setValue] = useControllableState({
-    value: valueProp,
-    defaultValue,
-    onChange,
-  });
+  const {
+    value,
+    selection,
+    change: setValue,
+  } = useSelectionState({ value: valueProp, defaultValue, onChange });
 
   const clearTimers = () => {
     window.clearTimeout(openTimer.current);
@@ -118,8 +114,9 @@ export function NavigationMenu({
   };
   useEffect(() => clearTimers, []);
 
+  // Reads the open value from the store, so opening an item leaves this context alone.
   const context: NavigationMenuContextValue = {
-    value,
+    selection,
     open(next) {
       clearTimers();
       setValue(next);
@@ -132,7 +129,7 @@ export function NavigationMenu({
       clearTimers();
       // Hover intent: switching from an already-open panel is quick, while a
       // cold hover waits longer so a passing pointer opens nothing.
-      const delay = value === "" ? 300 : 150;
+      const delay = selection.has("") ? 300 : 150;
       // Checked when the delay ends: the trigger can be disabled, or focus can
       // move into an open panel, meanwhile.
       openTimer.current = window.setTimeout(() => {

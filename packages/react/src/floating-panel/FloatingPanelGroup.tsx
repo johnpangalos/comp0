@@ -1,6 +1,8 @@
-import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { useCollection, useComposedRefs, type CollectionItem } from "@comp0/core";
+import { useCollectionBatch } from "../internal/collection-batch.js";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
+import { useValueStore } from "../internal/value-store.js";
 import {
   FloatingPanelGroupContext,
   type FloatingPanelGroupContextValue,
@@ -31,7 +33,9 @@ export function FloatingPanelGroup({
   const applicationFocus = useRef<HTMLElement | null>(null);
   const boundaryRef = useRef<HTMLElement | null>(null);
   const composedRef = useComposedRefs(boundaryRef, ref);
-  const [stack, setStack] = useState<readonly string[]>([]);
+  const stack = useValueStore<readonly string[]>([]);
+  const schedule = useCollectionBatch();
+  const focusRequest = useRef<(() => void) | null>(null);
   const bounded = as !== undefined && as !== Fragment;
 
   // Registration effects depend on these functions, so their identity must stay stable.
@@ -44,35 +48,45 @@ export function FloatingPanelGroup({
         open: registration.open,
         trigger: registration.trigger,
       });
-      setStack((current) => {
-        const withoutPanel = current.filter((candidate) => candidate !== id);
-        if (!registration.open) return withoutPanel;
-        return [...withoutPanel, id];
-      });
+      const others = stack.get().filter((candidate) => candidate !== id);
+      if (registration.open) others.push(id);
+      stack.set(others);
     },
-    [panels],
+    [panels, stack],
   );
   // Same effect-dependency constraint as register: unregister runs from effect cleanups.
   const unregister = useCallback(
     (id: string) => {
       panels.unregister(id);
       lastFocused.current.delete(id);
-      setStack((current) => current.filter((candidate) => candidate !== id));
+      stack.set(stack.get().filter((candidate) => candidate !== id));
     },
-    [panels],
+    [panels, stack],
   );
   // The F6 listener effect depends on activate, so it must not change identity per render.
   const activate = useCallback(
     (id: string, focused?: HTMLElement | null) => {
       if (!panels.get(id)?.open) return;
       if (focused) lastFocused.current.set(id, focused);
-      setStack((current) => {
-        if (current.at(-1) === id) return current;
-        return [...current.filter((candidate) => candidate !== id), id];
-      });
+      const current = stack.get();
+      if (current.at(-1) === id) return;
+      stack.set([...current.filter((candidate) => candidate !== id), id]);
     },
-    [panels],
+    [panels, stack],
   );
+  // Focusing forces the browser to lay out the page, so when several panels open in one commit
+  // only the last, which ends up in front, takes focus.
+  const flushFocus = () => {
+    const focus = focusRequest.current;
+    focusRequest.current = null;
+    focus?.();
+  };
+  const requestFocus = (focus: () => void) => {
+    focusRequest.current = focus;
+    schedule(flushFocus);
+  };
+  // Panels that mount open ask before the batch above is listening.
+  useLayoutEffect(flushFocus, []);
 
   useEffect(() => {
     const ownerDocument = document;
@@ -118,12 +132,12 @@ export function FloatingPanelGroup({
   return (
     <FloatingPanelGroupContext
       value={{
-        activeId: stack.at(-1),
         boundary: bounded ? boundaryRef : undefined,
         stack,
         activate,
         register,
         unregister,
+        requestFocus,
       }}
     >
       <Root

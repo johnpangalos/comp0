@@ -1,5 +1,6 @@
 import { type PointerEvent, type RefObject } from "react";
 import { createRequiredContext } from "../internal/context.js";
+import { type ValueStore } from "../internal/value-store.js";
 
 export type FloatingPanelPosition = {
   x: number;
@@ -18,16 +19,17 @@ type FloatingPanelRegistration = {
 };
 
 export type FloatingPanelGroupContextValue = {
-  activeId: string | undefined;
   boundary: RefObject<HTMLElement | null> | undefined;
-  stack: readonly string[];
+  /** Open panels from back to front. Each surface subscribes to its own place. */
+  stack: ValueStore<readonly string[]>;
   activate: (id: string, focused?: HTMLElement | null) => void;
   register: (id: string, registration: FloatingPanelRegistration) => void;
   unregister: (id: string) => void;
+  /** Runs after the commit that opened the panel; panels opened together leave it to the last. */
+  requestFocus: (focus: () => void) => void;
 };
 
 export type FloatingPanelContextValue = {
-  active: boolean;
   announcement: string;
   contentId: string;
   moving: boolean;
@@ -58,7 +60,7 @@ export type FloatingPanelContextValue = {
     event: PointerEvent<HTMLElement>,
     position?: FloatingPanelPosition | undefined,
   ) => void;
-  stackIndex: number;
+  panelId: string;
   announce: (message: string) => void;
 };
 

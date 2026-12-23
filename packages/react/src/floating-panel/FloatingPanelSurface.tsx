@@ -11,7 +11,8 @@ import { dataAttr, useComposedRefs } from "@comp0/core";
 import { mayMoveFocus, useBusy } from "../internal/busy.js";
 import { isComposingKey } from "../internal/ime.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
-import { useFloatingPanelContext } from "./floating-panel-shared.js";
+import { useFloatingPanelContext, useFloatingPanelGroupContext } from "./floating-panel-shared.js";
+import { useStoreSelector } from "../internal/value-store.js";
 import { placementSurfaceStyle, type PopoverPlacement } from "../internal/overlay/placement.js";
 import { visuallyHiddenStyle } from "../visually-hidden/visually-hidden-shared.js";
 
@@ -37,6 +38,9 @@ export function FloatingPanelSurface({
   ...props
 }: FloatingPanelSurfaceProps) {
   const panel = useFloatingPanelContext("FloatingPanelSurface");
+  const { requestFocus, stack } = useFloatingPanelGroupContext("FloatingPanelSurface");
+  const stackIndex = useStoreSelector(stack, (ids) => ids.indexOf(panel.panelId));
+  const active = useStoreSelector(stack, (ids) => ids.at(-1) === panel.panelId);
   const wasOpen = useRef(false);
   const busy = useBusy();
   const composedRef = useComposedRefs(panel.setSurfaceElement, ref);
@@ -47,12 +51,15 @@ export function FloatingPanelSurface({
       wasOpen.current = panel.open;
       return;
     }
-    if (mayMoveFocus(busy) && !surface.contains(surface.ownerDocument.activeElement)) {
-      const target = surface.querySelector<HTMLElement>("[autofocus]") ?? surface;
-      target.focus();
-    }
-    panel.activate(surface.ownerDocument.activeElement as HTMLElement | null);
     wasOpen.current = true;
+    panel.activate();
+    requestFocus(() => {
+      if (mayMoveFocus(busy) && !surface.contains(surface.ownerDocument.activeElement)) {
+        const target = surface.querySelector<HTMLElement>("[autofocus]") ?? surface;
+        target.focus();
+      }
+      panel.activate(surface.ownerDocument.activeElement as HTMLElement | null);
+    });
   });
 
   const bounded = Boolean(panel.boundary);
@@ -82,7 +89,7 @@ export function FloatingPanelSurface({
   if (panel.size) {
     surfaceStyle = { ...surfaceStyle, width: panel.size.width, height: panel.size.height };
   }
-  surfaceStyle = { ...surfaceStyle, zIndex: style?.zIndex ?? 1000 + Math.max(panel.stackIndex, 0) };
+  surfaceStyle = { ...surfaceStyle, zIndex: style?.zIndex ?? 1000 + Math.max(stackIndex, 0) };
 
   const Part = partElement(as, "div");
   const surface = (
@@ -97,7 +104,7 @@ export function FloatingPanelSurface({
         props["aria-label"] ? props["aria-labelledby"] : (props["aria-labelledby"] ?? panel.titleId)
       }
       hidden={hidden ?? !panel.open}
-      data-active={dataAttr(panel.active)}
+      data-active={dataAttr(active)}
       data-moving={dataAttr(panel.moving)}
       data-open={dataAttr(panel.open)}
       data-resizing={dataAttr(panel.resizing)}

@@ -1,5 +1,5 @@
-import { useLayoutEffect, useState, type ComponentProps } from "react";
-import { composeRefs, dataAttr } from "@comp0/core";
+import { type ComponentProps } from "react";
+import { dataAttr, useComposedRefs } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { VisuallyHidden } from "../visually-hidden/VisuallyHidden.js";
 import { useComparisonContext } from "./comparison-shared.js";
@@ -29,9 +29,9 @@ export function ComparisonOption({
   ...props
 }: ComparisonOptionProps) {
   const { collection } = useComparisonContext("ComparisonOption");
-  const [element, setElement] = useState<HTMLTableCellElement | null>(null);
 
-  useLayoutEffect(() => {
+  // Registering from the ref lets the table read its options in the commit that adds them.
+  const register = (element: HTMLElement | null) => {
     if (!element) return;
     collection.register({
       key: value,
@@ -42,14 +42,15 @@ export function ComparisonOption({
     return () => {
       collection.unregister(value, element);
     };
-  }, [collection, element, recommended, value]);
+  };
+  const composedRef = useComposedRefs<HTMLTableCellElement>(ref, register);
 
   const Part = partElement(as, "th");
   return (
     <Part
       data-comp0="comparison-option"
       {...props}
-      ref={composeRefs(ref, setElement)}
+      ref={composedRef}
       scope="col"
       data-value={value}
       data-recommended={dataAttr(recommended)}

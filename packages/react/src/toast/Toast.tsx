@@ -1,5 +1,5 @@
-import { useLayoutEffect, useState, type ComponentProps } from "react";
-import { composeRefs } from "@comp0/core";
+import { type ComponentProps } from "react";
+import { useComposedRefs } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import {
   ToastItemContext,
@@ -13,16 +13,17 @@ export type ToastProps = ComponentProps<"div"> &
   };
 
 export function Toast({ as, children, ref, toast, ...props }: ToastProps) {
-  const [element, setElement] = useState<HTMLElement | null>(null);
   const collection = useOptionalToastRegionContext()?.collection;
   const id = toast.id;
-  useLayoutEffect(() => {
+  // Registering from the ref keeps a new toast to one commit.
+  const register = (element: HTMLElement | null) => {
     if (!element || !collection) return;
     collection.register({ key: id, textValue: "", element });
     return () => {
       collection.unregister(id, element);
     };
-  }, [collection, element, id]);
+  };
+  const composedRef = useComposedRefs<HTMLDivElement>(register, ref);
   let role = props.role;
   if (role === undefined) role = toast.kind === "alert" ? "alert" : "status";
   // The element carries its live-region role and content in the same commit;
@@ -30,13 +31,7 @@ export function Toast({ as, children, ref, toast, ...props }: ToastProps) {
   const Part = partElement(as, "div");
   return (
     <ToastItemContext value={{ toast }}>
-      <Part
-        data-comp0="toast"
-        {...props}
-        ref={composeRefs(setElement, ref)}
-        role={role}
-        data-kind={toast.kind}
-      >
+      <Part data-comp0="toast" {...props} ref={composedRef} role={role} data-kind={toast.kind}>
         {children ?? toast.content}
       </Part>
     </ToastItemContext>

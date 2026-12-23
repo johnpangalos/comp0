@@ -536,3 +536,28 @@ The table gives median milliseconds per operation in nine alternating pairs afte
 | ListBox, type to select the next option among 3,000       |   2.00 |  2.30 |
 
 Two slowdowns repeated with browser page creation order reversed. The synchronous Heatmap title update took 7.2 → 9.3 ms across 17 pairs. Selecting the next ListBox match took 1.9 → 2.3 ms across 21 pairs. The isolated typeahead helper avoids copying the list on an early match, but focus, selection and layout still dominate the keypress.
+
+## After next.40
+
+This round measured mounting, a parent update and the main interactions of 60 more cases, covering families without a benchmark. Production builds of `main` at next.40 and the changed code ran in separate pages in headless Chromium with React 19.3.1, alternating their order on a shared four-core machine. Times are median milliseconds, include layout and exclude paint. `pnpm bench updates-and-panels` runs smaller development versions.
+
+| Operation                                        | Pairs | Before | After |
+| ------------------------------------------------ | ----: | -----: | ----: |
+| Mount 100 floating panels, all open              |     7 | 498.10 | 25.80 |
+| Mount 10 floating panels, all open               |     7 |   7.90 |  3.40 |
+| Open another item among 200 navigation items     |    15 |   2.50 |  0.75 |
+| Add a toast to a queue of over 100               |    15 |   1.08 |  0.65 |
+| Dismiss a toast from that queue                  |    15 |   0.95 |  0.57 |
+| Update the parent of four calendars              |    15 |   0.90 |  0.60 |
+| Pick a date in one of them                       |    15 |   0.52 |  0.40 |
+| Mount a comparison of 400 features and 3 options |    21 |  19.30 | 16.60 |
+
+- **Panels opened together focus once.** Each focus call made the browser lay out every panel again. The group now runs one request after the commit, so only the front panel takes focus. Panel order lives in a store that each surface reads for its own place.
+- **A toast update renders that toast.** The queue has its own context, so components that only call `useToast` no longer render when it changes.
+- **Navigation items subscribe to their own open state.** Mounting 200 items took 8.9 and 9.0 ms in this run, and 7.0 and 7.9 ms in an earlier one.
+- **Calendar days are memoized.** Picking a date or previewing a range renders only the days whose state changes. In production one month was already near the timer resolution, so the saving shows mostly in the development render counts.
+- **Comparison reads its options and rows from their refs.** It mounts in two commits instead of three.
+
+`update-scope.composition.test.tsx` holds the render counts and the single focus call.
+
+A profile of all the other cases found React and the browser taking nearly all the time. No library function took more than 1% of it. Per-marker selection in Map, and registering Citations, PinInput and Connect cards from their refs, were tried and removed because repeated production runs showed no reliable gain.

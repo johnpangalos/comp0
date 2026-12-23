@@ -104,7 +104,7 @@ export function FloatingPanel({
     sizeInput === undefined ? undefined : validSize(warn, sizeInput, "FloatingPanel size");
   const defaultSize = validSize(warn, defaultSizeInput, "FloatingPanel defaultSize");
   const group = useFloatingPanelGroupContext("FloatingPanel");
-  const { activeId, activate, boundary, register, stack, unregister } = group;
+  const { activate, boundary, register, unregister } = group;
   const generatedId = useId();
   const baseId = id ?? generatedId;
   const triggerRef = useRef<HTMLElement | null>(null);
@@ -294,12 +294,10 @@ export function FloatingPanel({
     triggerRef.current?.focus();
   }, [open]);
 
-  const stackIndex = stack.indexOf(baseId);
   const Root = rootElement(as);
   return (
     <FloatingPanelContext
       value={{
-        active: activeId === baseId,
         announcement,
         announce(message) {
           setAnnouncement(message);
@@ -336,7 +334,7 @@ export function FloatingPanel({
           triggerRef.current = element;
         },
         startPointerMove,
-        stackIndex,
+        panelId: baseId,
       }}
     >
       <Root data-comp0="floating-panel" {...props} id={id} data-open={dataAttr(open)}>

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { dataAttr, useControllableState } from "@comp0/core";
+import { dataAttr, useControllableState, useEventCallback } from "@comp0/core";
 import { addMonths, clampISODate, isValidISODate, todayISODate } from "../internal/date.js";
 import { CalendarContext, resolveWeekStart } from "./calendar-shared.js";
 import { useOptionalDatePickerContext } from "../internal/date-shared.js";
@@ -83,12 +83,13 @@ export function Calendar({
     }
     setOwnValue(iso);
   };
-  const selectDate = (iso: string) => {
+  // Stable, so memoized day cells do not all render again when the selection changes.
+  const selectDate = useEventCallback((iso: string) => {
     if (resolvedDisabled) return;
     setValue(iso);
     setFocused(clampISODate(iso, min, max));
     if (picker && popover) popover.requestClose();
-  };
+  });
   const focusDate = (iso: string) => {
     if (resolvedDisabled) return;
     const next = clampISODate(iso, min, max);

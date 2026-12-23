@@ -1,5 +1,5 @@
 import {
-  Fragment,
+  memo,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -13,11 +13,23 @@ import { mayMoveFocus, useBusy } from "../internal/busy.js";
 import { focusableWithin } from "../internal/focusable.js";
 import { useOverlaySurface } from "../internal/overlay/index.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
-import { ToastRegionContext, useToastContext, type ToastRecord } from "./toast-shared.js";
+import {
+  ToastRegionContext,
+  useToastContext,
+  useToastQueueContext,
+  type ToastRecord,
+} from "./toast-shared.js";
 
 function ignoreOpenChange() {
   // The region is shown for as long as it is mounted; nothing outside owns its open state.
 }
+
+type QueuedToastProps = { toast: ToastRecord; render: (toast: ToastRecord) => ReactNode };
+
+/** Memoized so adding or dismissing one toast does not render the others again. */
+const QueuedToast = memo(function QueuedToast({ toast, render }: QueuedToastProps) {
+  return render(toast);
+});
 
 export type ToastRegionProps = Omit<ComponentProps<"div">, "children"> &
   AsProp & {
@@ -70,7 +82,7 @@ export function ToastRegion({
   useLayoutEffect(() => {
     contextRef.current = context;
   }, [context]);
-  const toasts = context.toasts;
+  const toasts = useToastQueueContext("ToastRegion");
   const mounted = Boolean(forceMount || toasts.length > 0);
 
   // Manual mode keeps the region in the top layer above dialogs without light
@@ -139,7 +151,7 @@ export function ToastRegion({
         }}
       >
         {toasts.map((toast) => (
-          <Fragment key={toast.id}>{children(toast)}</Fragment>
+          <QueuedToast key={toast.id} toast={toast} render={children} />
         ))}
       </Part>
     </ToastRegionContext>

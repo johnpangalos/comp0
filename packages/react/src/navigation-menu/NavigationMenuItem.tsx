@@ -2,6 +2,7 @@ import { useId, type ComponentProps } from "react";
 import { dataAttr } from "@comp0/core";
 import { useWarnOnce } from "../internal/dev.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
+import { useSelected } from "../internal/selection.js";
 import { NavigationMenuItemContext, useNavigationMenuContext } from "./navigation-menu-shared.js";
 
 export type NavigationMenuItemProps = Omit<ComponentProps<"li">, "value"> &
@@ -21,7 +22,7 @@ export function NavigationMenuItem({ as, value, id, ...props }: NavigationMenuIt
       `NavigationMenuItem requires a non-empty value; received ${JSON.stringify(value)}. It stays closed.`,
     );
   }
-  const open = value !== "" && menu.value === value;
+  const open = useSelected(menu.selection, value) && value !== "";
 
   const Part = partElement(as, "li");
   return (

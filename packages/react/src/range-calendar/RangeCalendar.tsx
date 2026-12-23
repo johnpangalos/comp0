@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { dataAttr, useControllableState } from "@comp0/core";
+import { dataAttr, useControllableState, useEventCallback } from "@comp0/core";
 import {
   addMonths,
   clampISODate,
@@ -97,7 +97,8 @@ export function RangeCalendar({
     }
     setOwnValue(next);
   };
-  const selectDate = (iso: string) => {
+  // Stable, so memoized day cells do not all render again when the selection changes.
+  const selectDate = useEventCallback((iso: string) => {
     if (resolvedDisabled) return;
     setPreviewDate("");
     let next: DateRange = [iso, ""];
@@ -108,7 +109,7 @@ export function RangeCalendar({
     setRange(next);
     setFocused(clampISODate(iso, min, max));
     if (next[1] && picker && popover) popover.requestClose();
-  };
+  });
   const focusDate = (iso: string) => {
     if (resolvedDisabled) return;
     const next = clampISODate(iso, min, max);

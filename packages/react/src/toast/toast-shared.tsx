@@ -19,7 +19,6 @@ export type ToastOptions = {
 };
 
 export type ToastContextValue = {
-  toasts: ToastRecord[];
   notify: (content: ReactNode, options?: ToastOptions) => string;
   dismiss: (id: string) => void;
   subscribeDismiss: (listener: (id: string, pending: ReadonlySet<string>) => void) => () => void;
@@ -31,6 +30,10 @@ export type ToastContextValue = {
 
 export const [ToastContext, useToastContext] =
   createRequiredContext<ToastContextValue>("ToastProvider");
+
+/** Kept apart from the actions, so a queue change re-renders regions but not every `useToast`. */
+export const [ToastQueueContext, useToastQueueContext] =
+  createRequiredContext<ToastRecord[]>("ToastProvider");
 
 export type ToastRegionContextValue = {
   /** The rendered toasts in document order, keyed by toast id. */

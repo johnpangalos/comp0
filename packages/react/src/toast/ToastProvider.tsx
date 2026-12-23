@@ -9,6 +9,7 @@ import {
 } from "react";
 import {
   ToastContext,
+  ToastQueueContext,
   type ToastContextValue,
   type ToastOptions,
   type ToastRecord,
@@ -115,6 +116,10 @@ export function ToastProvider({ children }: ToastProviderProps) {
     };
   }, []);
 
-  const context: ToastContextValue = { dismiss, notify, pause, resume, subscribeDismiss, toasts };
-  return <ToastContext value={context}>{children}</ToastContext>;
+  const context: ToastContextValue = { dismiss, notify, pause, resume, subscribeDismiss };
+  return (
+    <ToastContext value={context}>
+      <ToastQueueContext value={toasts}>{children}</ToastQueueContext>
+    </ToastContext>
+  );
 }

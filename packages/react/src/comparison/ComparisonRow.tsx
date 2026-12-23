@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, type ComponentProps } from "react";
+import { useState, type ComponentProps } from "react";
 import { dataAttr, useComposedRefs } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { ComparisonRowContext, useOptionalComparisonContext } from "./comparison-shared.js";
@@ -24,10 +24,10 @@ export type ComparisonRowProps = ComponentProps<"tr"> & AsProp;
  */
 export function ComparisonRow({ as, ref, ...props }: ComparisonRowProps) {
   const comparison = useOptionalComparisonContext();
-  const [element, setElement] = useState<HTMLTableRowElement | null>(null);
   const [differs, setDiffers] = useState(false);
 
-  useLayoutEffect(() => {
+  // The cells are in place when the ref attaches, so the first comparison needs no extra commit.
+  const watch = (element: HTMLElement | null) => {
     if (!element) return;
     const sync = () => {
       setDiffers(rowDiffers(element));
@@ -39,9 +39,9 @@ export function ComparisonRow({ as, ref, ...props }: ComparisonRowProps) {
     return () => {
       observer.disconnect();
     };
-  }, [comparison, element]);
+  };
 
-  const rowRef = useComposedRefs(ref, setElement);
+  const rowRef = useComposedRefs<HTMLTableRowElement>(ref, watch);
   const Part = partElement(as, "tr");
   return (
     <ComparisonRowContext value={{ differs }}>

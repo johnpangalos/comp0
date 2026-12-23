@@ -1,8 +1,8 @@
-import { useEffect, useRef, type ComponentProps } from "react";
+import { memo, useEffect, useRef, type ComponentProps } from "react";
 import { dataAttr } from "@comp0/core";
 import { isAfter, isBefore } from "../internal/date.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
-import { useStoreMatch } from "../internal/value-store.js";
+import { useStoreMatch, type ValueStore } from "../internal/value-store.js";
 import { calendarDayLabel, useCalendarContext } from "../calendar/calendar-shared.js";
 import { useRangeCalendarContext } from "../date-range-picker/date-range-shared.js";
 
@@ -15,16 +15,10 @@ export type RangeCalendarCellProps = ComponentProps<"td"> &
   };
 
 /** A day cell. Its children are the visible day content and default to the day number. */
-export function RangeCalendarCell({
-  as,
-  date,
-  outsideMonth,
-  children,
-  ...props
-}: RangeCalendarCellProps) {
+export function RangeCalendarCell(props: RangeCalendarCellProps) {
+  const { date } = props;
   const rangeCalendar = useRangeCalendarContext("RangeCalendarCell");
   const calendar = useCalendarContext("RangeCalendarCell");
-  const buttonRef = useRef<HTMLButtonElement | null>(null);
   const [start, end] = rangeCalendar.value;
   let previewStart = "";
   let previewEnd = "";
@@ -37,22 +31,77 @@ export function RangeCalendarCell({
       previewEnd = rangeCalendar.previewDate;
     }
   }
-  const isFocusedDate = useStoreMatch(calendar.focusedDate, date);
   const rangeStart = Boolean(start && date === start);
   const rangeEnd = Boolean(end && date === end);
   const inRange = Boolean(start && end && isAfter(date, start) && isBefore(date, end));
   const rangePreview = Boolean(
     previewStart && !isBefore(date, previewStart) && !isAfter(date, previewEnd),
   );
-  const selected = rangeStart || rangeEnd || inRange;
-  const isToday = date === calendar.today;
   let disabled = calendar.disabled;
   if (calendar.min && isBefore(date, calendar.min)) disabled = true;
   if (calendar.max && isAfter(date, calendar.max)) disabled = true;
-  const label = calendarDayLabel(date, calendar.locale);
+  return (
+    <RangeCalendarDay
+      {...props}
+      choosingEnd={Boolean(start && !end)}
+      disabled={disabled}
+      focusedDate={calendar.focusedDate}
+      inRange={inRange}
+      isToday={date === calendar.today}
+      locale={calendar.locale}
+      rangeEnd={rangeEnd}
+      rangePreview={rangePreview}
+      rangeStart={rangeStart}
+      selectDate={calendar.selectDate}
+      setPreviewDate={rangeCalendar.setPreviewDate}
+      takeFocusRequest={calendar.takeFocusRequest}
+    />
+  );
+}
+
+type RangeCalendarDayProps = RangeCalendarCellProps & {
+  /** The start is picked and the end is not, so pointing at a day previews the range. */
+  choosingEnd: boolean;
+  disabled: boolean;
+  focusedDate: ValueStore<string>;
+  inRange: boolean;
+  isToday: boolean;
+  locale: string | undefined;
+  rangeEnd: boolean;
+  rangePreview: boolean;
+  rangeStart: boolean;
+  selectDate: (iso: string) => void;
+  setPreviewDate: (iso: string) => void;
+  takeFocusRequest: () => boolean;
+};
+
+/** Memoized so previewing a range renders the days it reaches instead of the whole month. */
+const RangeCalendarDay = memo(function RangeCalendarDay({
+  as,
+  date,
+  outsideMonth,
+  children,
+  choosingEnd,
+  disabled,
+  focusedDate,
+  inRange,
+  isToday,
+  locale,
+  rangeEnd,
+  rangePreview,
+  rangeStart,
+  selectDate,
+  setPreviewDate,
+  takeFocusRequest,
+  ...props
+}: RangeCalendarDayProps) {
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const isFocusedDate = useStoreMatch(focusedDate, date);
+  const selected = rangeStart || rangeEnd || inRange;
+  const label = calendarDayLabel(date, locale);
 
   useEffect(() => {
-    if (isFocusedDate && calendar.takeFocusRequest()) buttonRef.current?.focus();
+    if (isFocusedDate && takeFocusRequest()) buttonRef.current?.focus();
   });
 
   let tabIndex = -1;
@@ -88,19 +137,19 @@ export function RangeCalendarCell({
         data-range-preview={dataAttr(rangePreview)}
         data-today={dataAttr(isToday)}
         onFocus={() => {
-          if (!disabled && start && !end) rangeCalendar.setPreviewDate(date);
+          if (!disabled && choosingEnd) setPreviewDate(date);
         }}
-        onBlur={() => rangeCalendar.setPreviewDate("")}
+        onBlur={() => setPreviewDate("")}
         onPointerEnter={() => {
-          if (!disabled && start && !end) rangeCalendar.setPreviewDate(date);
+          if (!disabled && choosingEnd) setPreviewDate(date);
         }}
-        onPointerLeave={() => rangeCalendar.setPreviewDate("")}
+        onPointerLeave={() => setPreviewDate("")}
         onClick={() => {
-          if (!disabled) calendar.selectDate(date);
+          if (!disabled) selectDate(date);
         }}
       >
         {children ?? String(Number(date.slice(8)))}
       </button>
     </Part>
   );
-}
+});
