@@ -1,29 +1,7 @@
 import { dataAttr } from "@comp0/core";
 import { useState, type ComponentProps, type DragEvent } from "react";
+import { acceptedFileTypes, acceptsFile } from "../internal/accept-files.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
-
-type DropZoneFile = Pick<File, "name" | "type">;
-
-function acceptedFileTypes(accept: string | undefined) {
-  return (
-    accept
-      ?.split(",")
-      .map((fileType) => fileType.trim().toLowerCase())
-      .filter(Boolean) ?? []
-  );
-}
-
-function acceptsFile(file: DropZoneFile, accept: readonly string[]) {
-  if (accept.length === 0) return true;
-
-  const name = file.name.toLowerCase();
-  const type = file.type.toLowerCase();
-  return accept.some((acceptedType) => {
-    if (acceptedType.startsWith(".")) return name.endsWith(acceptedType);
-    if (acceptedType.endsWith("/*")) return type.startsWith(acceptedType.slice(0, -1));
-    return type === acceptedType;
-  });
-}
 
 type DragStatus = "accepted" | "pending" | "rejected";
 

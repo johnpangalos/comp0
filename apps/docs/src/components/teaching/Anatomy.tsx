@@ -1294,7 +1294,7 @@ export function Anatomy({ parts, className }: AnatomyProps) {
               {number}
             </span>
             <div className="min-w-0">
-              <p className="font-medium text-zinc-900 dark:text-zinc-100">
+              <p className="font-medium wrap-anywhere text-zinc-900 dark:text-zinc-100">
                 {part.name}
                 {part.optional && (
                   <span className="ml-2 font-normal text-zinc-500 dark:text-zinc-400">

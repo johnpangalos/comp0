@@ -20,6 +20,8 @@ type FocusRecord = {
 export function useCollectionFocusRecovery<T extends CollectionItem>(
   collection: Collection<T>,
   focusItem: (key: string) => void,
+  /** Takes focus when no item is left to receive it. */
+  focusEmpty?: () => void,
 ) {
   const record = useRef<FocusRecord | null>(null);
   const snapshotRef = useRef<Snapshot<T> | null>(null);
@@ -78,6 +80,7 @@ export function useCollectionFocusRecovery<T extends CollectionItem>(
     }
     const first = collection.items().find(reachable);
     if (first) focusItem(first.key);
+    else focusEmpty?.();
   });
 
   useLayoutEffect(() => {
