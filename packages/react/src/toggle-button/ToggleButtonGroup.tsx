@@ -19,25 +19,25 @@ type ToggleButtonGroupBaseProps = Omit<ComponentProps<"div">, "defaultValue" | "
     orientation?: "horizontal" | "vertical" | undefined;
   };
 
-type SingleToggleButtonGroupProps = {
+type SingleToggleButtonGroupProps<T extends string> = {
   type?: "single" | undefined;
-  value?: string | undefined;
-  defaultValue?: string | undefined;
+  value?: T | "" | undefined;
+  defaultValue?: NoInfer<T> | "" | undefined;
   /** Receives the next selection ("" when the group empties) rather than a DOM ChangeEvent. */
-  onChange?: ((value: string) => void) | undefined;
+  onChange?: ((value: T | "") => void) | undefined;
 };
 
-type MultipleToggleButtonGroupProps = {
+type MultipleToggleButtonGroupProps<T extends string> = {
   type: "multiple";
-  value?: string[] | undefined;
-  defaultValue?: string[] | undefined;
-  onChange?: ((value: string[]) => void) | undefined;
+  value?: T[] | undefined;
+  defaultValue?: NoInfer<T>[] | undefined;
+  onChange?: ((value: T[]) => void) | undefined;
 };
 
-export type ToggleButtonGroupProps = ToggleButtonGroupBaseProps &
-  (SingleToggleButtonGroupProps | MultipleToggleButtonGroupProps);
+export type ToggleButtonGroupProps<T extends string = string> = ToggleButtonGroupBaseProps &
+  (SingleToggleButtonGroupProps<T> | MultipleToggleButtonGroupProps<T>);
 
-export function ToggleButtonGroup({
+export function ToggleButtonGroup<T extends string = string>({
   as,
   orientation = "horizontal",
   type,
@@ -45,7 +45,7 @@ export function ToggleButtonGroup({
   defaultValue,
   onChange,
   ...props
-}: ToggleButtonGroupProps) {
+}: ToggleButtonGroupProps<T>) {
   const selectionEnabled =
     type !== undefined ||
     value !== undefined ||

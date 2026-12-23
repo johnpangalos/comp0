@@ -11,11 +11,18 @@ export default component({
     main: "Start AlertDialog with the button that begins the decision.",
     supporting: "Put plain consequences and clear choices in AlertDialogContent.",
     behavior: "Make the safe or cancel choice easy to find.",
-    code: '<AlertDialog>\n  <DialogTrigger>Delete</DialogTrigger>\n  <AlertDialogContent aria-label="Delete item" aria-describedby="warning">\n    <p id="warning">This cannot be undone.</p>\n    <form method="dialog">\n      <button>Cancel</button>\n      <button>Delete</button>\n    </form>\n  </AlertDialogContent>\n</AlertDialog>;',
+    code: "<AlertDialog>\n  <DialogTrigger>Delete</DialogTrigger>\n  <AlertDialogContent>\n    <DialogTitle>Delete item</DialogTitle>\n    <DialogDescription>This cannot be undone.</DialogDescription>\n    <DialogClose>Cancel</DialogClose>\n    <DialogClose onClick={deleteItem}>Delete</DialogClose>\n  </AlertDialogContent>\n</AlertDialog>;",
   },
-  imports: ["AlertDialog", "AlertDialogContent", "DialogTrigger"],
+  imports: [
+    "AlertDialog",
+    "AlertDialogContent",
+    "DialogClose",
+    "DialogDescription",
+    "DialogTitle",
+    "DialogTrigger",
+  ],
   snippet:
-    '<AlertDialog>\n  <DialogTrigger>Delete</DialogTrigger>\n  <AlertDialogContent aria-label="Delete item" aria-describedby="warning">\n    <p id="warning">This cannot be undone.</p>\n    <form method="dialog">\n      <button>Cancel</button>\n      <button>Delete</button>\n    </form>\n  </AlertDialogContent>\n</AlertDialog>;',
+    "<AlertDialog>\n  <DialogTrigger>Delete</DialogTrigger>\n  <AlertDialogContent>\n    <DialogTitle>Delete item</DialogTitle>\n    <DialogDescription>This cannot be undone.</DialogDescription>\n    <DialogClose>Cancel</DialogClose>\n    <DialogClose onClick={deleteItem}>Delete</DialogClose>\n  </AlertDialogContent>\n</AlertDialog>;",
   parts: [
     p("AlertDialog", "root", "Modal open-state provider for an urgent decision.", false, false, [
       prop(
@@ -44,14 +51,68 @@ export default component({
         "ElementType | Fragment",
         "Element or component rendered in place of the default; Fragment merges the part onto your own element child.",
       ),
-      prop("aria-label", "string", "Accessible name for the decision."),
+      prop("aria-label", "string", "Accessible name when there is no DialogTitle."),
       prop("portal", "boolean", "Renders into document.body; on by default."),
       prop(
         "closedby",
         '"any" | "closerequest" | "none"',
         "Native dismissal policy; none blocks Escape when the decision must be explicit.",
       ),
+      prop(
+        "unmountOnClose",
+        "boolean",
+        "Mounts the children only while open, so each opening starts fresh; they stay until the exit animation ends.",
+      ),
     ]),
+    p(
+      "DialogTitle",
+      "label",
+      "Heading that names the alert; put it anywhere inside, also in your own component.",
+      true,
+      true,
+      [
+        prop(
+          "as",
+          "ElementType | Fragment",
+          "Another heading level or element in place of the h2; Fragment merges the part onto your own element child.",
+        ),
+        prop("id", "string", "Your own id for the heading; one is generated otherwise."),
+      ],
+    ),
+    p(
+      "DialogDescription",
+      "feedback",
+      "Text that describes the alert to assistive technology.",
+      true,
+      true,
+      [
+        prop(
+          "as",
+          "ElementType | Fragment",
+          "Element or component rendered in place of the default; Fragment merges the part onto your own element child.",
+        ),
+        prop("id", "string", "Your own id for the text; one is generated otherwise."),
+      ],
+    ),
+    p(
+      "DialogClose",
+      "trigger",
+      "Button that closes the alert, without a form or open state of your own.",
+      true,
+      true,
+      [
+        prop(
+          "as",
+          "ElementType | Fragment",
+          "Element or component rendered in place of the default; Fragment merges the part onto your own element child.",
+        ),
+        prop(
+          "onClick",
+          "(event) => void",
+          "Runs first; call event.preventDefault() to keep the alert open.",
+        ),
+      ],
+    ),
   ],
   keyboard: [
     { keys: ["Escape"], action: "Closes when dismissal is allowed." },
@@ -67,7 +128,7 @@ export default component({
   ],
   form: "No native form behavior; put a confirmation form inside when needed.",
   accessibility: [
-    "Name the decision and connect the warning with aria-describedby.",
+    "Name the decision with DialogTitle and put the consequence in DialogDescription, so both are announced on opening.",
     "Put the safer choice where it is easy to find.",
     "Do not use an alert dialog for ordinary, reversible actions.",
   ],

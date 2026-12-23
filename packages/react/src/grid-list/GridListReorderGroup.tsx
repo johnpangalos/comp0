@@ -98,7 +98,7 @@ export function GridListReorderGroup({
   return (
     <GridListReorderGroupContext value={context}>
       <GridListMoveContext value={controls}>
-        <Root {...props}>
+        <Root data-comp0="grid-list-reorder-group" {...props}>
           <>
             {children}
             <VisuallyHidden aria-live="polite">{announcement}</VisuallyHidden>

@@ -104,7 +104,7 @@ function Card({ item, open, onSend }: CardProps) {
 export function Example() {
   const id = useId();
   const [notes, setNotes] = useState(startingNotes);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState("");
 
   function send(value: string, text: string) {
     const message = { author: "You", text };

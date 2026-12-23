@@ -5,5 +5,5 @@ export type TableCaptionProps = ComponentProps<"caption"> & AsProp;
 
 export function TableCaption({ as, ...props }: TableCaptionProps) {
   const Part = partElement(as, "caption");
-  return <Part {...props} />;
+  return <Part data-comp0="table-caption" {...props} />;
 }

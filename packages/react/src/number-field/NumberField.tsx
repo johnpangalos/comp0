@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from "react";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { dataAttr, useControllableState } from "@comp0/core";
-import { fieldFeedback, useFieldIds } from "../field/field-shared.js";
+import { useFieldFeedback, useFieldIds } from "../field/field-shared.js";
 import { FieldProvider } from "../field/FieldProvider.js";
 import { NumberFieldInput } from "./NumberFieldInput.js";
 import { NumberFieldContext } from "./number-field-shared.js";
@@ -50,7 +50,7 @@ export function NumberField({
   });
   const resolvedDisabled = Boolean(disabled);
   const resolvedInvalid = Boolean(invalid);
-  const feedback = fieldFeedback(children, resolvedInvalid);
+  const feedback = useFieldFeedback(children, resolvedInvalid);
   const resolvedRequired = Boolean(required);
   const { controlId, descriptionId, errorId, labelId } = ids;
   const announceValue = () => setAnnouncementRequest((current) => current + 1);
@@ -97,6 +97,7 @@ export function NumberField({
     >
       <FieldProvider value={fieldContext}>
         <Part
+          data-comp0="number-field"
           {...props}
           data-disabled={dataAttr(resolvedDisabled)}
           data-invalid={dataAttr(resolvedInvalid)}

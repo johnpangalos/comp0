@@ -71,13 +71,16 @@ function arrowFocusTarget(
   return focusStopAfterMovement(navigate, row, current, key, dir);
 }
 
-export type NavigationMenuProps = Omit<ComponentProps<"nav">, "defaultValue" | "onChange"> &
+export type NavigationMenuProps<T extends string = string> = Omit<
+  ComponentProps<"nav">,
+  "defaultValue" | "onChange"
+> &
   AsProp & {
     /** Value of the open item; "" means every panel is closed. */
-    value?: string | undefined;
-    defaultValue?: string | undefined;
+    value?: T | "" | undefined;
+    defaultValue?: NoInfer<T> | "" | undefined;
     /** Receives the next open item value rather than a DOM ChangeEvent. */
-    onChange?: ((value: string) => void) | undefined;
+    onChange?: ((value: T | "") => void) | undefined;
   };
 
 /**
@@ -87,7 +90,7 @@ export type NavigationMenuProps = Omit<ComponentProps<"nav">, "defaultValue" | "
  * with aria-label or aria-labelledby when the page has more than one
  * navigation landmark.
  */
-export function NavigationMenu({
+export function NavigationMenu<T extends string = string>({
   as,
   value: valueProp,
   defaultValue = "",
@@ -97,7 +100,7 @@ export function NavigationMenu({
   onPointerEnter,
   onPointerLeave,
   ...props
-}: NavigationMenuProps) {
+}: NavigationMenuProps<T>) {
   const stops = useCollection<NavigationStop>();
   const navigate = useCollectionNavigation();
   const openTimer = useRef<number | undefined>(undefined);
@@ -106,7 +109,11 @@ export function NavigationMenu({
     value,
     selection,
     change: setValue,
-  } = useSelectionState({ value: valueProp, defaultValue, onChange });
+  } = useSelectionState<string>({
+    value: valueProp,
+    defaultValue,
+    onChange: onChange as ((value: string) => void) | undefined,
+  });
 
   const clearTimers = () => {
     window.clearTimeout(openTimer.current);

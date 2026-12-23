@@ -162,10 +162,10 @@ export function Example() {
   const nextId = useRef(1);
   const addButton = useRef<HTMLButtonElement>(null);
   const [threads, setThreads] = useState(initialThreads);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState("");
   const [adding, setAdding] = useState(false);
 
-  function select(id: string | null) {
+  function select(id: string) {
     setSelected(id);
     // Leaving a bubble without writing anything takes its marker away again.
     const kept = threads.filter((thread) => thread.id === id || thread.messages.length > 0);
@@ -209,7 +209,7 @@ export function Example() {
           ref={addButton}
           selected={adding}
           onChange={(next) => {
-            select(null);
+            select("");
             setAdding(next);
           }}
           className="flex shrink-0 items-center gap-1.5 rounded-full border border-zinc-950/15 px-3 py-1.5 text-sm font-medium text-zinc-950 outline-teal-600 hover:bg-zinc-100 focus-visible:outline-2 data-selected:border-teal-700 data-selected:bg-teal-50 dark:border-white/20 dark:text-white dark:hover:bg-white/10 dark:data-selected:border-teal-400 dark:data-selected:bg-teal-950"
@@ -230,7 +230,7 @@ export function Example() {
           height={992}
           alt="Landing page for Harbour Lights: a sailboat at sunset beside a lighthouse, the headline “Catch the last light at sea”, and a Book a seat button"
           draggable={false}
-          onPointerDown={() => select(null)}
+          onPointerDown={() => select("")}
           className="block h-auto w-full rounded-xl"
         />
         {threads.map((thread) => (
@@ -238,7 +238,7 @@ export function Example() {
             key={thread.id}
             thread={thread}
             open={thread.id === selected}
-            onOpenChange={(open) => select(open ? thread.id : null)}
+            onOpenChange={(open) => select(open ? thread.id : "")}
             onSend={(text) => send(thread.id, text)}
           />
         ))}

@@ -1,21 +1,27 @@
-import { type ComponentProps, type KeyboardEvent } from "react";
+import { Fragment, type ComponentProps, type KeyboardEvent } from "react";
 import {
+  SurfaceNameContext,
   useOverlaySurface,
   useRequiredPopoverContext,
+  useSurfaceName,
+  useUnmountOnClose,
   type PopoverPlacementProps,
+  type UnmountOnCloseProps,
 } from "../internal/overlay/index.js";
 import { isComposingKey } from "../internal/ime.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 
 export type PopoverContentProps = Omit<ComponentProps<"div">, "popover"> &
   AsProp &
-  PopoverPlacementProps & {
+  PopoverPlacementProps &
+  UnmountOnCloseProps & {
     /** Native popover mode; `none` renders in normal flow instead of the top layer. */
     popover?: "auto" | "manual" | "none" | undefined;
   };
 
 export function PopoverContent({
   as,
+  children,
   hidden,
   offset,
   onKeyDown,
@@ -24,6 +30,7 @@ export function PopoverContent({
   popover: popoverProp = "auto",
   ref,
   style,
+  unmountOnClose,
   ...props
 }: PopoverContentProps) {
   // Top layer by default, matching SelectPopover; pass popover="none" to
@@ -51,20 +58,31 @@ export function PopoverContent({
     },
   });
   const popover = useRequiredPopoverContext("PopoverContent");
+  const mounted = useUnmountOnClose(
+    unmountOnClose && as !== Fragment,
+    popover.open,
+    surface.surfaceRef,
+  );
+  const name = useSurfaceName(surface.props.id ?? popover.contentId, props);
   const Part = partElement(as, "div");
   return (
-    <Part
-      data-comp0="popover-content"
-      {...props}
-      {...surface.props}
-      role={props.role ?? "dialog"}
-      tabIndex={props.tabIndex ?? -1}
-      onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
-        onKeyDown?.(event);
-        if (event.defaultPrevented || event.key !== "Escape" || isComposingKey(event)) return;
-        event.preventDefault();
-        popover.requestClose();
-      }}
-    />
+    <SurfaceNameContext value={name.context}>
+      <Part
+        data-comp0="popover-content"
+        {...props}
+        {...surface.props}
+        {...name.attributes}
+        role={props.role ?? "dialog"}
+        tabIndex={props.tabIndex ?? -1}
+        onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
+          onKeyDown?.(event);
+          if (event.defaultPrevented || event.key !== "Escape" || isComposingKey(event)) return;
+          event.preventDefault();
+          popover.requestClose();
+        }}
+      >
+        {mounted && children}
+      </Part>
+    </SurfaceNameContext>
   );
 }

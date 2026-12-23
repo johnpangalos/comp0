@@ -9,5 +9,5 @@ export function Breadcrumbs({
   ...props
 }: BreadcrumbsProps) {
   const Part = partElement(as, "nav");
-  return <Part {...props} aria-label={ariaLabel} />;
+  return <Part data-comp0="breadcrumbs" {...props} aria-label={ariaLabel} />;
 }

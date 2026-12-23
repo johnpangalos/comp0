@@ -39,7 +39,7 @@ scenario(
   "the warning describes the decision and Cancel has focus",
   async ({ getByRole, getByText }) => {
     await keys("{Tab}", "{Enter}");
-    const dialog = getByRole("alertdialog", { name: "Delete draft" });
+    const dialog = getByRole("alertdialog", { name: "Delete this draft?" });
     expect(dialog.matches(":modal")).toBe(true);
     focused(getByRole("button", { name: "Cancel" }));
     references(dialog, "aria-describedby", getByText("This action cannot be undone."));
@@ -128,7 +128,7 @@ scenario(
   async ({ getByRole, queryByRole }) => {
     const opener = getByRole("button", { name: "Open dialog" });
     await keys("{Tab}", "{Enter}");
-    expect(getByRole("dialog", { name: "Example dialog" }).matches(":modal")).toBe(true);
+    expect(getByRole("dialog", { name: "Ready to publish?" }).matches(":modal")).toBe(true);
     focused(getByRole("button", { name: "Done" }));
     await audit();
     await keys("{Escape}");

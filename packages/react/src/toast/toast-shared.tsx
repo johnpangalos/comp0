@@ -20,6 +20,8 @@ export type ToastOptions = {
 
 export type ToastContextValue = {
   notify: (content: ReactNode, options?: ToastOptions) => string;
+  /** Changes a queued toast in place; options left out keep their value. */
+  update: (id: string, content: ReactNode, options?: ToastOptions) => void;
   dismiss: (id: string) => void;
   subscribeDismiss: (listener: (id: string, pending: ReadonlySet<string>) => void) => () => void;
   /** Suspends every auto-dismiss timer; each pause holds until a matching resume. */

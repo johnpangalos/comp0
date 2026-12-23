@@ -1,6 +1,6 @@
-import { type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { dataAttr, useControllableState } from "@comp0/core";
-import { fieldFeedback, useFieldIds } from "../field/field-shared.js";
+import { useFieldFeedback, useFieldIds } from "../field/field-shared.js";
 import { FieldProvider } from "../field/FieldProvider.js";
 import { useAutocompleteContext } from "../autocomplete/autocomplete-shared.js";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
@@ -15,6 +15,11 @@ export type TextFieldOwnProps = {
   disabled?: boolean | undefined;
   invalid?: boolean | undefined;
   required?: boolean | undefined;
+  /**
+   * `native` shows the browser's constraint validation in FieldError instead of its bubble: a
+   * failed submit marks the field invalid, and fixing the value clears it.
+   */
+  validate?: "native" | undefined;
   children?: ReactNode | undefined;
 };
 
@@ -30,15 +35,21 @@ export function TextField({
   disabled,
   invalid,
   required,
+  validate,
   ...props
 }: TextFieldProps) {
   const autocomplete = useAutocompleteContext();
   const ids = useFieldIds(id);
   const resolvedDisabled = Boolean(disabled);
   const resolvedRequired = Boolean(required);
+  const [nativeMessage, setNativeMessage] = useState("");
+  const validationMessage = validate === "native" ? nativeMessage : "";
   const resolvedInvalid =
-    props["aria-invalid"] === true || props["aria-invalid"] === "true" || Boolean(invalid);
-  const feedback = fieldFeedback(children, resolvedInvalid);
+    validationMessage !== "" ||
+    props["aria-invalid"] === true ||
+    props["aria-invalid"] === "true" ||
+    Boolean(invalid);
+  const feedback = useFieldFeedback(children, resolvedInvalid);
   const resolvedValue = value ?? autocomplete?.inputValue;
   const controlsValue =
     resolvedValue !== undefined || defaultValue !== undefined || onChange !== undefined;
@@ -61,6 +72,8 @@ export function TextField({
     value: controlsValue ? fieldValue : undefined,
     setValue: controlsValue ? setField : undefined,
     valueState: controlsValue ? fieldState : undefined,
+    validationMessage: validationMessage || undefined,
+    setValidationMessage: validate === "native" ? setNativeMessage : undefined,
     ...feedback,
   };
 
@@ -68,6 +81,7 @@ export function TextField({
   return (
     <FieldProvider value={providerValue}>
       <Root
+        data-comp0="text-field"
         {...props}
         aria-invalid={props["aria-invalid"] ?? (resolvedInvalid || undefined)}
         data-disabled={dataAttr(resolvedDisabled)}

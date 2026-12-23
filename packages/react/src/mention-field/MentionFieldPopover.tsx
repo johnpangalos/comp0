@@ -84,6 +84,7 @@ export function MentionFieldPopover({
   const Part = partElement(as, "div");
   return (
     <Part
+      data-comp0="mention-field-popover"
       {...props}
       {...surface.props}
       id={props.id ?? `${popover.contentId}-popover`}

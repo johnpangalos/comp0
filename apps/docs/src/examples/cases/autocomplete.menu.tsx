@@ -9,20 +9,17 @@ import {
   MenuTrigger,
   SearchField,
   SearchFieldInput,
+  containsText,
 } from "@comp0/react";
 
 const commands = ["Archive conversation", "Assign to me", "Mark as unread", "Move to inbox"];
-
-function contains(textValue: string, inputValue: string) {
-  return textValue.toLocaleLowerCase().includes(inputValue.trim().toLocaleLowerCase());
-}
 
 export function Example() {
   const [open, setOpen] = useState(false);
   const [lastCommand, setLastCommand] = useState("");
 
   return (
-    <Autocomplete disableAutoFocusFirst filter={contains}>
+    <Autocomplete disableAutoFocusFirst filter={containsText}>
       <div className="flex w-full max-w-xs flex-col items-start gap-1.5">
         <Menu open={open} onOpenChange={setOpen}>
           <MenuTrigger

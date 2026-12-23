@@ -20,6 +20,7 @@ export function SplitButton({ as, onFocus, onKeyDown, ref, ...props }: SplitButt
   const Part = partElement(as, "div");
   return (
     <Part
+      data-comp0="split-button"
       {...props}
       ref={composedRef}
       role="group"

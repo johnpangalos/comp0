@@ -40,6 +40,11 @@ export default component({
           "boolean",
           "Field-wide states shared with every part.",
         ),
+        prop(
+          "validate",
+          '"native"',
+          "Shows the browser's own constraint messages in FieldError instead of its bubble; a failed submit marks the field invalid and fixing the value clears it.",
+        ),
       ],
     ),
     p("Label", "label", "Visible name for the text control."),

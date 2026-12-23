@@ -9,18 +9,12 @@ import {
   type MouseEvent,
 } from "react";
 import { dataAttr, useComposedRefs } from "@comp0/core";
+import { useCollectedLabel, useIsCollectionPass } from "../internal/collection-pass.js";
+import { staticItemText } from "../internal/item-label.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { useComboboxOptions } from "./combobox-shared.js";
 
-export type ComboboxOptionProps = ComponentProps<"div"> &
-  AsProp & {
-    value: string;
-    disabled?: boolean | undefined;
-    /** Overrides the text crawled from children for filtering and typeahead. */
-    textValue?: string | undefined;
-  };
-
-export function ComboboxOption({
+function ComboboxOptionPart({
   as,
   value,
   id: idProp,
@@ -82,6 +76,7 @@ export function ComboboxOption({
   const Part = partElement(as, "div");
   return (
     <Part
+      data-comp0="combobox-option"
       {...props}
       ref={composedRef}
       id={id}
@@ -103,4 +98,30 @@ export function ComboboxOption({
       {children}
     </Part>
   );
+}
+
+export type ComboboxOptionProps = ComponentProps<"div"> &
+  AsProp & {
+    value: string;
+    disabled?: boolean | undefined;
+    /** Overrides the text crawled from children for filtering and typeahead. */
+    textValue?: string | undefined;
+  };
+
+export function ComboboxOption(props: ComboboxOptionProps) {
+  // Inside a collection pass the option only records its label for the control's closed state.
+  if (useIsCollectionPass()) return <CollectedComboboxOption {...props} />;
+  return <ComboboxOptionPart {...props} />;
+}
+
+function CollectedComboboxOption({
+  value,
+  textValue,
+  children,
+  "aria-label": ariaLabel,
+}: ComboboxOptionProps) {
+  const { seed } = useComboboxOptions("ComboboxOption");
+  const text = staticItemText(children).replace(/\s+/g, " ").trim();
+  useCollectedLabel(seed, value, textValue ?? (text || ariaLabel));
+  return null;
 }

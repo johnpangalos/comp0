@@ -1,7 +1,7 @@
 import { useWarnOnce } from "../internal/dev.js";
 import { useRef, useState, type ReactNode } from "react";
 import { dataAttr, useControllableState } from "@comp0/core";
-import { fieldFeedback, useFieldIds } from "../field/field-shared.js";
+import { useFieldFeedback, useFieldIds } from "../field/field-shared.js";
 import { FieldProvider } from "../field/FieldProvider.js";
 import { FormValue } from "../internal/form-value.js";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
@@ -73,7 +73,7 @@ export function ColorPicker({
   });
   const resolvedDisabled = Boolean(disabled);
   const resolvedInvalid = Boolean(invalid);
-  const feedback = fieldFeedback(children, resolvedInvalid);
+  const feedback = useFieldFeedback(children, resolvedInvalid);
   const resolvedRequired = Boolean(required);
   useFormReset({
     controlRef: hiddenInputRef,

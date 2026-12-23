@@ -1,12 +1,17 @@
-import { type ComponentProps } from "react";
+import { type ElementType } from "react";
 import { useComposedRefs } from "@comp0/core";
 import { useDisclosureTrigger } from "../internal/disclosure-trigger.js";
-import { type AsProp, partElement } from "../internal/polymorphic.js";
+import { type ButtonPartProps } from "../internal/button-part.js";
+import { partElement } from "../internal/polymorphic.js";
 import { useTourContext } from "./tour-shared.js";
 
-export type TourTriggerProps = ComponentProps<"button"> & AsProp;
+export type TourTriggerProps<TElement extends ElementType = "button"> = ButtonPartProps<TElement>;
 
-export function TourTrigger({ as, ref, ...props }: TourTriggerProps) {
+export function TourTrigger<TElement extends ElementType = "button">({
+  as,
+  ref,
+  ...props
+}: TourTriggerProps<TElement>) {
   const tour = useTourContext("TourTrigger");
   const triggerRef = useComposedRefs(ref, tour.setTriggerElement);
   const trigger = useDisclosureTrigger({

@@ -65,5 +65,5 @@ export function Link<TElement extends ElementType = "a">({
   );
 
   const Part = partElement(as, "a");
-  return <Part {...mergedProps} ref={ref} />;
+  return <Part data-comp0="link" {...mergedProps} ref={ref} />;
 }

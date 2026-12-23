@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { useCollection, type CollectionItem } from "@comp0/core";
 import { useCollectionSeed } from "../internal/collection-pass.js";
+import { type Selection } from "../internal/selection.js";
 import { type ItemSelection, useTabStopStore } from "../internal/tab-stop.js";
 import {
   type GridListContextValue,
@@ -15,11 +16,12 @@ import {
  */
 export function useGridListRows(options: {
   selection: ItemSelection;
+  selectedValues: Selection | null;
   select: (key: string) => void;
   name: string | undefined;
   group: GridListReorderGroupContextValue | null;
 }) {
-  const { selection, select, name, group } = options;
+  const { selection, selectedValues, select, name, group } = options;
   const collection = useCollection();
   // The row that last held focus or was activated, recorded under the selection current at the
   // time: any change of selection drops it (clearing to "" keeps it), so a value that returns
@@ -100,6 +102,7 @@ export function useGridListRows(options: {
     seed,
     tabStops,
     selection,
+    selectedValues,
     setFocusedKey: activateRow,
     setSelectedKey: select,
     register,

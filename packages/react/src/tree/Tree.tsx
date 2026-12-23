@@ -149,6 +149,7 @@ export function Tree({
         <TreeGroupScopeContext value={rootScope}>
           {pass}
           <Part
+            data-comp0="tree"
             {...props}
             role="tree"
             onFocus={(event: FocusEvent<HTMLDivElement>) => {

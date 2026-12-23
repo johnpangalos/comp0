@@ -1,38 +1,38 @@
 import { useSelectionState } from "../internal/selection.js";
 import { useId, useRef, type ComponentProps } from "react";
 import { useComposedRefs, dataAttr } from "@comp0/core";
-import { describedBy, fieldFeedback, useFieldIds } from "../field/field-shared.js";
+import { describedBy, useFieldFeedback, useFieldIds } from "../field/field-shared.js";
 import { FieldProvider } from "../field/FieldProvider.js";
 import { useFormReset } from "../internal/form-control-state.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { RadioGroupContext } from "./radio-shared.js";
 
-export type RadioGroupProps = Omit<
+export type RadioGroupProps<T extends string = string> = Omit<
   ComponentProps<"fieldset">,
   "value" | "defaultValue" | "onChange"
 > &
   AsProp & {
-    value?: string | undefined;
-    defaultValue?: string | undefined;
+    value?: T | undefined;
+    defaultValue?: NoInfer<T> | undefined;
     /** Receives the next selected radio value rather than a native ChangeEvent. */
-    onChange?: ((value: string) => void) | undefined;
+    onChange?: ((value: T) => void) | undefined;
     invalid?: boolean | undefined;
     required?: boolean | undefined;
   };
 
-export function RadioGroup({
+export function RadioGroup<T extends string = string>({
   as,
   children,
   id,
   value,
-  defaultValue = "",
+  defaultValue,
   onChange,
   invalid,
   required,
   name,
   ref,
   ...props
-}: RadioGroupProps) {
+}: RadioGroupProps<T>) {
   const generatedName = useId();
   const ids = useFieldIds(id);
   const fieldsetRef = useRef<HTMLFieldSetElement>(null);
@@ -40,14 +40,14 @@ export function RadioGroup({
     selection,
     change: setSelected,
     state: selectedState,
-  } = useSelectionState({
+  } = useSelectionState<string>({
     value,
-    defaultValue,
-    onChange,
+    defaultValue: defaultValue ?? "",
+    onChange: onChange as ((value: string) => void) | undefined,
   });
   const disabled = Boolean(props.disabled);
   const resolvedInvalid = Boolean(invalid);
-  const feedback = fieldFeedback(children, resolvedInvalid);
+  const feedback = useFieldFeedback(children, resolvedInvalid);
   const resolvedRequired = Boolean(required);
   const { controlId, descriptionId, errorId, labelId } = ids;
   const fieldContext = {
@@ -81,6 +81,7 @@ export function RadioGroup({
     <FieldProvider value={fieldContext}>
       <RadioGroupContext value={{ selection, control }}>
         <Part
+          data-comp0="radio-group"
           {...props}
           ref={composedRef}
           id={id}

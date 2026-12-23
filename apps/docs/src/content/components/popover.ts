@@ -11,11 +11,19 @@ export default component({
     main: "Start Popover with PopoverTrigger.",
     supporting: "Put PopoverContent after it and pick a placement such as bottom start.",
     behavior: "Use a visible label for the trigger.",
-    code: '<Popover>\n  <PopoverTrigger>More</PopoverTrigger>\n  <PopoverContent placement="bottom start" offset={8}>\n    <PopoverArrow />\n    Extra choices\n  </PopoverContent>\n</Popover>;',
+    code: '<Popover>\n  <PopoverTrigger>More</PopoverTrigger>\n  <PopoverContent placement="bottom start" offset={8}>\n    <PopoverArrow />\n    <PopoverTitle>New release</PopoverTitle>\n    <PopoverDescription>Version 0.1 is ready.</PopoverDescription>\n    <PopoverClose>Got it</PopoverClose>\n  </PopoverContent>\n</Popover>;',
   },
-  imports: ["Popover", "PopoverArrow", "PopoverContent", "PopoverTrigger"],
+  imports: [
+    "Popover",
+    "PopoverArrow",
+    "PopoverClose",
+    "PopoverContent",
+    "PopoverDescription",
+    "PopoverTitle",
+    "PopoverTrigger",
+  ],
   snippet:
-    "<Popover><PopoverTrigger>More</PopoverTrigger><PopoverContent><PopoverArrow />Extra choices</PopoverContent></Popover>",
+    '<Popover>\n  <PopoverTrigger>More</PopoverTrigger>\n  <PopoverContent placement="bottom start" offset={8}>\n    <PopoverArrow />\n    <PopoverTitle>New release</PopoverTitle>\n    <PopoverDescription>Version 0.1 is ready.</PopoverDescription>\n    <PopoverClose>Got it</PopoverClose>\n  </PopoverContent>\n</Popover>;',
   parts: [
     p("Popover", "root", "Non-modal open-state provider.", false, false, [
       prop(
@@ -47,7 +55,7 @@ export default component({
       prop(
         "aria-label",
         "string",
-        "Accessible name; the content is a dialog with no default name.",
+        "Accessible name when there is no PopoverTitle; the content is a dialog.",
       ),
       prop("popover", '"auto" | "manual" | "none"', "Top-layer mode; auto by default."),
       prop(
@@ -56,7 +64,61 @@ export default component({
         'Trigger side to open on, such as "bottom start"; flips when there is no room.',
       ),
       prop("offset", "number", "Pixel gap between the trigger and the surface."),
+      prop(
+        "unmountOnClose",
+        "boolean",
+        "Mounts the children only while open, so each opening starts fresh; they stay until the exit animation ends.",
+      ),
     ]),
+    p(
+      "PopoverTitle",
+      "label",
+      "Heading that names the popover; put it anywhere inside, also in your own component.",
+      true,
+      true,
+      [
+        prop(
+          "as",
+          "ElementType | Fragment",
+          "Another heading level or element in place of the h2; Fragment merges the part onto your own element child.",
+        ),
+        prop("id", "string", "Your own id for the heading; one is generated otherwise."),
+      ],
+    ),
+    p(
+      "PopoverDescription",
+      "feedback",
+      "Text that describes the popover to assistive technology.",
+      true,
+      true,
+      [
+        prop(
+          "as",
+          "ElementType | Fragment",
+          "Element or component rendered in place of the default; Fragment merges the part onto your own element child.",
+        ),
+        prop("id", "string", "Your own id for the text; one is generated otherwise."),
+      ],
+    ),
+    p(
+      "PopoverClose",
+      "trigger",
+      "Button that closes the popover, without a form or open state of your own.",
+      true,
+      true,
+      [
+        prop(
+          "as",
+          "ElementType | Fragment",
+          "Element or component rendered in place of the default; Fragment merges the part onto your own element child.",
+        ),
+        prop(
+          "onClick",
+          "(event) => void",
+          "Runs first; call event.preventDefault() to keep the popover open.",
+        ),
+      ],
+    ),
     p("PopoverArrow", "content", "Optional decorative arrow inside PopoverContent.", true, true, [
       prop(
         "as",
@@ -84,7 +146,7 @@ export default component({
   ],
   form: "No native form behavior.",
   accessibility: [
-    "Name the trigger so people know what opens.",
+    "Name the trigger so people know what opens, and the content with PopoverTitle or aria-label.",
     "Do not put essential instructions only in a popover.",
     "PopoverArrow is decorative and should not carry meaning.",
   ],

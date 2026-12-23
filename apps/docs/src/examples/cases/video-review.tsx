@@ -118,7 +118,7 @@ export function Example() {
   const descriptionId = useId();
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState("");
   const [draft, setDraft] = useState<VideoReviewAnnotation>({ kind: "segment", start: 7, end: 10 });
   const [comments, setComments] = useState(initialComments);
   const [start, end] = spanOf(draft);
@@ -127,7 +127,7 @@ export function Example() {
 
   function togglePlay() {
     if (!video.current?.paused) return video.current?.pause();
-    setSelected(null);
+    setSelected("");
     void video.current.play();
   }
 
@@ -187,7 +187,7 @@ export function Example() {
                   .filter((other) => startOf(other.annotation) === startOf(comment.annotation))
                   .map((other) => other.author)}
                 open={comment.id === selected}
-                onOpenChange={(open) => setSelected(open ? comment.id : null)}
+                onOpenChange={(open) => setSelected(open ? comment.id : "")}
               />
             ))}
           </div>

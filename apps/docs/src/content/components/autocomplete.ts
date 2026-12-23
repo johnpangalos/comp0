@@ -13,8 +13,8 @@ export default component({
     supporting:
       "Compose the field from SearchField and SearchFieldInput, then render results with ListBox and ListBoxOption.",
     behavior:
-      "Pass filter to match item text. Handle collection selection or menu actions yourself—choosing a result never overwrites the query.",
-    code: '<Autocomplete filter={contains}>\n  <SearchField>\n    <Label>Destination</Label>\n    <SearchFieldInput name="destination" />\n    <ListBox aria-label="Destinations">\n      <ListBoxOption value="paris">Paris</ListBoxOption>\n    </ListBox>\n  </SearchField>\n</Autocomplete>;',
+      "Pass filter to match item text; containsText is the usual case-insensitive one. Handle collection selection or menu actions yourself—choosing a result never overwrites the query.",
+    code: '<Autocomplete filter={containsText}>\n  <SearchField>\n    <Label>Destination</Label>\n    <SearchFieldInput name="destination" />\n    <ListBox aria-label="Destinations">\n      <ListBoxOption value="paris">Paris</ListBoxOption>\n    </ListBox>\n  </SearchField>\n</Autocomplete>;',
   },
   imports: [
     "Autocomplete",
@@ -30,9 +30,10 @@ export default component({
     "SearchFieldInput",
     "TextArea",
     "TextField",
+    "containsText",
   ],
   snippet:
-    '<Autocomplete filter={contains}>\n  <SearchField>\n    <Label>Destination</Label>\n    <SearchFieldInput name="destination" />\n    <ListBox aria-label="Destinations">\n      <ListBoxOption value="paris">Paris</ListBoxOption>\n    </ListBox>\n  </SearchField>\n</Autocomplete>;',
+    '<Autocomplete filter={containsText}>\n  <SearchField>\n    <Label>Destination</Label>\n    <SearchFieldInput name="destination" />\n    <ListBox aria-label="Destinations">\n      <ListBoxOption value="paris">Paris</ListBoxOption>\n    </ListBox>\n  </SearchField>\n</Autocomplete>;',
   parts: [
     p(
       "Autocomplete",
@@ -45,7 +46,7 @@ export default component({
         prop(
           "filter",
           "(textValue: string, inputValue: string) => boolean",
-          "Optional client-side match rule for collection item text; omit it for externally filtered results.",
+          "Optional client-side match rule for collection item text; containsText covers the usual case-insensitive match. Omit it for externally filtered results.",
         ),
         prop(
           "inputValue / defaultInputValue",
@@ -64,6 +65,13 @@ export default component({
           "Restores the collection’s normal DOM-focus behavior.",
         ),
       ],
+    ),
+    p(
+      "containsText",
+      "value",
+      "Filter function that matches typed text anywhere in an item, ignoring case and surrounding spaces; Combobox uses it by default.",
+      false,
+      true,
     ),
     p(
       "SearchField",
@@ -86,6 +94,11 @@ export default component({
         ),
         prop("onSubmit", "(value: string) => void", "Receives the query when Enter submits."),
         prop("onClear", "() => void", "Runs when the query is erased."),
+        prop(
+          "validate",
+          '"native"',
+          "Shows the browser's own constraint messages in FieldError instead of its bubble; a failed submit marks the field invalid and fixing the value clears it.",
+        ),
       ],
     ),
     p("Label", "label", "Visible name connected to the query field."),
@@ -116,6 +129,11 @@ export default component({
         prop("onChange", "(value: string) => void", "Receives the selected completion key."),
         prop("aria-label", "string", "Names results when no visible heading names them."),
         prop("orientation", '"vertical" | "horizontal"', "Arrow-key axis."),
+        prop(
+          "type",
+          '"single" | "multiple"',
+          "multiple keeps an array of values and toggles each option; arrows then only move focus.",
+        ),
       ],
     ),
     p("ListBoxOption", "item", "One selectable completion result.", true, false, [

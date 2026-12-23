@@ -115,6 +115,7 @@ export function Pagination({
       }}
     >
       <Part
+        data-comp0="pagination"
         {...props}
         ref={composedRef}
         onFocus={(event) => {

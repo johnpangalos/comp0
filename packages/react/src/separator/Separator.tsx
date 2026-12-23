@@ -13,6 +13,7 @@ export function Separator({ as, orientation = "horizontal", ...props }: Separato
     const Part = partElement(as, "div");
     return (
       <Part
+        data-comp0="separator"
         {...props}
         role={props.role ?? "separator"}
         aria-orientation={props["aria-orientation"] ?? "vertical"}
@@ -21,5 +22,5 @@ export function Separator({ as, orientation = "horizontal", ...props }: Separato
     );
   }
   const Part2 = partElement(as, "hr");
-  return <Part2 {...props} data-orientation="horizontal" />;
+  return <Part2 data-comp0="separator" {...props} data-orientation="horizontal" />;
 }

@@ -61,6 +61,7 @@ export function TagList({
     <TagListContext value={context}>
       {pass}
       <Part
+        data-comp0="tag-list"
         {...props}
         id={id ?? field?.controlId}
         role="grid"

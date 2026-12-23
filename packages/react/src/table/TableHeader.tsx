@@ -5,5 +5,5 @@ export type TableHeaderProps = ComponentProps<"thead"> & AsProp;
 
 export function TableHeader({ as, ...props }: TableHeaderProps) {
   const Part = partElement(as, "thead");
-  return <Part {...props} />;
+  return <Part data-comp0="table-header" {...props} />;
 }

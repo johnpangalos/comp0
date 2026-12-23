@@ -75,6 +75,7 @@ export function Table({
   return (
     <TableContext value={context}>
       <Part
+        data-comp0="table"
         {...props}
         ref={composedRef}
         role="grid"

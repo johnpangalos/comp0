@@ -74,14 +74,14 @@ function sample(size: number) {
   }));
   const review = mountMeasured();
   const quotes = review.render(
-    <TextReview annotations={annotations} value={null}>
+    <TextReview annotations={annotations} value="">
       <TextReviewPassage>New header. {text}</TextReviewPassage>
     </TextReview>,
   );
   expect(CSS.highlights.get("comp0-text-review")?.size).toBe(size);
   const firstRange = CSS.highlights.get("comp0-text-review")!.values().next().value as Range;
   const rect = firstRange.getClientRects()[0]!;
-  let clicked: string | null = null;
+  let clicked = "";
   const switchQuote = review.render(
     <TextReview
       annotations={annotations}

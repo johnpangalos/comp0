@@ -251,7 +251,9 @@ describe("focus while a region is busy", () => {
       busy(
         <Dialog defaultOpen>
           <DialogTrigger>Open</DialogTrigger>
-          <DialogContent portal={false}>Settings</DialogContent>
+          <DialogContent aria-label="Settings" portal={false}>
+            Settings
+          </DialogContent>
         </Dialog>,
         isBusy,
       );
@@ -271,7 +273,9 @@ describe("focus while a region is busy", () => {
       busy(
         <Dialog>
           <DialogTrigger>Open</DialogTrigger>
-          <DialogContent portal={false}>Settings</DialogContent>
+          <DialogContent aria-label="Settings" portal={false}>
+            Settings
+          </DialogContent>
         </Dialog>,
       ),
     );

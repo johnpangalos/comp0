@@ -37,6 +37,7 @@ export function ComboboxPopover({
   const Part = partElement(as, "div");
   return (
     <Part
+      data-comp0="combobox-popover"
       {...props}
       {...surface.props}
       role={props.role ?? "listbox"}

@@ -5,17 +5,14 @@ import {
   ListBoxOption,
   SearchField,
   SearchFieldInput,
+  containsText,
 } from "@comp0/react";
 
 const destinations = ["Lisbon", "Reykjavík", "Singapore", "Tokyo", "Warsaw"];
 
-function contains(textValue: string, inputValue: string) {
-  return textValue.toLocaleLowerCase().includes(inputValue.trim().toLocaleLowerCase());
-}
-
 export function Example() {
   return (
-    <Autocomplete filter={contains}>
+    <Autocomplete filter={containsText}>
       <SearchField as="div" className="flex w-full max-w-xs flex-col gap-1.5">
         <Label className="text-sm font-medium text-zinc-900 dark:text-zinc-100">Destination</Label>
         <SearchFieldInput

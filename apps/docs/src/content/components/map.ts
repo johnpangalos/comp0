@@ -33,13 +33,13 @@ export default component({
       ),
       prop(
         "value / defaultValue",
-        "string | null",
-        "Selected or initially selected marker identifier. Defaults to null.",
+        "string",
+        "Selected or initially selected marker identifier. Empty by default, which means none.",
       ),
       prop(
         "onChange",
-        "(value: string | null) => void",
-        "Reports a marker selection or null when toggled off.",
+        "(value: string) => void",
+        "Reports a marker selection or an empty string when toggled off.",
       ),
       prop(
         "view / defaultView",

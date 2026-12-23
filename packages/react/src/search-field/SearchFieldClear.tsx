@@ -30,6 +30,7 @@ export function SearchFieldClear({
   const Part = partElement(as, "button");
   return (
     <Part
+      data-comp0="search-field-clear"
       {...props}
       type={isNativeButton ? (props.type ?? "button") : undefined}
       {...disabledAttributes}

@@ -17,36 +17,36 @@ import {
   type TextReviewAnnotation,
 } from "./text-review-shared.js";
 
-export type TextReviewProps = RootProps<{
+export type TextReviewProps<T extends string = string> = RootProps<{
   /** Annotations the host stores. Anchors are compared by content, so an inline array is fine. */
   annotations: readonly TextReviewAnnotation[];
-  /** Selected or initially selected annotation value. */
-  value?: string | null | undefined;
-  defaultValue?: string | null | undefined;
-  onChange?: ((value: string | null) => void) | undefined;
+  /** Selected or initially selected annotation value; "" means none. */
+  value?: T | "" | undefined;
+  defaultValue?: NoInfer<T> | "" | undefined;
+  onChange?: ((value: T | "") => void) | undefined;
   /** Receives a serializable anchor. The host chooses how to store or annotate it. */
   onCreate?: ((anchor: TextReviewAnchor) => void) | undefined;
   children?: ReactNode | undefined;
 }>;
 
-export function TextReview({
+export function TextReview<T extends string = string>({
   value: valueProp,
-  defaultValue = null,
+  defaultValue = "",
   onChange,
   onCreate,
   annotations,
   children,
   as,
   ...props
-}: TextReviewProps) {
+}: TextReviewProps<T>) {
   const {
     value,
     change: setValue,
     selection: active,
-  } = useSelectionState({
+  } = useSelectionState<string>({
     value: valueProp,
     defaultValue,
-    onChange,
+    onChange: onChange as ((value: string) => void) | undefined,
   });
   const [content, setContent] = useState<HTMLElement | null>(null);
   const [text, setText] = useState("");
@@ -132,7 +132,7 @@ export function TextReview({
       Array.from(range.getClientRects()).some(
         (rect) => rect.left <= x && x <= rect.right && rect.top <= y && y <= rect.bottom,
       );
-    const current = value === null ? undefined : ranges.current.get(value);
+    const current = ranges.current.get(value);
     if (current && hit(current)) return;
     for (const [id, range] of Array.from(ranges.current).reverse()) {
       if (hit(range)) {

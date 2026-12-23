@@ -1,22 +1,22 @@
-import { type ComponentProps, type KeyboardEvent } from "react";
+import { type ComponentProps, type KeyboardEvent, type ElementType } from "react";
 import { useCollectionNavigation, useComposedRefs } from "@comp0/core";
 import { describedBy, useFieldContext } from "../field/field-shared.js";
 import { Button } from "../button/Button.js";
 import { useDisclosureTrigger } from "../internal/disclosure-trigger.js";
-import { type AsProp } from "../internal/polymorphic.js";
+import { type ButtonPartProps } from "../internal/button-part.js";
 import { triggerAnchorStyle } from "../internal/overlay/index.js";
 import { useSelectContext } from "./select-shared.js";
 
-export type SelectTriggerProps = ComponentProps<"button"> & AsProp;
+export type SelectTriggerProps<TElement extends ElementType = "button"> = ButtonPartProps<TElement>;
 
-export function SelectTrigger({
+export function SelectTrigger<TElement extends ElementType = "button">({
   as,
   disabled,
   onKeyDown,
   ref,
   style,
   ...props
-}: SelectTriggerProps) {
+}: SelectTriggerProps<TElement>) {
   const select = useSelectContext("SelectTrigger");
   const { popover } = select;
   const field = useFieldContext();
@@ -62,8 +62,9 @@ export function SelectTrigger({
 
   return (
     <Button
-      {...props}
-      as={as}
+      data-comp0="select-trigger"
+      {...(props as ComponentProps<"button">)}
+      as={as as "button" | undefined}
       ref={composedRef}
       style={triggerAnchorStyle(select.triggerId, style)}
       aria-describedby={description || undefined}

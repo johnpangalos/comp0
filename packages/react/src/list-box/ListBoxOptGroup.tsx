@@ -9,5 +9,5 @@ export function ListBoxOptGroup({ as, ...props }: ListBoxOptGroupProps) {
   const collecting = useIsCollectionPass();
   if (collecting) return props.children;
   const Part = partElement(as, "div");
-  return <Part {...props} role={props.role ?? "group"} />;
+  return <Part data-comp0="list-box-opt-group" {...props} role={props.role ?? "group"} />;
 }

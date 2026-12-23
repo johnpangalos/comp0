@@ -25,6 +25,11 @@ export default component({
       prop("value / defaultValue", "string", "Controlled or initial field value."),
       prop("onChange", "(value: string) => void", "Receives the next value."),
       prop("disabled / invalid / required", "boolean", "Field-wide states shared with every part."),
+      prop(
+        "validate",
+        '"native"',
+        "Shows the browser's own constraint messages in FieldError instead of its bubble; a failed submit marks the field invalid and fixing the value clears it.",
+      ),
     ]),
     p("Label", "label", "Native label for the text area.", true, false, [
       prop("htmlFor", "string", "Auto-wired to the field control; set it only to override."),

@@ -1,27 +1,27 @@
 import { useSelectionState } from "../internal/selection.js";
 import { useRef, type ComponentProps } from "react";
 import { useComposedRefs, dataAttr, useCollection } from "@comp0/core";
-import { describedBy, fieldFeedback, useFieldIds } from "../field/field-shared.js";
+import { describedBy, useFieldFeedback, useFieldIds } from "../field/field-shared.js";
 import { FieldProvider } from "../field/FieldProvider.js";
 import { visuallyHiddenInputStyle } from "../internal/visually-hidden-input.js";
 import { useFormReset } from "../internal/form-control-state.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { CheckboxGroupContext, type CheckboxGroupItem } from "./checkbox-shared.js";
 
-export type CheckboxGroupProps = Omit<
+export type CheckboxGroupProps<T extends string = string> = Omit<
   ComponentProps<"fieldset">,
   "value" | "defaultValue" | "onChange"
 > &
   AsProp & {
-    value?: string[] | undefined;
-    defaultValue?: string[] | undefined;
+    value?: T[] | undefined;
+    defaultValue?: NoInfer<T>[] | undefined;
     /** Receives the next selected-value array rather than a native ChangeEvent. */
-    onChange?: ((value: string[]) => void) | undefined;
+    onChange?: ((value: T[]) => void) | undefined;
     invalid?: boolean | undefined;
     required?: boolean | undefined;
   };
 
-export function CheckboxGroup({
+export function CheckboxGroup<T extends string = string>({
   as,
   children,
   id,
@@ -33,7 +33,7 @@ export function CheckboxGroup({
   name,
   ref,
   ...props
-}: CheckboxGroupProps) {
+}: CheckboxGroupProps<T>) {
   const ids = useFieldIds(id);
   const fieldsetRef = useRef<HTMLFieldSetElement>(null);
   const collection = useCollection<CheckboxGroupItem>();
@@ -42,14 +42,14 @@ export function CheckboxGroup({
     selection,
     change: setSelected,
     state: selectedState,
-  } = useSelectionState({
+  } = useSelectionState<string[]>({
     value,
     defaultValue,
-    onChange,
+    onChange: onChange as ((value: string[]) => void) | undefined,
   });
   const disabled = Boolean(props.disabled);
   const resolvedInvalid = Boolean(invalid);
-  const feedback = fieldFeedback(children, resolvedInvalid);
+  const feedback = useFieldFeedback(children, resolvedInvalid);
   const resolvedRequired = Boolean(required);
   const { controlId, descriptionId, errorId, labelId } = ids;
   const fieldContext = {
@@ -93,6 +93,7 @@ export function CheckboxGroup({
     <FieldProvider value={fieldContext}>
       <CheckboxGroupContext value={{ selection, control }}>
         <Part
+          data-comp0="checkbox-group"
           {...props}
           ref={composedRef}
           id={id}

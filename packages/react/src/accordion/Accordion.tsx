@@ -6,21 +6,21 @@ import { AccordionContext } from "./accordion-shared.js";
 
 type AccordionValue = string | string[];
 
-type SingleAccordionProps = {
+type SingleAccordionProps<T extends string> = {
   type?: "single" | undefined;
-  value?: string | undefined;
-  defaultValue?: string | undefined;
+  value?: T | "" | undefined;
+  defaultValue?: NoInfer<T> | "" | undefined;
   /** Receives the next expanded item value rather than a DOM ChangeEvent. */
-  onChange?: ((value: string) => void) | undefined;
+  onChange?: ((value: T | "") => void) | undefined;
   collapsible?: boolean | undefined;
   children?: ReactNode | undefined;
 };
 
-type MultipleAccordionProps = {
+type MultipleAccordionProps<T extends string> = {
   type: "multiple";
-  value?: string[] | undefined;
-  defaultValue?: string[] | undefined;
-  onChange?: ((value: string[]) => void) | undefined;
+  value?: T[] | undefined;
+  defaultValue?: NoInfer<T>[] | undefined;
+  onChange?: ((value: T[]) => void) | undefined;
   collapsible?: never;
   children?: ReactNode | undefined;
 };
@@ -31,9 +31,11 @@ function valueToSet(value: string | string[]) {
   return new Set<string>();
 }
 
-export type AccordionProps = RootProps<SingleAccordionProps | MultipleAccordionProps>;
+export type AccordionProps<T extends string = string> = RootProps<
+  SingleAccordionProps<T> | MultipleAccordionProps<T>
+>;
 
-export function Accordion({
+export function Accordion<T extends string = string>({
   as,
   children,
   type = "single",
@@ -42,7 +44,7 @@ export function Accordion({
   onChange,
   collapsible: collapsibleProp,
   ...props
-}: AccordionProps) {
+}: AccordionProps<T>) {
   const collection = useCollection();
   let collapsible = collapsibleProp;
   if (collapsible === undefined) collapsible = type === "multiple";

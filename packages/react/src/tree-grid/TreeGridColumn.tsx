@@ -5,5 +5,12 @@ export type TreeGridColumnProps = ComponentProps<"th"> & AsProp;
 
 export function TreeGridColumn({ as, ...props }: TreeGridColumnProps) {
   const Part = partElement(as, "th");
-  return <Part {...props} role="columnheader" scope={props.scope ?? "col"} />;
+  return (
+    <Part
+      data-comp0="tree-grid-column"
+      {...props}
+      role="columnheader"
+      scope={props.scope ?? "col"}
+    />
+  );
 }

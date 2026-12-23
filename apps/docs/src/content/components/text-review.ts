@@ -40,14 +40,10 @@ export default component({
         ),
         prop(
           "value / defaultValue",
-          "string | null",
-          "Selected or initially selected annotation value, or null for none.",
+          "string",
+          "Selected or initially selected annotation value, or an empty string for none.",
         ),
-        prop(
-          "onChange",
-          "(value: string | null) => void",
-          "Reports which annotation was selected.",
-        ),
+        prop("onChange", "(value: string) => void", "Reports which annotation was selected."),
         prop(
           "onCreate",
           "(anchor: TextReviewAnchor) => void",

@@ -31,6 +31,7 @@ export function TreeGridCell({ as, onFocus, ref, ...props }: TreeGridCellProps) 
   const Part = partElement(as, "td");
   return (
     <Part
+      data-comp0="tree-grid-cell"
       {...props}
       ref={composedRef}
       role="gridcell"

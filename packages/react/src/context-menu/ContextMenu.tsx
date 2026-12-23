@@ -116,7 +116,7 @@ export function ContextMenu({
     <MenuRootContext value={context}>
       <ContextMenuContext value={contextMenu}>
         <PopoverContext value={popoverContext}>
-          <Root {...props} id={id} data-open={dataAttr(open)}>
+          <Root data-comp0="context-menu" {...props} id={id} data-open={dataAttr(open)}>
             {children}
           </Root>
         </PopoverContext>

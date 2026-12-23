@@ -4,7 +4,9 @@ import {
   Button,
   Checkbox,
   Dialog,
+  DialogClose,
   DialogContent,
+  DialogTitle,
   DialogTrigger,
   Input,
   Label,
@@ -51,51 +53,48 @@ function EditPerson({ person, onSave }: { person: Person; onSave: (next: Person)
         <PencilSquareIcon aria-hidden="true" className="size-4" />
       </DialogTrigger>
       <DialogContent
-        aria-label={`Edit ${person.name}`}
+        unmountOnClose
         className="m-auto w-[min(24rem,calc(100vw-2rem))] rounded-xl bg-white p-5 text-zinc-950 shadow-xl ring-1 ring-zinc-950/10 backdrop:bg-zinc-950/40 dark:bg-zinc-900 dark:text-zinc-50 dark:ring-white/10"
       >
-        {open && (
-          <form
-            className="grid gap-4 text-sm"
-            onSubmit={(event) => {
-              event.preventDefault();
-              const data = new FormData(event.currentTarget);
-              onSave({
-                ...person,
-                role: String(data.get("role")).trim(),
-                city: String(data.get("city")).trim(),
-              });
-              setOpen(false);
-            }}
-          >
-            <h2 className="text-lg font-semibold tracking-tight">Edit {person.name}</h2>
-            {(["role", "city"] as const).map((field) => (
-              <TextField key={field} as="div" required className="grid gap-1.5">
-                <Label className="font-medium">{field === "role" ? "Role" : "City"}</Label>
-                <Input
-                  name={field}
-                  defaultValue={person[field]}
-                  pattern=".*\S.*"
-                  className="min-w-0 rounded-lg border border-zinc-200 bg-transparent px-3 py-2 text-base shadow-xs focus-visible:outline-2 focus-visible:outline-zinc-500 sm:text-sm dark:border-zinc-700"
-                />
-              </TextField>
-            ))}
-            <div className="flex flex-wrap justify-end gap-2 pt-1">
-              <Button
-                onClick={() => setOpen(false)}
-                className="rounded-lg border border-zinc-200 px-3 py-2 font-medium shadow-xs hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
-              >
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                className="rounded-lg bg-zinc-950 px-3 py-2 font-medium text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-zinc-200"
-              >
-                Save changes
-              </Button>
-            </div>
-          </form>
-        )}
+        <form
+          className="grid gap-4 text-sm"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const data = new FormData(event.currentTarget);
+            onSave({
+              ...person,
+              role: String(data.get("role")).trim(),
+              city: String(data.get("city")).trim(),
+            });
+            setOpen(false);
+          }}
+        >
+          <DialogTitle className="text-lg font-semibold tracking-tight">
+            Edit {person.name}
+          </DialogTitle>
+          {(["role", "city"] as const).map((field) => (
+            <TextField key={field} as="div" required className="grid gap-1.5">
+              <Label className="font-medium">{field === "role" ? "Role" : "City"}</Label>
+              <Input
+                name={field}
+                defaultValue={person[field]}
+                pattern=".*\S.*"
+                className="min-w-0 rounded-lg border border-zinc-200 bg-transparent px-3 py-2 text-base shadow-xs focus-visible:outline-2 focus-visible:outline-zinc-500 sm:text-sm dark:border-zinc-700"
+              />
+            </TextField>
+          ))}
+          <div className="flex flex-wrap justify-end gap-2 pt-1">
+            <DialogClose className="rounded-lg border border-zinc-200 px-3 py-2 font-medium shadow-xs hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+              Cancel
+            </DialogClose>
+            <Button
+              type="submit"
+              className="rounded-lg bg-zinc-950 px-3 py-2 font-medium text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-zinc-200"
+            >
+              Save changes
+            </Button>
+          </div>
+        </form>
       </DialogContent>
     </Dialog>
   );

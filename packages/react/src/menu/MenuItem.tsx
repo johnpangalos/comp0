@@ -127,6 +127,7 @@ function MenuItemPart({
   const Part = partElement(as, "div");
   return (
     <Part
+      data-comp0="menu-item"
       {...props}
       ref={itemRef}
       id={id}

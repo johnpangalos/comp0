@@ -16,7 +16,7 @@ import { triggerAnchorStyle } from "../internal/overlay/index.js";
 import { partElement } from "../internal/polymorphic.js";
 import { useMenubarContext } from "../menubar/menubar-shared.js";
 import { useMenuRootContext } from "./menu-shared.js";
-import { type MenuTriggerProps } from "./MenuTrigger.js";
+import { type MenuTriggerPartProps } from "./MenuTrigger.js";
 
 /**
  * A MenuTrigger inside a Menubar: it registers with the bar's roving
@@ -25,7 +25,7 @@ import { type MenuTriggerProps } from "./MenuTrigger.js";
  * sibling menu is open. Rendered as a div by default (typed with the button
  * props the part accepts), so the disabled state is always aria-disabled.
  */
-export type MenubarTriggerProps = MenuTriggerProps;
+export type MenubarTriggerProps = MenuTriggerPartProps;
 
 export function MenubarTrigger({
   as,
@@ -132,6 +132,7 @@ export function MenubarTrigger({
   const Part = partElement(tag, "button");
   return (
     <Part
+      data-comp0="menu-trigger"
       {...props}
       ref={setElement}
       role="menuitem"

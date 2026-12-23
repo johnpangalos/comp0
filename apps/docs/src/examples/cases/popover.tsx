@@ -1,4 +1,10 @@
-import { Popover, PopoverContent, PopoverTrigger } from "@comp0/react";
+import {
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@comp0/react";
 
 export function Example() {
   return (
@@ -11,12 +17,12 @@ export function Example() {
         offset={8}
         className="flex w-56 flex-col gap-1 rounded-lg border-0 bg-white p-3 shadow-lg ring-1 ring-zinc-950/10 dark:bg-zinc-900 dark:shadow-none dark:ring-white/10"
       >
-        <p className="text-base font-medium text-zinc-900 sm:text-sm dark:text-zinc-100">
+        <PopoverTitle className="text-base font-medium text-zinc-900 sm:text-sm dark:text-zinc-100">
           New release
-        </p>
-        <p className="text-base text-zinc-600 sm:text-sm dark:text-zinc-400">
+        </PopoverTitle>
+        <PopoverDescription className="text-base text-zinc-600 sm:text-sm dark:text-zinc-400">
           Version 0.1 is ready to explore.
-        </p>
+        </PopoverDescription>
       </PopoverContent>
     </Popover>
   );

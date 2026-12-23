@@ -33,6 +33,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
   const baseId = useId();
   const nextToastNumber = useRef(0);
   const timers = useRef(new Map<string, ToastTimer>());
+  const queued = useRef(new Set<string>());
   const pauseCount = useRef(0);
   const pending = useRef(new Set<string>());
   const dismissListeners = useRef(new Set<(id: string, pending: ReadonlySet<string>) => void>());
@@ -54,10 +55,15 @@ export function ToastProvider({ children }: ToastProviderProps) {
     [],
   );
 
-  const dismiss = (id: string) => {
+  const stopTimer = (id: string) => {
     const timer = timers.current.get(id);
     if (timer && timer.handle !== null) window.clearTimeout(timer.handle);
     timers.current.delete(id);
+  };
+
+  const dismiss = (id: string) => {
+    stopTimer(id);
+    queued.current.delete(id);
     if (pending.current.has(id)) return;
     pending.current.add(id);
     for (const listener of dismissListeners.current) listener(id, pending.current);
@@ -70,6 +76,16 @@ export function ToastProvider({ children }: ToastProviderProps) {
     timers.current.set(id, { expiresAt: Date.now() + duration, handle, remaining: duration });
   };
 
+  /** Starts a full timeout, held while a pause is active; null leaves the toast without one. */
+  const scheduleDismiss = (id: string, timeout: number | null) => {
+    if (timeout === null) return;
+    if (pauseCount.current > 0) {
+      timers.current.set(id, { expiresAt: 0, handle: null, remaining: timeout });
+    } else {
+      startTimer(id, timeout);
+    }
+  };
+
   const notify = (content: ReactNode, options?: ToastOptions) => {
     const kind = options?.kind ?? "status";
     let timeout = options?.timeout;
@@ -77,14 +93,29 @@ export function ToastProvider({ children }: ToastProviderProps) {
     nextToastNumber.current += 1;
     const id = `${baseId}toast-${nextToastNumber.current}`;
     setToasts((previous) => [...previous, { content, id, kind, timeout }]);
-    if (timeout !== null) {
-      if (pauseCount.current > 0) {
-        timers.current.set(id, { expiresAt: 0, handle: null, remaining: timeout });
-      } else {
-        startTimer(id, timeout);
-      }
-    }
+    queued.current.add(id);
+    scheduleDismiss(id, timeout);
     return id;
+  };
+
+  const update = (id: string, content: ReactNode, options?: ToastOptions) => {
+    // The toast may have been dismissed before the work it reports on finished.
+    if (!queued.current.has(id)) return;
+    const { kind, timeout } = options ?? {};
+    setToasts((previous) =>
+      previous.map((toast) => {
+        if (toast.id !== id) return toast;
+        return {
+          ...toast,
+          content,
+          kind: kind ?? toast.kind,
+          timeout: timeout === undefined ? toast.timeout : timeout,
+        };
+      }),
+    );
+    if (timeout === undefined) return;
+    stopTimer(id);
+    scheduleDismiss(id, timeout);
   };
 
   const pause = () => {
@@ -116,7 +147,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
     };
   }, []);
 
-  const context: ToastContextValue = { dismiss, notify, pause, resume, subscribeDismiss };
+  const context: ToastContextValue = { dismiss, notify, pause, resume, subscribeDismiss, update };
   return (
     <ToastContext value={context}>
       <ToastQueueContext value={toasts}>{children}</ToastQueueContext>

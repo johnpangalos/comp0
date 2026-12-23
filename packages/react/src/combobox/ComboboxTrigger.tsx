@@ -1,14 +1,20 @@
-import { type ComponentProps, type MouseEvent } from "react";
+import { type ComponentProps, type MouseEvent, type ElementType } from "react";
 import { describedBy, useFieldContext } from "../field/field-shared.js";
 import { Button } from "../button/Button.js";
 import { useDisclosureTrigger } from "../internal/disclosure-trigger.js";
-import { type AsProp } from "../internal/polymorphic.js";
+import { type ButtonPartProps } from "../internal/button-part.js";
 import { useComboboxContext } from "./combobox-shared.js";
 
-export type ComboboxTriggerProps = ComponentProps<"button"> & AsProp;
+export type ComboboxTriggerProps<TElement extends ElementType = "button"> =
+  ButtonPartProps<TElement>;
 
 /** Opens the suggestion popover. The default aria-label is the English "Show suggestions"; pass your own translation. */
-export function ComboboxTrigger({ as, disabled, onClick, ...props }: ComboboxTriggerProps) {
+export function ComboboxTrigger<TElement extends ElementType = "button">({
+  as,
+  disabled,
+  onClick,
+  ...props
+}: ComboboxTriggerProps<TElement>) {
   const combobox = useComboboxContext("ComboboxTrigger");
   const { popover } = combobox;
   const field = useFieldContext();
@@ -37,8 +43,9 @@ export function ComboboxTrigger({ as, disabled, onClick, ...props }: ComboboxTri
 
   return (
     <Button
-      {...props}
-      as={as}
+      data-comp0="combobox-trigger"
+      {...(props as ComponentProps<"button">)}
+      as={as as "button" | undefined}
       aria-describedby={description || undefined}
       aria-invalid={props["aria-invalid"] ?? (field?.invalid || undefined)}
       aria-label={ariaLabel}

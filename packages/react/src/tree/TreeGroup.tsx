@@ -49,7 +49,7 @@ function TreeGroupPart({ as, children, ...props }: TreeGroupProps) {
     <TreeLevelContext value={level + 1}>
       <TreeCollapsedContext value={collapsed || hidden}>
         <TreeGroupScopeContext value={scope}>
-          <Part {...props} role="group" hidden={hidden}>
+          <Part data-comp0="tree-group" {...props} role="group" hidden={hidden}>
             {children}
           </Part>
         </TreeGroupScopeContext>

@@ -71,6 +71,7 @@ export function Menubar({ as, onFocus, onKeyDown, ref, ...props }: MenubarProps)
   return (
     <MenubarContext value={context}>
       <Part
+        data-comp0="menubar"
         {...props}
         ref={composeRefs(ref, menubarRef)}
         role={props.role ?? "menubar"}

@@ -1,21 +1,23 @@
-import { Fragment, type ComponentProps, type PointerEvent } from "react";
+import { Fragment, type PointerEvent, type ElementType } from "react";
 import { composeRefs } from "@comp0/core";
 import { useDisclosureTrigger } from "../internal/disclosure-trigger.js";
-import { type AsProp, partElement } from "../internal/polymorphic.js";
+import { type ButtonPartProps } from "../internal/button-part.js";
+import { partElement } from "../internal/polymorphic.js";
 import {
   useNavigationMenuContext,
   useNavigationMenuItemContext,
 } from "./navigation-menu-shared.js";
 
-export type NavigationMenuTriggerProps = ComponentProps<"button"> & AsProp;
+export type NavigationMenuTriggerProps<TElement extends ElementType = "button"> =
+  ButtonPartProps<TElement>;
 
-export function NavigationMenuTrigger({
+export function NavigationMenuTrigger<TElement extends ElementType = "button">({
   as,
   onPointerEnter,
   onPointerLeave,
   ref,
   ...props
-}: NavigationMenuTriggerProps) {
+}: NavigationMenuTriggerProps<TElement>) {
   const menu = useNavigationMenuContext("NavigationMenuTrigger");
   const item = useNavigationMenuItemContext("NavigationMenuTrigger");
   const { open } = item;
@@ -52,7 +54,11 @@ export function NavigationMenuTrigger({
       ref={triggerRef}
       // Focus must reach non-native triggers or keyboard users cannot toggle
       // the panel. Fragment triggers keep their own element's focusability.
-      tabIndex={isNativeButton || as === Fragment ? props.tabIndex : (props.tabIndex ?? 0)}
+      tabIndex={
+        isNativeButton || (as as ElementType | undefined) === Fragment
+          ? props.tabIndex
+          : (props.tabIndex ?? 0)
+      }
       {...trigger}
       onPointerEnter={(event: PointerEvent<HTMLButtonElement>) => {
         onPointerEnter?.(event);

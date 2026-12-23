@@ -83,6 +83,7 @@ const RadioControl = memo(function RadioControl({
   const Part = partElement(as, "label");
   return (
     <Part
+      data-comp0="radio"
       {...mergeProps(props, hoverProps)}
       data-checked={dataAttr(checked)}
       data-disabled={dataAttr(disabled)}

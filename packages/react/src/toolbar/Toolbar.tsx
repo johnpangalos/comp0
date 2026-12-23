@@ -29,6 +29,7 @@ export function Toolbar({
   const Part = partElement(as, "div");
   return (
     <Part
+      data-comp0="toolbar"
       {...props}
       ref={composedRef}
       role="toolbar"

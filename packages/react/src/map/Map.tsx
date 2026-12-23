@@ -5,35 +5,39 @@ import { type RootProps, rootElement } from "../internal/polymorphic.js";
 import { type MapBounds, type MapView, mapBounds, mapView, sameView } from "./map-model.js";
 import { MapContext } from "./map-shared.js";
 
-export type MapProps = RootProps<{
+export type MapProps<T extends string = string> = RootProps<{
   children?: ReactNode;
   /** Geographic extent of the layer, in degrees. */
   bounds?: MapBounds | undefined;
-  value?: string | null | undefined;
-  defaultValue?: string | null | undefined;
-  onChange?: ((value: string | null) => void) | undefined;
+  value?: T | "" | undefined;
+  defaultValue?: NoInfer<T> | "" | undefined;
+  onChange?: ((value: T | "") => void) | undefined;
   view?: MapView | undefined;
   /** The initial view and the destination of Home and reset. */
   defaultView?: MapView | undefined;
   onViewChange?: ((view: MapView) => void) | undefined;
 }>;
 
-export function Map({
+export function Map<T extends string = string>({
   as,
   children,
   bounds: extent,
   value,
-  defaultValue = null,
+  defaultValue = "",
   onChange,
   view: controlledView,
   defaultView,
   onViewChange,
   ...props
-}: MapProps) {
+}: MapProps<T>) {
   const warn = useWarnOnce();
   const bounds = mapBounds(warn, extent);
   const home = mapView(warn, bounds, defaultView);
-  const [selected, select] = useControllableState({ value, defaultValue, onChange });
+  const [selected, select] = useControllableState<string>({
+    value,
+    defaultValue,
+    onChange: onChange as ((value: string) => void) | undefined,
+  });
   const [current, setView] = useControllableState({
     value: controlledView,
     defaultValue: home,

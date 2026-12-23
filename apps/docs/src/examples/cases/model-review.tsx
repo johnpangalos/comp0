@@ -41,7 +41,7 @@ export function Example() {
   const add = useRef<HTMLButtonElement>(null);
   const [view, setView] = useState(home);
   const [comments, setComments] = useState(notes);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState("");
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState<Anchor>();
   const [message, setMessage] = useState("");
@@ -56,7 +56,7 @@ export function Example() {
   const orbit = useOrbit(
     view,
     (next) => {
-      setSelected(null);
+      setSelected("");
       setView(next);
     },
     !!draft,
@@ -114,7 +114,7 @@ export function Example() {
               cancel();
               return;
             }
-            setSelected(null);
+            setSelected("");
             setAdding(true);
             setMessage("");
             surface.current?.focus();

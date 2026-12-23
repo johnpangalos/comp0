@@ -76,6 +76,11 @@ export default component({
       prop("value / defaultValue", "string", "Controlled or initial field value."),
       prop("onChange", "(value: string) => void", "Receives the next value."),
       prop("disabled / invalid / required", "boolean", "Field-wide states shared with every part."),
+      prop(
+        "validate",
+        '"native"',
+        "Shows the browser's own constraint messages in FieldError instead of its bubble; a failed submit marks the field invalid and fixing the value clears it.",
+      ),
     ]),
     p("TagPickerInput", "input", "Native text input for the option query.", true, false),
     p("ListBox", "region", "Available matching options.", true, false, [
@@ -85,6 +90,11 @@ export default component({
         "Controlled or initial selected option; the picker keeps none selected.",
       ),
       prop("orientation", '"vertical" | "horizontal"', "Arrow-key axis."),
+      prop(
+        "type",
+        '"single" | "multiple"',
+        "multiple keeps an array of values and toggles each option; arrows then only move focus.",
+      ),
     ]),
     p(
       "TagPickerOption",

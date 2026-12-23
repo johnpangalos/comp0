@@ -24,7 +24,7 @@ type ModalDialogOptions = {
  * Inside a busy region the native modal waits unless the user just asked for it:
  * `showModal()` always moves focus, so a dialog that opens on its own stays unshown
  * until the region settles, then opens and takes focus as usual.
- * Spread the returned `ref`, `onCancel` and `onClose` on the dialog element.
+ * Spread the returned `props` (`ref`, `onCancel` and `onClose`) on the dialog element.
  */
 export function useModalDialog({ onCancel, onClose, open, ref, setOpen }: ModalDialogOptions) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
@@ -85,7 +85,7 @@ export function useModalDialog({ onCancel, onClose, open, ref, setOpen }: ModalD
     if (!nativeCloseRef.current) closeDialog(element, restoreFocusRef.current);
   }, [open, busy]);
 
-  return {
+  const props = {
     ref: composedRef,
     onCancel(event: SyntheticEvent<HTMLDialogElement>) {
       // React bubbles a nested dialog's cancel through the tree; only this dialog's own counts.
@@ -113,6 +113,7 @@ export function useModalDialog({ onCancel, onClose, open, ref, setOpen }: ModalD
       restoreFocusRef.current?.focus();
     },
   };
+  return { dialogRef, props };
 }
 
 function closeDialog(element: HTMLDialogElement, restoreFocus: HTMLElement | null) {

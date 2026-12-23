@@ -1,12 +1,17 @@
-import { type ComponentProps } from "react";
+import { type ElementType } from "react";
 import { useComposedRefs } from "@comp0/core";
 import { useDisclosureTrigger } from "../internal/disclosure-trigger.js";
 import { useRequiredDialogContext } from "../internal/overlay/context.js";
-import { type AsProp, partElement } from "../internal/polymorphic.js";
+import { type ButtonPartProps } from "../internal/button-part.js";
+import { partElement } from "../internal/polymorphic.js";
 
-export type DialogTriggerProps = ComponentProps<"button"> & AsProp;
+export type DialogTriggerProps<TElement extends ElementType = "button"> = ButtonPartProps<TElement>;
 
-export function DialogTrigger({ as, ref, ...props }: DialogTriggerProps) {
+export function DialogTrigger<TElement extends ElementType = "button">({
+  as,
+  ref,
+  ...props
+}: DialogTriggerProps<TElement>) {
   const dialog = useRequiredDialogContext("DialogTrigger");
   const triggerRef = useComposedRefs(ref, dialog.setTriggerElement);
   const trigger = useDisclosureTrigger({

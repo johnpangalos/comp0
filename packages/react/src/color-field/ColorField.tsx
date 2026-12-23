@@ -1,6 +1,7 @@
-import { type ChangeEvent, type ComponentProps } from "react";
+import { type ChangeEvent, type ComponentProps, type FormEvent } from "react";
 import { dataAttr, mergeProps, useFocusRing, useHover } from "@comp0/core";
 import { describedBy, useFieldContext } from "../field/field-shared.js";
+import { useNativeValidation } from "../field/native-validation.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 
 export type ColorFieldProps = Omit<ComponentProps<"input">, "type" | "disabled" | "required"> &
@@ -23,9 +24,11 @@ export function ColorField({
   required: requiredProp,
   "aria-describedby": ariaDescribedBy,
   onChange,
+  onInvalid,
   ...props
 }: ColorFieldProps) {
   const field = useFieldContext();
+  const validation = useNativeValidation();
   const disabled = Boolean(disabledProp ?? field?.disabled);
   const required = Boolean(requiredProp ?? field?.required);
   const { focusProps, isFocused, isFocusVisible } = useFocusRing<HTMLInputElement>({ disabled });
@@ -53,9 +56,14 @@ export function ColorField({
       data-invalid={dataAttr(Boolean(invalid))}
       data-required={dataAttr(required)}
       data-value={typeof inputValue === "string" ? inputValue || undefined : undefined}
+      onInvalid={(event: FormEvent<HTMLInputElement>) => {
+        onInvalid?.(event);
+        validation.onInvalid(event);
+      }}
       onChange={(event: ChangeEvent<HTMLInputElement>) => {
         onChange?.(event);
         if (event.defaultPrevented) return;
+        validation.onEdit(event.currentTarget);
         field?.setValue?.(event.currentTarget.value);
       }}
     />

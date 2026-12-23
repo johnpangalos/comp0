@@ -215,7 +215,7 @@ export const scenarios: Scenario[] = [
       const trigger = region.getByRole("button", { name: "Open dialog" });
       await tabTo(context, trigger, ["Open dialog", phrases.button], "focus on the trigger");
       await expectSaid(context, "Enter", [phrases.dialog], "open");
-      await expect(page.getByRole("dialog", { name: "Example dialog" })).toBeVisible();
+      await expect(page.getByRole("dialog", { name: "Ready to publish?" })).toBeVisible();
       await expectSaid(context, "Escape", ["Open dialog", phrases.button], "close");
       await expect(trigger).toBeFocused();
     },

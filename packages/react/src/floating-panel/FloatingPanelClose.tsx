@@ -1,10 +1,16 @@
-import { type ComponentProps, type MouseEvent } from "react";
-import { type AsProp, partElement } from "../internal/polymorphic.js";
+import { type MouseEvent, type ElementType } from "react";
+import { type ButtonPartProps } from "../internal/button-part.js";
+import { partElement } from "../internal/polymorphic.js";
 import { useFloatingPanelContext } from "./floating-panel-shared.js";
 
-export type FloatingPanelCloseProps = ComponentProps<"button"> & AsProp;
+export type FloatingPanelCloseProps<TElement extends ElementType = "button"> =
+  ButtonPartProps<TElement>;
 
-export function FloatingPanelClose({ as, onClick, ...props }: FloatingPanelCloseProps) {
+export function FloatingPanelClose<TElement extends ElementType = "button">({
+  as,
+  onClick,
+  ...props
+}: FloatingPanelCloseProps<TElement>) {
   const panel = useFloatingPanelContext("FloatingPanelClose");
   const isNativeButton = as === undefined || as === "button";
   const Part = partElement(as, "button");

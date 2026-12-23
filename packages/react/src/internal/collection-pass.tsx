@@ -90,7 +90,7 @@ CollectionPassContext.displayName = "CollectionPassContext";
 const subscribeToNothing = () => () => {};
 
 /** True on the server and for a hydration render; false for every other render. */
-function useIsHydrating() {
+export function useIsHydrating() {
   return useSyncExternalStore(
     subscribeToNothing,
     () => false,
@@ -123,6 +123,53 @@ export function useCollectionPass(seed: CollectionSeed, children: ReactNode) {
       <div hidden>{withoutRefs(children)}</div>
     </CollectionPassContext>
   );
+}
+
+/**
+ * Item labels known before the items register, for a control that shows its selected item's text
+ * ahead of the list (Select, Combobox). The control renders the list's children through
+ * `useLabelPass` first; items record their label there with `useCollectedLabel`, and the part
+ * that shows it reads `labels.get(value)` during the same server or hydration render.
+ */
+export type LabelSeed = CollectionSeed & { labels: Map<string, string> };
+
+export function useLabelSeed(): LabelSeed {
+  const [seed] = useState(() => ({ ...createCollectionSeed(), labels: new Map<string, string>() }));
+  return seed;
+}
+
+/**
+ * Finds the element of type `list` in `children` and passes its items through a collection
+ * pass. Only the list renders twice, not the control's own parts, whose ids must stay unique. A
+ * list inside a consumer's component is not found, and its label shows once it mounts.
+ */
+export function useLabelPass(seed: LabelSeed, children: ReactNode, list: unknown, needed: boolean) {
+  let items: ReactNode;
+  const visit = (nodes: ReactNode) => {
+    Children.forEach(nodes, (child) => {
+      if (items !== undefined || !isValidElement<{ children?: ReactNode }>(child)) return;
+      if (child.type === list) items = child.props.children;
+      else visit(child.props.children);
+    });
+  };
+  const hydrating = useIsHydrating();
+  if (hydrating && needed) visit(children);
+  const pass = useCollectionPass(seed, items);
+  return items === undefined ? null : pass;
+}
+
+/** For an item rendered inside a collection pass: records its label in its own root's `seed`. */
+export function useCollectedLabel(seed: LabelSeed, key: string, label: string | undefined) {
+  const pass = use(CollectionPassContext);
+  // A render-time write under the same limits as `useCollectedItem`.
+  if (pass === seed && label && !seed.labels.has(key)) seed.labels.set(key, label);
+}
+
+/** The selected item's label during a server or hydration render, before items register. */
+export function useSeededLabel(seed: LabelSeed | undefined, key: string | undefined) {
+  const hydrating = useIsHydrating();
+  if (!hydrating || !seed || !key) return undefined;
+  return seed.labels.get(key);
 }
 
 /** Whether this render is inside a collection pass, where parts render no elements. */

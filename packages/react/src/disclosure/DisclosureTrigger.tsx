@@ -11,6 +11,7 @@ export function DisclosureTrigger({ as, ...props }: DisclosureTriggerProps) {
   const Part = partElement(as, "summary");
   return (
     <Part
+      data-comp0="disclosure-trigger"
       {...props}
       aria-expanded={disclosure.open}
       aria-controls={disclosure.panelId}

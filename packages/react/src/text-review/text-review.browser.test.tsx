@@ -267,7 +267,7 @@ it("moves just the selected range and leaves another review intact on unmount", 
     value,
     anchor: { start: index * 6, end: index * 6 + 5, exact: value, prefix: "", suffix: "" },
   }));
-  function review(value: string | null) {
+  function review(value: string) {
     return (
       <TextReview annotations={annotations} value={value}>
         <TextReviewPassage>Alpha Bravo</TextReviewPassage>
@@ -285,7 +285,7 @@ it("moves just the selected range and leaves another review intact on unmount", 
   expect(normal()).toEqual([otherAlpha, alpha]);
   expect(active()[1]).toBe(bravo);
   await expectNoAxeViolations(document.body, "two active text reviews");
-  first.rerender(review(null));
+  first.rerender(review(""));
   expect(active()).toEqual([otherBravo]);
   first.unmount();
   expect(normal()).toEqual([otherAlpha]);
@@ -298,7 +298,7 @@ it("prefers the active highlight, then the last overlapping annotation on a poin
   const onChange = vi.fn();
   const anchor = { start: 0, end: 5, exact: "Alpha", prefix: "", suffix: "" };
   const annotations = ["first", "second"].map((value) => ({ value, anchor }));
-  function passage(value: string | null) {
+  function passage(value: string) {
     return (
       <TextReview value={value} onChange={onChange} annotations={annotations}>
         <TextReviewPassage>
@@ -310,7 +310,7 @@ it("prefers the active highlight, then the last overlapping annotation on a poin
   const { rerender } = render(passage("first"));
   await userEvent.click(page.getByText("Alpha"));
   expect(onChange).not.toHaveBeenCalled();
-  rerender(passage(null));
+  rerender(passage(""));
   await userEvent.click(page.getByText("Alpha"));
   expect(onChange).toHaveBeenCalledExactlyOnceWith("second");
   await expectNoAxeViolations(document.body, "overlapping review annotations");

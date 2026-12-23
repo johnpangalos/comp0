@@ -31,6 +31,7 @@ export function CarouselAutoplayToggle({
   const Part = partElement(as, "button");
   return (
     <Part
+      data-comp0="carousel-autoplay-toggle"
       type={as === undefined || as === "button" ? "button" : undefined}
       {...props}
       aria-label={label}

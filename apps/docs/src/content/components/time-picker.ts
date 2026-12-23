@@ -47,10 +47,20 @@ export default component({
     p("PopoverContent", "content", "Floating surface for the suggested times.", true, false, [
       prop("placement", "PopoverPlacement", "Places the surface beside the trigger."),
       prop("offset", "number", "Pixel gap between the trigger and surface."),
+      prop(
+        "unmountOnClose",
+        "boolean",
+        "Mounts the children only while open, so each opening starts fresh; they stay until the exit animation ends.",
+      ),
     ]),
     p("ListBox", "region", "Selectable collection synchronized with the TimeField.", true, false, [
       prop("value", "string", "The selected HH:mm value, kept in sync with the TimeField."),
       prop("orientation", '"vertical" | "horizontal"', "Arrow-key axis."),
+      prop(
+        "type",
+        '"single" | "multiple"',
+        "multiple keeps an array of values and toggles each option; arrows then only move focus.",
+      ),
     ]),
     p("ListBoxOption", "item", "One localized label backed by an HH:mm value.", true, false, [
       prop("value", "string", "The HH:mm value this option selects."),

@@ -63,7 +63,7 @@ const controls = [
 
 export function Example() {
   const hint = useId();
-  const [value, setValue] = useState<string | null>("museum");
+  const [value, setValue] = useState("museum");
   const [view, setView] = useState(home);
   const selected = places.find((place) => place.id === value);
   return (

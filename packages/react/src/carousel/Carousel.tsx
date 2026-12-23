@@ -149,6 +149,7 @@ export function Carousel({
       <SlideContext value={{ slides, seed, renderOrder, index, value }}>
         {pass}
         <Part
+          data-comp0="carousel"
           {...props}
           role="group"
           aria-roledescription="carousel"

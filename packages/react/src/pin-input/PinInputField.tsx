@@ -65,6 +65,7 @@ export function PinInputField({
   const Part = partElement(as, "input");
   return (
     <Part
+      data-comp0="pin-input-field"
       {...props}
       ref={composedRef}
       form={context.form ?? props.form}

@@ -1,27 +1,27 @@
+import { containsText } from "../autocomplete/containsText.js";
 import { useValueStore } from "../internal/value-store.js";
 import { useCollectionBatch } from "../internal/collection-batch.js";
 import { useSelectionState } from "../internal/selection.js";
 import { useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { dataAttr, useCollection, useControllableState } from "@comp0/core";
-import { fieldFeedback, useFieldIds } from "../field/field-shared.js";
+import { useFieldFeedback, useFieldIds } from "../field/field-shared.js";
 import { FieldProvider } from "../field/FieldProvider.js";
 import { FormValue } from "../internal/form-value.js";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
 import { PopoverContext, usePopoverState } from "../internal/overlay/index.js";
+import { useLabelPass, useLabelSeed } from "../internal/collection-pass.js";
 import { useFormReset } from "../internal/form-control-state.js";
+import { ComboboxPopover } from "./ComboboxPopover.js";
 import { ComboboxContext, ComboboxOptionsContext } from "./combobox-shared.js";
 
-const defaultFilter = (textValue: string, inputValue: string) =>
-  textValue.toLocaleLowerCase().includes(inputValue.toLocaleLowerCase());
-
-export type ComboboxProps = RootProps<{
+export type ComboboxProps<T extends string = string> = RootProps<{
   /** Base for the generated input, listbox and field ids; also the wrapper id when `as` is set. */
   id?: string | undefined;
   /** The committed logical option value. */
-  value?: string | undefined;
-  defaultValue?: string | undefined;
+  value?: T | "" | undefined;
+  defaultValue?: NoInfer<T> | "" | undefined;
   /** Receives the committed logical option value rather than a native ChangeEvent. */
-  onChange?: ((value: string) => void) | undefined;
+  onChange?: ((value: T | "") => void) | undefined;
   /** Controlled or initial open state of the results; Combobox owns its own popover. */
   open?: boolean | undefined;
   defaultOpen?: boolean | undefined;
@@ -43,7 +43,7 @@ export type ComboboxProps = RootProps<{
   children?: ReactNode | undefined;
 }>;
 
-export function Combobox({
+export function Combobox<T extends string = string>({
   value,
   defaultValue,
   onChange,
@@ -53,7 +53,7 @@ export function Combobox({
   inputValue: inputValueProp,
   defaultInputValue = "",
   onInputChange,
-  filter = defaultFilter,
+  filter = containsText,
   allowEmptyCollection = false,
   autoHighlight = false,
   disabled,
@@ -65,7 +65,7 @@ export function Combobox({
   id,
   children,
   ...props
-}: ComboboxProps) {
+}: ComboboxProps<T>) {
   const ids = useFieldIds(id);
   const popover = usePopoverState({
     open,
@@ -83,7 +83,7 @@ export function Combobox({
   const resolvedRequired = Boolean(required);
   const resolvedInvalid =
     props["aria-invalid"] === true || props["aria-invalid"] === "true" || Boolean(invalid);
-  const feedback = fieldFeedback(children, resolvedInvalid);
+  const feedback = useFieldFeedback(children, resolvedInvalid);
   const [inputValue, setInputValue, inputState] = useControllableState({
     value: inputValueProp,
     defaultValue: defaultInputValue,
@@ -94,10 +94,10 @@ export function Combobox({
     selection,
     change: setSelected,
     state: selectedState,
-  } = useSelectionState({
+  } = useSelectionState<string>({
     value,
     defaultValue: defaultValue ?? "",
-    onChange,
+    onChange: onChange as ((value: string) => void) | undefined,
   });
   useFormReset({
     controlRef: inputRef,
@@ -111,6 +111,10 @@ export function Combobox({
     state: selectedState,
     readValue: () => selected,
   });
+  const seed = useLabelSeed();
+  // The input renders before the options, so server HTML renders them once ahead of it to show
+  // the selected option's text instead of its value.
+  const pass = useLabelPass(seed, children, ComboboxPopover, selected !== "" && inputValue === "");
   const selectedText =
     useSyncExternalStore(
       collection.subscribe,
@@ -165,6 +169,7 @@ export function Combobox({
     setSelectedKey,
     query,
     isItemVisible,
+    seed,
   };
   const context = {
     ...optionContext,
@@ -205,6 +210,7 @@ export function Combobox({
                   value={selected || inputValue}
                   disabled={resolvedDisabled}
                 />
+                {pass}
                 {children}
               </>
             </Root>

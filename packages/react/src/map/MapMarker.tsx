@@ -49,7 +49,7 @@ export function MapMarker({
       }}
       onClick={(event) => {
         onClick?.(event);
-        if (!event.defaultPrevented) select(pressed ? null : value);
+        if (!event.defaultPrevented) select(pressed ? "" : value);
       }}
     />
   );

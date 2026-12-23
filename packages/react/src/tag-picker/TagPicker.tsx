@@ -34,20 +34,23 @@ function uniqueValues(values: string[], prop: "value" | "defaultValue") {
 }
 
 /** The picker's current state and actions, passed to function children. */
-export type TagPickerState = {
-  value: string[];
+export type TagPickerState<T extends string = string> = {
+  value: T[];
   inputValue: string;
-  add: (value: string) => void;
-  remove: (value: string) => void;
+  add: (value: T) => void;
+  remove: (value: T) => void;
 };
 
-export type TagPickerProps = Omit<ComponentProps<"div">, "children" | "defaultValue" | "onChange"> &
+export type TagPickerProps<T extends string = string> = Omit<
+  ComponentProps<"div">,
+  "children" | "defaultValue" | "onChange"
+> &
   AsProp & {
     /** Function children receive the picker state, so custom parts can add or remove values. */
-    children?: ReactNode | ((state: TagPickerState) => ReactNode) | undefined;
-    value?: string[] | undefined;
-    defaultValue?: string[] | undefined;
-    onChange?: ((value: string[]) => void) | undefined;
+    children?: ReactNode | ((state: TagPickerState<T>) => ReactNode) | undefined;
+    value?: T[] | undefined;
+    defaultValue?: NoInfer<T>[] | undefined;
+    onChange?: ((value: T[]) => void) | undefined;
     inputValue?: string | undefined;
     defaultInputValue?: string | undefined;
     onInputChange?: ((inputValue: string) => void) | undefined;
@@ -59,7 +62,7 @@ export type TagPickerProps = Omit<ComponentProps<"div">, "children" | "defaultVa
     disabled?: boolean | undefined;
   };
 
-export function TagPicker({
+export function TagPicker<T extends string = string>({
   as,
   children,
   value,
@@ -76,7 +79,7 @@ export function TagPicker({
   disabled,
   ref,
   ...props
-}: TagPickerProps) {
+}: TagPickerProps<T>) {
   const initialValue = defaultValue ?? [];
   const inputRef = useRef<HTMLInputElement>(null);
   // Only actions read labels. Keep names after unmount without copying all
@@ -95,10 +98,10 @@ export function TagPicker({
     change: setSelected,
     state: selectedState,
     selection,
-  } = useSelectionState({
+  } = useSelectionState<string[]>({
     value,
     defaultValue: initialValue,
-    onChange,
+    onChange: onChange as ((value: string[]) => void) | undefined,
   });
   // Share the duplicate check's index with every option, including controlled updates.
   const selected = uniqueValues(selectedValues, value === undefined ? "defaultValue" : "value");
@@ -191,7 +194,8 @@ export function TagPicker({
     add,
     remove,
   };
-  const content = typeof children === "function" ? children(state) : children;
+  const content =
+    typeof children === "function" ? children(state as unknown as TagPickerState<T>) : children;
 
   const Part = partElement(as, "div");
   return (

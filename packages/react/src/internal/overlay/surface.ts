@@ -24,6 +24,10 @@ import { placementSurfaceStyle, type PopoverPlacementProps } from "./placement.j
 export type PopoverSurfaceSource = {
   open: boolean;
   setOpen: (open: boolean) => void;
+  /** Id the anchor name comes from; needed for `placement`. */
+  triggerId?: string | undefined;
+  /** Default DOM id of the surface. */
+  contentId?: string | undefined;
 };
 
 /**
@@ -31,7 +35,7 @@ export type PopoverSurfaceSource = {
  * it, coordinates `auto` popovers that would otherwise close each other, and
  * restores a controlled surface the browser closed against the owner's wishes.
  * The owner defaults to the nearest popover context; pass `source` for surfaces
- * that have no popover context (ToastRegion).
+ * that have no popover context (ToastRegion, Tooltip, Preview).
  */
 function usePopoverSurface<TElement extends PopoverSurfaceElement>(
   popoverMode: "auto" | "manual" | undefined,
@@ -189,7 +193,7 @@ export function useOverlaySurface<TElement extends HTMLElement = HTMLElement>({
   } = usePopoverSurface<TElement & PopoverSurfaceElement>(popoverMode, source);
   const owner = source === undefined ? context : source;
   const composedRef = useComposedRefs(surfaceRef, ref);
-  const triggerId = context?.triggerId;
+  const triggerId = owner?.triggerId;
   const open = Boolean(owner?.open);
   const wasOpen = useRef(false);
   const busy = useBusy();
@@ -220,7 +224,7 @@ export function useOverlaySurface<TElement extends HTMLElement = HTMLElement>({
     surfaceRef,
     props: {
       ref: composedRef,
-      id: id ?? context?.contentId,
+      id: id ?? owner?.contentId,
       popover: popoverMode,
       hidden: hidden ?? !owner?.open,
       style: placementSurfaceStyle(placement, offset, triggerId, style),

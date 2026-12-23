@@ -18,6 +18,7 @@ export function TabPanel({ as, value, ...props }: TabPanelProps) {
   const Part = partElement(as, "div");
   return (
     <Part
+      data-comp0="tab-panel"
       {...props}
       id={panelId}
       role="tabpanel"

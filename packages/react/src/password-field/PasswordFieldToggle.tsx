@@ -37,6 +37,7 @@ export function PasswordFieldToggle({
   return (
     <>
       <Button
+        data-comp0="password-field-toggle"
         {...props}
         as={as}
         disabled={disabled}

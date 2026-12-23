@@ -5,5 +5,5 @@ export type TimelineTimeProps = ComponentProps<"time"> & AsProp;
 
 export function TimelineTime({ as, ...props }: TimelineTimeProps) {
   const Part = partElement(as, "time");
-  return <Part {...props} />;
+  return <Part data-comp0="timeline-time" {...props} />;
 }

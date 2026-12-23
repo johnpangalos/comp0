@@ -41,6 +41,7 @@ export function NumberFieldIncrement({
   const Part = partElement(as, "button");
   return (
     <Part
+      data-comp0="number-field-increment"
       {...props}
       type={isNativeButton ? "button" : undefined}
       tabIndex={props.tabIndex ?? -1}

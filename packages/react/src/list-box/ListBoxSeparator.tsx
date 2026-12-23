@@ -12,6 +12,7 @@ export function ListBoxSeparator({ as, ...props }: ListBoxSeparatorProps) {
   const Part = partElement(as, "div");
   return (
     <Part
+      data-comp0="list-box-separator"
       {...props}
       role={role}
       aria-orientation={

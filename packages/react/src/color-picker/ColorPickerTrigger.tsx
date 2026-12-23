@@ -1,16 +1,22 @@
-import { type ComponentProps } from "react";
+import { type ComponentProps, type ElementType } from "react";
 import { useComposedRefs } from "@comp0/core";
 import { describedBy, useFieldContext } from "../field/field-shared.js";
-import { type AsProp } from "../internal/polymorphic.js";
+import { type ButtonPartProps } from "../internal/button-part.js";
 import { Button } from "../button/Button.js";
 import { useDisclosureTrigger } from "../internal/disclosure-trigger.js";
 import { useColorPickerContext } from "./color-picker-shared.js";
 import { staticItemText } from "../internal/item-label.js";
 import { triggerAnchorStyle, usePopoverContext } from "../internal/overlay/index.js";
 
-export type ColorPickerTriggerProps = ComponentProps<"button"> & AsProp;
+export type ColorPickerTriggerProps<TElement extends ElementType = "button"> =
+  ButtonPartProps<TElement>;
 
-export function ColorPickerTrigger({ as, ref, style, ...props }: ColorPickerTriggerProps) {
+export function ColorPickerTrigger<TElement extends ElementType = "button">({
+  as,
+  ref,
+  style,
+  ...props
+}: ColorPickerTriggerProps<TElement>) {
   const picker = useColorPickerContext("ColorPickerTrigger");
   // ColorPicker provides the popover context together with its own, which the required read above guarantees.
   const popover = usePopoverContext()!;
@@ -41,8 +47,8 @@ export function ColorPickerTrigger({ as, ref, style, ...props }: ColorPickerTrig
   return (
     <Button
       data-comp0="color-picker-trigger"
-      {...props}
-      as={as}
+      {...(props as ComponentProps<"button">)}
+      as={as as "button" | undefined}
       ref={composedRef}
       style={triggerAnchorStyle(popover.triggerId, style)}
       aria-describedby={description || undefined}

@@ -214,7 +214,7 @@ it("commits controlled button selection before child layout effects and refreshe
   expect(first).not.toHaveBeenCalled();
 });
 
-it("updates only the selected review comments and respects an explicit null selection", async () => {
+it("updates only the selected review comments and respects an explicit empty selection", async () => {
   const renders = new Set<string>();
   const comments = items.map((value) => (
     <Profiler key={value} id={value} onRender={(id) => renders.add(id)}>
@@ -228,7 +228,7 @@ it("updates only the selected review comments and respects an explicit null sele
   await user.click(getByRole("button", { name: "second" }));
   expect(renders).toEqual(new Set(["first", "second"]));
   expect(getByRole("button", { pressed: true }).textContent).toBe("second");
-  rerender(<ImageReview value={null}>{comments}</ImageReview>);
+  rerender(<ImageReview value="">{comments}</ImageReview>);
   await user.click(getByRole("button", { name: "third" }));
   expect(queryByRole("button", { pressed: true })).toBeNull();
   rerender(<ImageReview value="third">{comments}</ImageReview>);

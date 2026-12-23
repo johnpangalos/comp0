@@ -1,5 +1,6 @@
 import { type Selection } from "../internal/selection.js";
 import { type Collection } from "@comp0/core";
+import { type LabelSeed } from "../internal/collection-pass.js";
 import { createRequiredContext } from "../internal/context.js";
 import { type PopoverContextValue } from "../internal/overlay/index.js";
 
@@ -12,6 +13,8 @@ type SelectOptionsValue = {
   collection: Collection;
   popover: PopoverContextValue;
   setSelectedKey: (key: string) => void;
+  /** Labels of the options as the server or a hydration render sees them. */
+  seed: LabelSeed;
 };
 
 export const [SelectOptionsContext, useSelectOptions] =

@@ -69,6 +69,7 @@ function CarouselSlidePart({ as, ref, ...props }: CarouselSlideProps) {
   const Part = partElement(as, "div");
   return (
     <Part
+      data-comp0="carousel-slide"
       {...props}
       ref={slideRef}
       role="group"

@@ -2,6 +2,7 @@ import { type Selection } from "../internal/selection.js";
 import { type ValueStore } from "../internal/value-store.js";
 import { type RefObject } from "react";
 import { type Collection } from "@comp0/core";
+import { type LabelSeed } from "../internal/collection-pass.js";
 import { createRequiredContext } from "../internal/context.js";
 import { type PopoverContextValue } from "../internal/overlay/index.js";
 
@@ -21,6 +22,8 @@ export type ComboboxOptionsContextValue = {
   /** Empty when allowEmptyCollection skips local filtering, keeping option renders flat while typing. */
   query: string;
   isItemVisible: (textValue: string) => boolean;
+  /** Labels of the options as the server or a hydration render sees them. */
+  seed: LabelSeed;
 };
 
 export const [ComboboxOptionsContext, useComboboxOptions] =

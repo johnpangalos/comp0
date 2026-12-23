@@ -38,6 +38,7 @@ export function ContextMenuTrigger({
   const Part = partElement(as, "div");
   return (
     <Part
+      data-comp0="context-menu-trigger"
       {...props}
       ref={setElement}
       id={props.id ?? menu.triggerId}

@@ -8,6 +8,7 @@ import {
   ListBoxOption,
   SearchField,
   SearchFieldInput,
+  containsText,
 } from "@comp0/react";
 
 const commands = [
@@ -17,10 +18,6 @@ const commands = [
   "Move to project",
   "Toggle sidebar",
 ];
-
-function contains(textValue: string, inputValue: string) {
-  return textValue.toLocaleLowerCase().includes(inputValue.trim().toLocaleLowerCase());
-}
 
 export function Example() {
   const [open, setOpen] = useState(false);
@@ -46,7 +43,7 @@ export function Example() {
           aria-label="Command palette"
           className="m-auto w-[min(26rem,calc(100vw-2rem))] translate-y-0 rounded-[min(1vw,12px)] bg-white p-2 text-zinc-900 opacity-100 shadow-2xl ring-1 ring-zinc-950/10 transition-[opacity,translate] duration-150 ease-out starting:translate-y-1 starting:opacity-0 motion-reduce:transition-none backdrop:bg-zinc-950/40 dark:bg-zinc-900 dark:text-zinc-50 dark:shadow-none dark:ring-white/10"
         >
-          <Autocomplete filter={contains} inputValue={query} onInputChange={setQuery}>
+          <Autocomplete filter={containsText} inputValue={query} onInputChange={setQuery}>
             <SearchField as="div" className="flex flex-col gap-2">
               <SearchFieldInput
                 aria-label="Search commands"

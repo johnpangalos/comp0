@@ -31,10 +31,10 @@ export default component({
       prop("as", "ElementType", "Optional wrapper element."),
       prop(
         "value / defaultValue",
-        "string | null",
-        "Selected or initially selected annotation identifier, or null for none.",
+        "string",
+        "Selected or initially selected annotation identifier, or an empty string for none.",
       ),
-      prop("onChange", "(value: string | null) => void", "Reports the selected identifier."),
+      prop("onChange", "(value: string) => void", "Reports the selected identifier."),
       prop("mode", '"point" | "region"', "Enables creation of the selected annotation kind."),
       prop(
         "onCreate",

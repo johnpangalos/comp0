@@ -8,7 +8,7 @@ export function PaginationEllipsis({ as, children = "…", ...props }: Paginatio
   usePaginationContext("PaginationEllipsis");
   const Part = partElement(as, "span");
   return (
-    <Part {...props} aria-hidden="true">
+    <Part data-comp0="pagination-ellipsis" {...props} aria-hidden="true">
       {children}
     </Part>
   );

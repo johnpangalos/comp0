@@ -111,7 +111,7 @@ export function Menu({
   return (
     <MenuRootContext value={context}>
       <PopoverContext value={popoverContext}>
-        <Root {...props} id={id} data-open={dataAttr(open)}>
+        <Root data-comp0="menu" {...props} id={id} data-open={dataAttr(open)}>
           {children}
         </Root>
       </PopoverContext>

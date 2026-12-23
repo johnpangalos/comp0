@@ -77,6 +77,11 @@ export default component({
           "ReactNode | (state: TourState) => ReactNode",
           "Static content or a render function receiving the step, position, and navigation actions.",
         ),
+        prop(
+          "unmountOnClose",
+          "boolean",
+          "Mounts the children only while open, so each opening starts fresh; they stay until the exit animation ends.",
+        ),
       ],
     ),
   ],

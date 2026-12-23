@@ -19,9 +19,18 @@ export default component({
   parts: [
     p("ListBox", "root", "Selectable list container.", true, false, [
       prop("aria-label", "string", "Names the list; nothing labels it automatically."),
-      prop("value / defaultValue", "string", "Controlled or initial selection."),
-      prop("onChange", "(value: string) => void", "Receives the next selection."),
+      prop(
+        "value / defaultValue",
+        "string | string[]",
+        'Controlled or initial selection; an array with type="multiple".',
+      ),
+      prop("onChange", "(value: string | string[]) => void", "Receives the next selection."),
       prop("orientation", '"vertical" | "horizontal"', "Arrow-key axis."),
+      prop(
+        "type",
+        '"single" | "multiple"',
+        "multiple keeps an array of values and toggles each option; arrows then only move focus.",
+      ),
     ]),
     p("ListBoxOptGroup", "root", "Optional labelled section.", true, true, [
       prop("aria-label", "string", "Names the group of options."),
@@ -42,6 +51,16 @@ export default component({
     { keys: ["ArrowUp"], action: "Moves to and selects the previous option." },
     { keys: ["Home"], action: "Moves to and selects the first option." },
     { keys: ["End"], action: "Moves to and selects the last option." },
+    {
+      keys: ["ArrowDown", "ArrowUp", "Home", "End"],
+      action: "Moves focus without changing the selection.",
+      scope: "with type multiple",
+    },
+    {
+      keys: ["Enter", "Space"],
+      action: "Adds or removes the focused option.",
+      scope: "with type multiple",
+    },
     { keys: ["Enter"], action: "Selects the focused option." },
     { keys: ["Space"], action: "Selects the focused option." },
   ],
@@ -59,6 +78,7 @@ export default component({
     "Give the list an aria-label when it has no visible heading.",
     "Keep the focused option visibly distinct from selected state.",
     "Do not put buttons or links inside an option.",
+    'With type="multiple" the list sets aria-multiselectable; show each option\'s state with more than color, such as a check mark.',
   ],
   related: ["menu", "select"],
 });

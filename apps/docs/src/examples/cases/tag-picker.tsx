@@ -8,21 +8,18 @@ import {
   TagPickerInput,
   TagPickerOption,
   TextField,
+  containsText,
 } from "@comp0/react";
 import { XMarkIcon } from "@heroicons/react/16/solid";
 
 const frameworks = ["React", "Vue", "Svelte", "Solid"];
-
-function contains(textValue: string, inputValue: string) {
-  return textValue.toLocaleLowerCase().includes(inputValue.trim().toLocaleLowerCase());
-}
 
 export function Example() {
   return (
     <TagPicker
       name="framework"
       defaultValue={["React"]}
-      filter={contains}
+      filter={containsText}
       className="grid w-full max-w-xs gap-3"
     >
       {({ remove, value }) => (

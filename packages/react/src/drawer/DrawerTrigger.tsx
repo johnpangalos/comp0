@@ -1,12 +1,17 @@
-import { type ComponentProps } from "react";
+import { type ElementType } from "react";
 import { useComposedRefs } from "@comp0/core";
 import { useDisclosureTrigger } from "../internal/disclosure-trigger.js";
-import { type AsProp, partElement } from "../internal/polymorphic.js";
+import { type ButtonPartProps } from "../internal/button-part.js";
+import { partElement } from "../internal/polymorphic.js";
 import { useDrawerContext } from "./drawer-shared.js";
 
-export type DrawerTriggerProps = ComponentProps<"button"> & AsProp;
+export type DrawerTriggerProps<TElement extends ElementType = "button"> = ButtonPartProps<TElement>;
 
-export function DrawerTrigger({ as, ref, ...props }: DrawerTriggerProps) {
+export function DrawerTrigger<TElement extends ElementType = "button">({
+  as,
+  ref,
+  ...props
+}: DrawerTriggerProps<TElement>) {
   const drawer = useDrawerContext("DrawerTrigger");
   const triggerRef = useComposedRefs(ref, drawer.setTriggerElement);
   const trigger = useDisclosureTrigger({

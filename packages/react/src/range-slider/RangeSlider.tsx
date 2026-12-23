@@ -114,6 +114,7 @@ export function RangeSlider({
       }}
     >
       <Part
+        data-comp0="range-slider"
         {...props}
         role="group"
         data-orientation={orientation}

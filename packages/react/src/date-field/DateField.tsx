@@ -1,6 +1,7 @@
-import { type ChangeEvent, type ComponentProps } from "react";
+import { type ChangeEvent, type ComponentProps, type FormEvent } from "react";
 import { dataAttr, mergeProps, useFocusRing, useHover } from "@comp0/core";
 import { describedBy, useFieldContext } from "../field/field-shared.js";
+import { useNativeValidation } from "../field/native-validation.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { useOptionalDatePickerContext } from "../internal/date-shared.js";
 
@@ -24,9 +25,11 @@ export function DateField({
   required: requiredProp,
   "aria-describedby": ariaDescribedBy,
   onChange,
+  onInvalid,
   ...props
 }: DateFieldProps) {
   const field = useFieldContext();
+  const validation = useNativeValidation();
   const picker = useOptionalDatePickerContext();
   const disabled = Boolean(disabledProp ?? field?.disabled);
   const required = Boolean(requiredProp ?? field?.required);
@@ -57,9 +60,14 @@ export function DateField({
       data-invalid={dataAttr(Boolean(invalid))}
       data-required={dataAttr(required)}
       data-value={typeof inputValue === "string" ? inputValue || undefined : undefined}
+      onInvalid={(event: FormEvent<HTMLInputElement>) => {
+        onInvalid?.(event);
+        validation.onInvalid(event);
+      }}
       onChange={(event: ChangeEvent<HTMLInputElement>) => {
         onChange?.(event);
         if (event.defaultPrevented) return;
+        validation.onEdit(event.currentTarget);
         picker?.setValue(event.currentTarget.value);
         field?.setValue?.(event.currentTarget.value);
       }}

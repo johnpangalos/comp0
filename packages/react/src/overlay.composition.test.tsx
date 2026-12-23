@@ -62,7 +62,9 @@ describe("overlay composition", () => {
     const { container, user } = setup(
       <Dialog>
         <DialogTrigger>Open</DialogTrigger>
-        <DialogContent portal={false}>Settings</DialogContent>
+        <DialogContent aria-label="Settings" portal={false}>
+          Settings
+        </DialogContent>
       </Dialog>,
     );
     const trigger = container.querySelector("button")!;
@@ -96,7 +98,9 @@ describe("overlay composition", () => {
     const onOpenChange = vi.fn();
     const { container } = render(
       <Dialog open onOpenChange={onOpenChange}>
-        <DialogContent portal={false}>Settings</DialogContent>
+        <DialogContent aria-label="Settings" portal={false}>
+          Settings
+        </DialogContent>
       </Dialog>,
     );
     const content = container.querySelector("dialog")!;
@@ -114,7 +118,9 @@ describe("overlay composition", () => {
     const onOpenChange = vi.fn();
     const { container } = render(
       <Dialog open onOpenChange={onOpenChange}>
-        <DialogContent portal={false}>Settings</DialogContent>
+        <DialogContent aria-label="Settings" portal={false}>
+          Settings
+        </DialogContent>
       </Dialog>,
     );
     const content = container.querySelector("dialog")!;
@@ -141,7 +147,9 @@ describe("overlay composition", () => {
       return (
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger>Open</DialogTrigger>
-          <DialogContent portal={false}>Settings</DialogContent>
+          <DialogContent aria-label="Settings" portal={false}>
+            Settings
+          </DialogContent>
         </Dialog>
       );
     }
@@ -169,7 +177,9 @@ describe("overlay composition", () => {
       return (
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger>Open</DialogTrigger>
-          <DialogContent portal={false}>Settings</DialogContent>
+          <DialogContent aria-label="Settings" portal={false}>
+            Settings
+          </DialogContent>
         </Dialog>
       );
     }

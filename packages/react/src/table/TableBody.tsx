@@ -5,5 +5,5 @@ export type TableBodyProps = ComponentProps<"tbody"> & AsProp;
 
 export function TableBody({ as, ...props }: TableBodyProps) {
   const Part = partElement(as, "tbody");
-  return <Part {...props} />;
+  return <Part data-comp0="table-body" {...props} />;
 }

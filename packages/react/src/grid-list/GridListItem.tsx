@@ -20,7 +20,7 @@ import { useHydrationRepair } from "../internal/hydration-repair.js";
 import { focusableWithin } from "../internal/focusable.js";
 import { resolveItemLabel } from "../internal/item-label.js";
 import { useIsTabStop } from "../internal/tab-stop.js";
-import { useStoreSelector } from "../internal/value-store.js";
+import { useIsItemSelected } from "../internal/multiple-selection.js";
 import { useRowPreview } from "./grid-list-drag.js";
 import {
   GridListItemContext,
@@ -72,7 +72,7 @@ function GridListItemPart({
     moving: dragging,
     reorderable,
   };
-  const selected = useStoreSelector(gridList.selection, (item) => item.value === value);
+  const selected = useIsItemSelected(gridList.selection, gridList.selectedValues, value);
   useRenderOrderSeed(gridList.seed, value, resolvedDisabled);
   const isTabStop = useIsTabStop(gridList.tabStops, value, gridList.selection);
   const rowRef = useRef<HTMLElement | null>(null);

@@ -7,6 +7,7 @@ import {
 import { dataAttr, useCollectionNavigation, useComposedRefs } from "@comp0/core";
 import { describedBy, useFieldContext } from "../field/field-shared.js";
 import { isComposingKey } from "../internal/ime.js";
+import { useSeededLabel } from "../internal/collection-pass.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { triggerAnchorStyle } from "../internal/overlay/index.js";
 import { useComboboxContext } from "./combobox-shared.js";
@@ -28,6 +29,11 @@ export function ComboboxInput({
     combobox.activeKey.get,
     combobox.activeKey.get,
   );
+  const seeded = useSeededLabel(
+    combobox.seed,
+    combobox.inputValue ? undefined : combobox.selectedKey,
+  );
+  const displayValue = seeded ?? combobox.displayValue;
   const field = useFieldContext();
   const navigate = useCollectionNavigation();
   const composedRef = useComposedRefs(ref, popover.setTriggerElement, combobox.inputRef);
@@ -49,12 +55,16 @@ export function ComboboxInput({
   const Part = partElement(as, "input");
   return (
     <Part
+      data-comp0="combobox-input"
+      // With options inside a Suspense boundary the server can know the selected label before the
+      // client does; the option registers right after and the input shows it again.
+      suppressHydrationWarning
       {...props}
       ref={composedRef}
       id={props.id ?? combobox.inputId}
       role={props.role ?? "combobox"}
       style={triggerAnchorStyle(combobox.inputId, style)}
-      value={combobox.displayValue}
+      value={displayValue}
       form={props.form ?? combobox.form}
       disabled={disabled}
       required={required}
@@ -69,7 +79,7 @@ export function ComboboxInput({
       data-invalid={dataAttr(invalid)}
       data-open={dataAttr(popover.open)}
       data-required={dataAttr(required)}
-      data-value={combobox.displayValue || undefined}
+      data-value={displayValue || undefined}
       onChange={(event: ChangeEvent<HTMLInputElement>) => {
         onChange?.(event);
         if (event.defaultPrevented) return;

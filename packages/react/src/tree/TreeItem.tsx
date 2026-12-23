@@ -143,6 +143,7 @@ function TreeItemPart({
   return (
     <TreeItemContext value={itemContext}>
       <Part
+        data-comp0="tree-item"
         {...props}
         ref={itemRef}
         id={id}

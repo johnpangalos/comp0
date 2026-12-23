@@ -7,5 +7,5 @@ export type PaginationListProps = ComponentProps<"ul"> & AsProp;
 export function PaginationList({ as, ...props }: PaginationListProps) {
   usePaginationContext("PaginationList");
   const Part = partElement(as, "ul");
-  return <Part {...props} />;
+  return <Part data-comp0="pagination-list" {...props} />;
 }

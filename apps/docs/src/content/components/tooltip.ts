@@ -36,7 +36,7 @@ export default component({
       prop(
         "as",
         "ElementType | Fragment",
-        "Fragment merges the trigger onto your own element child.",
+        "Fragment merges the trigger onto your own element child, which may be another trigger such as MenuTrigger.",
       ),
     ]),
     p("TooltipContent", "content", "Short descriptive text.", true, false, [

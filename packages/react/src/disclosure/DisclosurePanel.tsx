@@ -9,5 +9,12 @@ export function DisclosurePanel({ as, id, ...props }: DisclosurePanelProps) {
   const disclosure = useDisclosureContext("DisclosurePanel");
 
   const Part = partElement(as, "div");
-  return <Part {...props} id={id ?? disclosure.panelId} data-open={dataAttr(disclosure.open)} />;
+  return (
+    <Part
+      data-comp0="disclosure-panel"
+      {...props}
+      id={id ?? disclosure.panelId}
+      data-open={dataAttr(disclosure.open)}
+    />
+  );
 }

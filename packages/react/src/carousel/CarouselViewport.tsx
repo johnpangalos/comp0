@@ -22,6 +22,7 @@ export function CarouselViewport({ as, style, children, ...props }: CarouselView
   const Part = partElement(as, "div");
   return (
     <Part
+      data-comp0="carousel-viewport"
       {...props}
       aria-live={live}
       style={{ ...style, "--comp0-carousel-index": `${carousel.value}` } as CSSProperties}

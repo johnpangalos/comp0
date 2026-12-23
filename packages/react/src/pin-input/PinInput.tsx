@@ -149,7 +149,12 @@ export function PinInput({
         focusField,
       }}
     >
-      <Part {...props} role="group" data-disabled={dataAttr(resolvedDisabled)}>
+      <Part
+        data-comp0="pin-input"
+        {...props}
+        role="group"
+        data-disabled={dataAttr(resolvedDisabled)}
+      >
         <>
           {children}
           <FormValue name={name} form={form} value={submitted} disabled={resolvedDisabled} />

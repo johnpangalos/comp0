@@ -27,7 +27,8 @@ export function PreviewTrigger({
       data-comp0="preview-trigger"
       {...props}
       ref={triggerRef}
-      id={props.id ?? preview.triggerId}
+      // A Fragment trigger may be another surface's trigger, whose id its content refers to.
+      id={props.id ?? (as === Fragment ? undefined : preview.triggerId)}
       // Focus must reach non-native triggers or the preview never opens for
       // keyboard users. Fragment triggers keep their own element's focusability.
       tabIndex={isNativeAnchor || as === Fragment ? props.tabIndex : (props.tabIndex ?? 0)}

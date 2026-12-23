@@ -11,14 +11,21 @@ export default component({
   steps: {
     main: "Start Drawer with DrawerTrigger and pick the side the panel anchors to.",
     supporting:
-      "Put a labelled DrawerContent after the trigger and anchor its styles with the data-side attribute.",
+      "Put DrawerContent with a DrawerTitle after the trigger and anchor its styles with the data-side attribute.",
     behavior:
-      "Keep an explicit close action inside; dragging the panel toward its edge or pressing Escape also dismisses it.",
-    code: '<Drawer side="right">\n  <DrawerTrigger>Open settings</DrawerTrigger>\n  <DrawerContent aria-labelledby="settings-title">\n    <h2 id="settings-title">Settings</h2>\n  </DrawerContent>\n</Drawer>;',
+      "Keep a DrawerClose inside; dragging the panel toward its edge or pressing Escape also dismisses it.",
+    code: '<Drawer side="right">\n  <DrawerTrigger>Open settings</DrawerTrigger>\n  <DrawerContent>\n    <DrawerTitle>Settings</DrawerTitle>\n    <DrawerDescription>Changes save as you make them.</DrawerDescription>\n    <DrawerClose>Done</DrawerClose>\n  </DrawerContent>\n</Drawer>;',
   },
-  imports: ["Drawer", "DrawerContent", "DrawerTrigger"],
+  imports: [
+    "Drawer",
+    "DrawerClose",
+    "DrawerContent",
+    "DrawerDescription",
+    "DrawerTitle",
+    "DrawerTrigger",
+  ],
   snippet:
-    '<Drawer side="right">\n  <DrawerTrigger>Open settings</DrawerTrigger>\n  <DrawerContent aria-labelledby="settings-title">\n    <h2 id="settings-title">Settings</h2>\n  </DrawerContent>\n</Drawer>;',
+    '<Drawer side="right">\n  <DrawerTrigger>Open settings</DrawerTrigger>\n  <DrawerContent>\n    <DrawerTitle>Settings</DrawerTitle>\n    <DrawerDescription>Changes save as you make them.</DrawerDescription>\n    <DrawerClose>Done</DrawerClose>\n  </DrawerContent>\n</Drawer>;',
   parts: [
     p(
       "Drawer",
@@ -65,12 +72,70 @@ export default component({
           "ElementType | Fragment",
           "Element or component rendered in place of the default; Fragment merges the part onto your own element child.",
         ),
-        prop("aria-labelledby", "string", "Points to the drawer's visible heading."),
+        prop(
+          "aria-labelledby",
+          "string",
+          "Id of a heading outside DrawerContent; DrawerTitle needs no wiring.",
+        ),
         prop("portal", "boolean", "Renders into document.body; on by default."),
         prop(
           "closedby",
           '"any" | "closerequest" | "none"',
           "Native dismissal policy; any adds light dismiss where supported.",
+        ),
+        prop(
+          "unmountOnClose",
+          "boolean",
+          "Mounts the children only while open, so each opening starts fresh; they stay until the exit animation ends.",
+        ),
+      ],
+    ),
+    p(
+      "DrawerTitle",
+      "label",
+      "Heading that names the drawer; put it anywhere inside, also in your own component.",
+      true,
+      true,
+      [
+        prop(
+          "as",
+          "ElementType | Fragment",
+          "Another heading level or element in place of the h2; Fragment merges the part onto your own element child.",
+        ),
+        prop("id", "string", "Your own id for the heading; one is generated otherwise."),
+      ],
+    ),
+    p(
+      "DrawerDescription",
+      "feedback",
+      "Text that describes the drawer to assistive technology.",
+      true,
+      true,
+      [
+        prop(
+          "as",
+          "ElementType | Fragment",
+          "Element or component rendered in place of the default; Fragment merges the part onto your own element child.",
+        ),
+        prop("id", "string", "Your own id for the text; one is generated otherwise."),
+      ],
+    ),
+    p(
+      "DrawerClose",
+      "trigger",
+      "Button that closes the drawer, without a form or open state of your own.",
+      true,
+      true,
+      [
+        prop(
+          "as",
+          "ElementType | Fragment",
+          "Element or component rendered in place of the default; Fragment merges the part onto your own element child.",
+        ),
+        prop(
+          "onClick",
+          "(event) => void",
+          "Runs first; call event.preventDefault() to keep the drawer open.",
         ),
       ],
     ),
@@ -98,7 +163,7 @@ export default component({
   ],
   form: "Forms inside DrawerContent submit normally; method=dialog closes the drawer without navigation.",
   accessibility: [
-    "Connect DrawerContent to a visible heading with aria-labelledby.",
+    "Give the drawer a visible DrawerTitle; it names DrawerContent for you.",
     "The swipe gesture is purely additive; keep an explicit close action for keyboard and assistive users.",
     "Focus stays inside the modal panel while it is open and returns to the trigger on close.",
     "DrawerContent is a native dialog: contain scroll chaining on it and its backdrop, and lock the page with the same rule the Dialog page describes.",

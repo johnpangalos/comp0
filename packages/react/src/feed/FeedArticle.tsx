@@ -58,6 +58,7 @@ export function FeedArticle({ as, ref, ...props }: FeedArticleProps) {
   const Part = partElement(as, "article");
   return (
     <Part
+      data-comp0="feed-article"
       {...props}
       ref={articleRef}
       // In the tab sequence per the APG feed pattern, so keyboard users can

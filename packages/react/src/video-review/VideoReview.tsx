@@ -24,28 +24,28 @@ const mediaEvents = [
 ] as const;
 const firstFrame: VideoReviewAnnotation = { kind: "frame", time: 0 };
 
-export type VideoReviewProps = RootProps<{
+export type VideoReviewProps<T extends string = string> = RootProps<{
   children?: ReactNode | undefined;
-  /** Selected or initially selected annotation value, or null for none. */
-  value?: string | null | undefined;
-  defaultValue?: string | null | undefined;
-  onChange?: ((value: string | null) => void) | undefined;
+  /** Selected or initially selected annotation value, or "" for none. */
+  value?: T | "" | undefined;
+  defaultValue?: NoInfer<T> | "" | undefined;
+  onChange?: ((value: T | "") => void) | undefined;
   /** Captured frame or segment, for a host that also edits it with its own control. */
   draft?: VideoReviewAnnotation | undefined;
   /** Reports the captured frame or segment so the host can collect a comment and save it. */
   onCreate?: ((annotation: VideoReviewAnnotation) => void) | undefined;
 }>;
 
-export function VideoReview({
+export function VideoReview<T extends string = string>({
   as,
   children,
   value,
-  defaultValue = null,
+  defaultValue = "",
   onChange,
   draft: draftProp,
   onCreate,
   ...props
-}: VideoReviewProps) {
+}: VideoReviewProps<T>) {
   const media = useRef<HTMLVideoElement | null>(null);
   // WebKit keeps reporting the previous currentTime until a seek finishes, so the
   // requested position stands in for it until the matching seeked event.
@@ -64,7 +64,11 @@ export function VideoReview({
     );
     draft = firstFrame;
   }
-  const { selection, change: setSelected } = useSelectionState({ value, defaultValue, onChange });
+  const { selection, change: setSelected } = useSelectionState<string>({
+    value,
+    defaultValue,
+    onChange: onChange as ((value: string) => void) | undefined,
+  });
 
   // The media element connects through a ref callback. Its identity stays stable so
   // updating playback state does not disconnect and reconnect the listeners.

@@ -95,6 +95,7 @@ function TagPart({
   const Part = partElement(as, "div");
   return (
     <Part
+      data-comp0="tag"
       {...props}
       ref={composedRef}
       id={id}

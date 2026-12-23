@@ -9,7 +9,12 @@ import {
 import { dataAttr, useComposedRefs, useControllableState } from "@comp0/core";
 import { Button } from "../button/Button.js";
 import { FieldProvider } from "../field/FieldProvider.js";
-import { describedBy, fieldFeedback, useFieldContext, useFieldIds } from "../field/field-shared.js";
+import {
+  describedBy,
+  useFieldContext,
+  useFieldFeedback,
+  useFieldIds,
+} from "../field/field-shared.js";
 import { createRequiredContext } from "./context.js";
 import { clampISODate, todayISODate } from "./date.js";
 import { useWarnOnce } from "./dev.js";
@@ -145,11 +150,10 @@ export function PeriodRoot({
       popover.requestClose();
     },
   };
+  const feedback = useFieldFeedback(children, invalid);
   const Root = rootElement(as);
   return (
-    <FieldProvider
-      value={{ ...ids, disabled, invalid, required, ...fieldFeedback(children, invalid) }}
-    >
+    <FieldProvider value={{ ...ids, disabled, invalid, required, ...feedback }}>
       <PopoverContext value={popover}>
         <PeriodContext value={context}>
           <Root

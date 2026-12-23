@@ -2,7 +2,11 @@ import { type ComponentProps, type ReactNode } from "react";
 import { dataAttr } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { useWarnOnce } from "../internal/dev.js";
-import { fieldFeedbackPart, useFieldContext } from "../field/field-shared.js";
+import {
+  fieldFeedbackPart,
+  useFieldContext,
+  useRegisteredFeedback,
+} from "../field/field-shared.js";
 
 export type CharacterCountState = {
   count: number;
@@ -21,6 +25,11 @@ export type CharacterCountProps = Omit<ComponentProps<"output">, "children"> &
 export function CharacterCount({ as, children, maxLength, ...props }: CharacterCountProps) {
   const warn = useWarnOnce();
   const field = useFieldContext();
+  useRegisteredFeedback(
+    field,
+    "character-count",
+    Number.isFinite(maxLength) && Boolean(field?.textControl) && field?.value !== undefined,
+  );
   if (!Number.isFinite(maxLength)) {
     warn(
       `CharacterCount:maxLength:${maxLength}`,

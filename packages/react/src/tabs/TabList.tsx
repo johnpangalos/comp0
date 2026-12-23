@@ -35,6 +35,7 @@ export function TabList({
     <>
       {pass}
       <Part
+        data-comp0="tab-list"
         {...props}
         ref={ref}
         role="tablist"

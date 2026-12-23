@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { dataAttr, useControllableState } from "@comp0/core";
-import { PopoverContext, TooltipContext, useEscapeDismiss } from "../internal/overlay/index.js";
+import { TooltipContext, useEscapeDismiss } from "../internal/overlay/index.js";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
 
 export type TooltipProps = RootProps<{
@@ -57,23 +57,12 @@ export function Tooltip({
   };
   useEffect(() => () => window.clearTimeout(closeTimer.current), []);
   useEscapeDismiss(open, triggerRef, setOpen);
-  // Tooltips compose with the popover system internally so TooltipContent
-  // can live in the top layer instead of expanding its container.
-  const popoverContext = {
-    ...context,
-    requestClose() {
-      context.setOpen(false);
-    },
-  };
-
   const Root = rootElement(as);
   return (
     <TooltipContext value={context}>
-      <PopoverContext value={popoverContext}>
-        <Root data-comp0="tooltip" {...props} id={id} data-open={dataAttr(open)}>
-          {children}
-        </Root>
-      </PopoverContext>
+      <Root data-comp0="tooltip" {...props} id={id} data-open={dataAttr(open)}>
+        {children}
+      </Root>
     </TooltipContext>
   );
 }

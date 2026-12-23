@@ -52,6 +52,11 @@ export default component({
           "string",
           "Localizes the polite status announced after the reveal state changes.",
         ),
+        prop(
+          "validate",
+          '"native"',
+          "Shows the browser's own constraint messages in FieldError instead of its bubble; a failed submit marks the field invalid and fixing the value clears it.",
+        ),
       ],
     ),
     p("Label", "label", "Native label linked to the password input.", true, false, [

@@ -247,7 +247,7 @@ test("AlertDialog describes the destructive consequence and returns focus", asyn
   const example = await visitExample(page, "alert-dialog");
   const opener = example.getByRole("button", { name: "Delete draft" });
   await opener.press("Enter");
-  const dialog = page.getByRole("alertdialog", { name: "Delete draft" });
+  const dialog = page.getByRole("alertdialog", { name: "Delete this draft?" });
   await expect(dialog).toHaveAccessibleDescription("This action cannot be undone.");
   await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
   await page.keyboard.press("Escape");

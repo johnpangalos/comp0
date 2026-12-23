@@ -41,7 +41,9 @@ describe("drawer composition", () => {
     const { container, user } = setup(
       <Drawer>
         <DrawerTrigger>Open settings</DrawerTrigger>
-        <DrawerContent portal={false}>Settings</DrawerContent>
+        <DrawerContent aria-label="Settings" portal={false}>
+          Settings
+        </DrawerContent>
       </Drawer>,
     );
     const trigger = container.querySelector("button")!;
@@ -68,7 +70,9 @@ describe("drawer composition", () => {
     const { container } = render(
       <Drawer side="left" defaultOpen>
         <DrawerTrigger>Open filters</DrawerTrigger>
-        <DrawerContent portal={false}>Filters</DrawerContent>
+        <DrawerContent aria-label="Settings" portal={false}>
+          Filters
+        </DrawerContent>
       </Drawer>,
     );
 
@@ -79,7 +83,9 @@ describe("drawer composition", () => {
     const onOpenChange = vi.fn();
     const { container } = render(
       <Drawer open onOpenChange={onOpenChange}>
-        <DrawerContent portal={false}>Settings</DrawerContent>
+        <DrawerContent aria-label="Settings" portal={false}>
+          Settings
+        </DrawerContent>
       </Drawer>,
     );
     const panel = container.querySelector("dialog")!;
@@ -98,7 +104,9 @@ describe("drawer composition", () => {
     const { container } = render(
       <Drawer defaultOpen>
         <DrawerTrigger>Open settings</DrawerTrigger>
-        <DrawerContent portal={false}>Settings</DrawerContent>
+        <DrawerContent aria-label="Settings" portal={false}>
+          Settings
+        </DrawerContent>
       </Drawer>,
     );
     const panel = container.querySelector("dialog")!;
@@ -122,7 +130,9 @@ describe("drawer composition", () => {
     const { container } = render(
       <Drawer defaultOpen>
         <DrawerTrigger>Open settings</DrawerTrigger>
-        <DrawerContent portal={false}>Settings</DrawerContent>
+        <DrawerContent aria-label="Settings" portal={false}>
+          Settings
+        </DrawerContent>
       </Drawer>,
     );
     const panel = container.querySelector("dialog")!;
@@ -143,7 +153,9 @@ describe("drawer composition", () => {
     const { container } = render(
       <Drawer defaultOpen>
         <DrawerTrigger>Open settings</DrawerTrigger>
-        <DrawerContent portal={false}>Settings</DrawerContent>
+        <DrawerContent aria-label="Settings" portal={false}>
+          Settings
+        </DrawerContent>
       </Drawer>,
     );
     const panel = container.querySelector("dialog")!;
@@ -160,7 +172,7 @@ describe("drawer composition", () => {
     const { container } = render(
       <Drawer defaultOpen>
         <DrawerTrigger>Open settings</DrawerTrigger>
-        <DrawerContent portal={false}>
+        <DrawerContent aria-label="Settings" portal={false}>
           <button type="button">Save</button>
         </DrawerContent>
       </Drawer>,
@@ -184,7 +196,7 @@ describe("drawer composition", () => {
     const frameWindow = frame.contentWindow as Window & typeof globalThis;
     const { container, unmount } = render(
       <Drawer defaultOpen>
-        <DrawerContent portal={false}>
+        <DrawerContent aria-label="Settings" portal={false}>
           <button type="button">Save</button>
         </DrawerContent>
       </Drawer>,

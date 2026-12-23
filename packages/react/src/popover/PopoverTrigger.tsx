@@ -1,12 +1,19 @@
-import { type ComponentProps } from "react";
+import { type ElementType } from "react";
 import { useComposedRefs } from "@comp0/core";
 import { useDisclosureTrigger } from "../internal/disclosure-trigger.js";
 import { triggerAnchorStyle, useRequiredPopoverContext } from "../internal/overlay/index.js";
-import { type AsProp, partElement } from "../internal/polymorphic.js";
+import { type ButtonPartProps } from "../internal/button-part.js";
+import { partElement } from "../internal/polymorphic.js";
 
-export type PopoverTriggerProps = ComponentProps<"button"> & AsProp;
+export type PopoverTriggerProps<TElement extends ElementType = "button"> =
+  ButtonPartProps<TElement>;
 
-export function PopoverTrigger({ as, ref, style, ...props }: PopoverTriggerProps) {
+export function PopoverTrigger<TElement extends ElementType = "button">({
+  as,
+  ref,
+  style,
+  ...props
+}: PopoverTriggerProps<TElement>) {
   const popover = useRequiredPopoverContext("PopoverTrigger");
   const triggerRef = useComposedRefs(ref, popover.setTriggerElement);
   const trigger = useDisclosureTrigger({

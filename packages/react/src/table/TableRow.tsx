@@ -16,6 +16,7 @@ export function TableRow({ as, selected, value, ref, ...props }: TableRowProps) 
   const Part = partElement(as, "tr");
   return (
     <Part
+      data-comp0="table-row"
       {...props}
       ref={composeRefs(ref, (element: HTMLTableRowElement | null) => {
         if (!rows || value === undefined) return;

@@ -5,21 +5,28 @@ import { useOrderedCollection } from "../internal/ordered-collection.js";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
 import { createStepsSeed, createStepsStatus, StepsContext } from "./steps-shared.js";
 
-export type StepsProps = RootProps<{
-  value?: string | undefined;
-  defaultValue?: string | undefined;
+export type StepsProps<T extends string = string> = RootProps<{
+  value?: T | undefined;
+  defaultValue?: NoInfer<T> | undefined;
   /** Receives the next step value rather than a DOM ChangeEvent. */
-  onChange?: ((value: string) => void) | undefined;
+  onChange?: ((value: T) => void) | undefined;
   children?: ReactNode | undefined;
 }>;
 
-export function Steps({ as, children, value, defaultValue, onChange, ...props }: StepsProps) {
+export function Steps<T extends string = string>({
+  as,
+  children,
+  value,
+  defaultValue,
+  onChange,
+  ...props
+}: StepsProps<T>) {
   const baseId = useId();
   const initialValue = defaultValue ?? "";
   const [, setCurrentValue, { controlled }] = useControllableState({
     value,
     defaultValue: initialValue,
-    onChange,
+    onChange: onChange as ((value: string) => void) | undefined,
   });
   const [seed] = useState(createStepsSeed);
   // The seed answers only server and hydration renders, so the store never needs to clear it.

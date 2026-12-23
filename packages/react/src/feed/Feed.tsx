@@ -45,6 +45,7 @@ export function Feed({ as, busy, total, onKeyDown, ...props }: FeedProps) {
   return (
     <FeedContext value={collection}>
       <Part
+        data-comp0="feed"
         {...props}
         role="feed"
         aria-busy={busy || undefined}

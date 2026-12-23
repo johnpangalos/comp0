@@ -60,6 +60,11 @@ export default component({
           "Field-wide states shared with every part.",
         ),
         prop("as", "ElementType", "Renders a wrapper element; there is no DOM without it."),
+        prop(
+          "validate",
+          '"native"',
+          "Shows the browser's own constraint messages in FieldError instead of its bubble; a failed submit marks the field invalid and fixing the value clears it.",
+        ),
       ],
     ),
     p("Label", "label", "Native label connected to the message input."),
@@ -90,6 +95,11 @@ export default component({
         "Unused here: choosing a suggestion inserts it instead of keeping it selected.",
       ),
       prop("orientation", '"vertical" | "horizontal"', "Arrow-key axis."),
+      prop(
+        "type",
+        '"single" | "multiple"',
+        "multiple keeps an array of values and toggles each option; arrows then only move focus.",
+      ),
     ]),
     p("ListBoxOption", "item", "One token completion.", true, false, [
       prop("value", "string", "Text inserted after the active trigger."),

@@ -1,9 +1,8 @@
-import { Button } from "@comp0/react";
-import { Toast, ToastClose, ToastProvider, ToastRegion, useToast } from "@comp0/react";
+import { Button, Toast, ToastClose, ToastProvider, ToastRegion, useToast } from "@comp0/react";
 import { XMarkIcon } from "@heroicons/react/16/solid";
 
 function Triggers() {
-  const { notify } = useToast();
+  const { notify, update } = useToast();
   return (
     <div className="flex flex-wrap gap-2">
       <Button
@@ -11,6 +10,15 @@ function Triggers() {
         onClick={() => notify("Saved")}
       >
         Save
+      </Button>
+      <Button
+        className="rounded-lg border border-zinc-950/10 px-3 py-2.5 text-sm text-zinc-800 sm:py-2 dark:border-white/10 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 font-medium shadow-xs"
+        onClick={() => {
+          const id = notify("Uploading photo", { timeout: null });
+          setTimeout(() => update(id, "Photo uploaded", { timeout: 6000 }), 1500);
+        }}
+      >
+        Upload
       </Button>
       <Button
         className="rounded-lg border border-red-950/10 px-3 py-2.5 text-sm text-red-700 sm:py-2 dark:border-red-200/10 dark:text-red-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 font-medium shadow-xs"

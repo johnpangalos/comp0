@@ -2,7 +2,7 @@ import { type ComponentProps } from "react";
 import { dataAttr } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { FieldProvider } from "./FieldProvider.js";
-import { describedBy, fieldFeedback, useFieldIds } from "./field-shared.js";
+import { describedBy, useFieldFeedback, useFieldIds } from "./field-shared.js";
 
 export type FieldsetProps = ComponentProps<"fieldset"> &
   AsProp & {
@@ -22,7 +22,7 @@ export function Fieldset({
   const ids = useFieldIds(id);
   const fieldDisabled = Boolean(disabled);
   const fieldInvalid = Boolean(invalid);
-  const feedback = fieldFeedback(children, fieldInvalid);
+  const feedback = useFieldFeedback(children, fieldInvalid);
   const fieldRequired = Boolean(required);
   const { controlId, descriptionId, errorId, labelId } = ids;
   const fieldContext = {
@@ -39,6 +39,7 @@ export function Fieldset({
   return (
     <FieldProvider value={fieldContext}>
       <Part
+        data-comp0="fieldset"
         {...props}
         id={id}
         disabled={fieldDisabled}

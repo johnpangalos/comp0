@@ -6,7 +6,7 @@ import { triggerAnchorStyle } from "../internal/overlay/index.js";
 import { partElement } from "../internal/polymorphic.js";
 import { writingDirection } from "../internal/writing-direction.js";
 import { useMenuListContext, useMenuRootContext } from "./menu-shared.js";
-import { type MenuTriggerProps } from "./MenuTrigger.js";
+import { type MenuTriggerPartProps } from "./MenuTrigger.js";
 
 /**
  * A MenuTrigger inside a parent menu's list: it registers with the parent
@@ -14,7 +14,7 @@ import { type MenuTriggerProps } from "./MenuTrigger.js";
  * inline-forward arrow. Rendered as a div by default (typed with the button
  * props the part accepts), so the disabled state is always aria-disabled.
  */
-export type SubmenuTriggerProps = MenuTriggerProps;
+export type SubmenuTriggerProps = MenuTriggerPartProps;
 
 export function SubmenuTrigger({
   as,
@@ -87,6 +87,7 @@ export function SubmenuTrigger({
   const Part = partElement(tag, "button");
   return (
     <Part
+      data-comp0="menu-trigger"
       {...props}
       ref={setElement}
       role="menuitem"

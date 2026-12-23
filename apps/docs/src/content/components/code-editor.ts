@@ -31,6 +31,11 @@ export default component({
       prop("disabled", "boolean", "Disables the editor."),
       prop("invalid", "boolean", "Marks the editor invalid."),
       prop("required", "boolean", "Requires a value when a form submits."),
+      prop(
+        "validate",
+        '"native"',
+        "Shows the browser's own constraint messages in FieldError instead of its bubble; a failed submit marks the field invalid and fixing the value clears it.",
+      ),
     ]),
     p("Label", "label", "Native label linked to the editor.", true, false, [
       prop("htmlFor", "string", "Auto-wired to the editor; set it only to override."),

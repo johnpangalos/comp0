@@ -42,6 +42,7 @@ export function SelectPopover({
   const Part = partElement(as, "div");
   return (
     <Part
+      data-comp0="select-popover"
       {...props}
       {...surface.props}
       role={props.role ?? "listbox"}

@@ -45,6 +45,7 @@ export function Slider({
   const Part = partElement(as, "input");
   return (
     <Part
+      data-comp0="slider"
       {...props}
       ref={composedRef}
       type="range"

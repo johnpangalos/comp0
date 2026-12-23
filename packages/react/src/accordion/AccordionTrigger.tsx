@@ -1,18 +1,22 @@
-import { type ComponentProps, type KeyboardEvent } from "react";
+import { type KeyboardEvent, type ElementType } from "react";
 import { composeRefs, useCollectionNavigation } from "@comp0/core";
 import { useDisclosureTrigger } from "../internal/disclosure-trigger.js";
-import { type AsProp, partElement } from "../internal/polymorphic.js";
+import { type ButtonPartProps } from "../internal/button-part.js";
+import { partElement } from "../internal/polymorphic.js";
 import { useAccordionContext, useAccordionItemContext } from "./accordion-shared.js";
 
-export type AccordionTriggerProps = Omit<ComponentProps<"button">, "id"> & AsProp;
+export type AccordionTriggerProps<TElement extends ElementType = "button"> = Omit<
+  ButtonPartProps<TElement>,
+  "id"
+>;
 
-export function AccordionTrigger({
+export function AccordionTrigger<TElement extends ElementType = "button">({
   as,
   disabled,
   onKeyDown,
   ref,
   ...props
-}: AccordionTriggerProps) {
+}: AccordionTriggerProps<TElement>) {
   const accordion = useAccordionContext("AccordionTrigger");
   const item = useAccordionItemContext("AccordionTrigger");
   const navigate = useCollectionNavigation();

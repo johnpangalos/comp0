@@ -45,3 +45,19 @@ export function useHydrationRepair(
     if (element.ownerDocument.activeElement === element) onFocused();
   });
 }
+
+/**
+ * The same repair for a part whose only child is a string that depends on the whole collection
+ * (the selected item's label): the server may have rendered it before the item was known. The
+ * part also passes `suppressHydrationWarning`, because React answers a text mismatch by throwing
+ * the server HTML away, and leaves the server's text in place when told not to.
+ */
+export function useHydratedText(ref: RefObject<Element | null>, text: unknown) {
+  const repaired = useRef(false);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (repaired.current || !element) return;
+    repaired.current = true;
+    if (typeof text === "string" && element.textContent !== text) element.textContent = text;
+  });
+}

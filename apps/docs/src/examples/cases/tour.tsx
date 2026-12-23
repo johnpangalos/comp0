@@ -1,5 +1,13 @@
 import { Fragment } from "react";
-import { Button, PopoverArrow, Tour, TourContent, TourTrigger } from "@comp0/react";
+import {
+  Button,
+  DialogDescription,
+  DialogTitle,
+  PopoverArrow,
+  Tour,
+  TourContent,
+  TourTrigger,
+} from "@comp0/react";
 
 const projectTour = [
   {
@@ -71,8 +79,12 @@ export function Example() {
               <p className="mb-1 text-xs font-medium text-teal-700 dark:text-teal-300">
                 Step {stepIndex + 1} of {stepCount}
               </p>
-              <h4 className="font-semibold text-zinc-900 dark:text-zinc-100">{step.title}</h4>
-              <p className="mt-1 text-zinc-600 dark:text-zinc-400">{step.description}</p>
+              <DialogTitle as="h4" className="font-semibold text-zinc-900 dark:text-zinc-100">
+                {step.title}
+              </DialogTitle>
+              <DialogDescription className="mt-1 text-zinc-600 dark:text-zinc-400">
+                {step.description}
+              </DialogDescription>
               <div className="mt-4 flex items-center justify-between gap-3">
                 <Button
                   onClick={close}

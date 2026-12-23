@@ -1,7 +1,14 @@
 import { useOptionalStoreSelector } from "../internal/value-store.js";
 import { useComposedRefs, dataAttr, mergeProps, useFocusRing, useHover } from "@comp0/core";
-import { useRef, type ChangeEvent, type ComponentProps, type KeyboardEvent } from "react";
+import {
+  useRef,
+  type ChangeEvent,
+  type ComponentProps,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
 import { describedBy, useFieldContext } from "../field/field-shared.js";
+import { useNativeValidation } from "../field/native-validation.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { useAutocompleteContext } from "../autocomplete/autocomplete-shared.js";
 import { useFormReset } from "../internal/form-control-state.js";
@@ -15,6 +22,7 @@ export function Input({
   required: requiredProp,
   "aria-describedby": ariaDescribedBy,
   onChange,
+  onInvalid,
   onKeyDown,
   ref,
   ...props
@@ -36,6 +44,7 @@ export function Input({
     mirroredValue = inputValue || undefined;
   }
   const invalid = props["aria-invalid"] ?? (field?.invalid || undefined);
+  const validation = useNativeValidation();
   useFormReset({
     controlRef: inputRef,
     form: props.form,
@@ -47,6 +56,7 @@ export function Input({
   const Part = partElement(as, "input");
   return (
     <Part
+      data-comp0="input"
       {...mergeProps(props, focusProps, hoverProps)}
       ref={composedRef}
       id={id ?? field?.controlId}
@@ -71,9 +81,14 @@ export function Input({
       onChange={(event: ChangeEvent<HTMLInputElement>) => {
         onChange?.(event);
         if (event.defaultPrevented) return;
+        validation.onEdit(event.currentTarget);
         field?.setValue?.(event.currentTarget.value);
         const nativeEvent = event.nativeEvent as InputEvent;
         autocomplete?.setInputValue(event.currentTarget.value, nativeEvent.inputType);
+      }}
+      onInvalid={(event: FormEvent<HTMLInputElement>) => {
+        onInvalid?.(event);
+        validation.onInvalid(event);
       }}
       onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
         onKeyDown?.(event);

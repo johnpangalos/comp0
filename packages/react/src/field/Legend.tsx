@@ -7,5 +7,5 @@ export type LegendProps = ComponentProps<"legend"> & AsProp;
 export function Legend({ as, id, ...props }: LegendProps) {
   const field = useFieldContext();
   const Part = partElement(as, "legend");
-  return <Part {...props} id={id ?? field?.labelId} />;
+  return <Part data-comp0="legend" {...props} id={id ?? field?.labelId} />;
 }

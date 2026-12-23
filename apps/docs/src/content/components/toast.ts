@@ -28,7 +28,7 @@ export default component({
     p(
       "useToast",
       "value",
-      "Hook returning notify and dismiss; throws outside ToastProvider.",
+      "Hook returning notify, update, and dismiss; throws outside ToastProvider.",
       false,
       false,
       [
@@ -36,6 +36,11 @@ export default component({
           "notify(content, options?)",
           '(content: ReactNode, options?: { kind?: "status" | "alert"; timeout?: number | null }) => string',
           "Queues a toast and returns its id; kind defaults to status, timeout to 6000 ms, and null keeps it until dismissed.",
+        ),
+        prop(
+          "update(id, content, options?)",
+          '(id: string, content: ReactNode, options?: { kind?: "status" | "alert"; timeout?: number | null }) => void',
+          "Changes a queued toast in place, such as Uploading to Uploaded. Options left out keep their value, a timeout starts again, and an id that is gone is ignored.",
         ),
         prop("dismiss(id)", "(id: string) => void", "Removes a queued toast by id."),
       ],
@@ -118,7 +123,7 @@ export default component({
   accessibility: [
     "Keep messages short and self-contained; role=status announces politely and role=alert interrupts, so reserve alert for urgent problems.",
     "Auto-dismiss timers pause while the region is hovered or contains focus, and sticky toasts (timeout null) stay for anything people must act on.",
-    "The toast renders its live-region role and content in the same commit, which browsers announce for items appended one at a time; keep updates as new toasts instead of mutating an existing one.",
+    "The toast renders its live-region role and content in the same commit, which browsers announce for items appended one at a time; use update only for the outcome of the same task, since its new content is announced in place of the old, and send unrelated news as a new toast.",
   ],
   related: ["tooltip", "popover"],
 });

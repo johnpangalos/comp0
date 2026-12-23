@@ -88,6 +88,7 @@ const CheckboxControl = memo(function CheckboxControl({
   const Part = partElement(as, "label");
   return (
     <Part
+      data-comp0="checkbox"
       {...mergeProps(props, hoverProps)}
       data-checked={dataAttr(checked)}
       data-disabled={dataAttr(disabled)}

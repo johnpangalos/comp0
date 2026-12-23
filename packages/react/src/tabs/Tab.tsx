@@ -56,6 +56,7 @@ function TabPart({ as, value, disabled, onClick, ref, ...props }: TabProps) {
   const Part = partElement(as, "button");
   return (
     <Part
+      data-comp0="tab"
       {...props}
       ref={tabRef}
       id={tabId}

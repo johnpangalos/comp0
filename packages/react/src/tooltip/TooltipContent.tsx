@@ -25,6 +25,7 @@ export function TooltipContent({
   // the trigger's hover and focus handlers own the open state.
   const surface = useOverlaySurface<HTMLDivElement>({
     popover: "manual",
+    source: tooltip,
     id: props.id,
     hidden,
     offset,

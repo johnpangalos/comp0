@@ -48,7 +48,11 @@ export function triggerAnchorStyle(
 ): CSSProperties | undefined {
   const anchorName = popoverAnchorName(triggerId);
   if (!anchorName) return style;
-  return { anchorName, ...style } as CSSProperties;
+  // One element can trigger several surfaces (a menu button with a tooltip), and each surface
+  // finds its trigger by its own name, so names add up instead of replacing each other.
+  const own = (style as { anchorName?: string } | undefined)?.anchorName;
+  if (!own || own === "none") return { ...style, anchorName } as CSSProperties;
+  return { ...style, anchorName: `${anchorName}, ${own}` } as CSSProperties;
 }
 
 export function placementSurfaceStyle(

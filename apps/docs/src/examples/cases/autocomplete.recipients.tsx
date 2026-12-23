@@ -7,6 +7,7 @@ import {
   ListBoxOption,
   SearchField,
   SearchFieldInput,
+  containsText,
 } from "@comp0/react";
 
 const contacts = [
@@ -14,10 +15,6 @@ const contacts = [
   { email: "diego@example.com", name: "Diego Santos" },
   { email: "mina@example.com", name: "Mina Park" },
 ];
-
-function contains(textValue: string, inputValue: string) {
-  return textValue.toLocaleLowerCase().includes(inputValue.trim().toLocaleLowerCase());
-}
 
 export function Example() {
   const [query, setQuery] = useState("");
@@ -29,7 +26,7 @@ export function Example() {
   }
 
   return (
-    <Autocomplete filter={contains} inputValue={query} onInputChange={setQuery}>
+    <Autocomplete filter={containsText} inputValue={query} onInputChange={setQuery}>
       <SearchField as="div" className="flex w-full max-w-xs flex-col gap-1.5">
         <Label className="text-sm font-medium text-zinc-900 dark:text-zinc-100">Recipients</Label>
         <div className="flex flex-wrap gap-1 rounded-lg border border-zinc-950/10 bg-white p-1.5 dark:border-white/10 dark:bg-zinc-900">

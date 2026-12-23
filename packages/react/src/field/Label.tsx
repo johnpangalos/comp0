@@ -7,5 +7,12 @@ export type LabelProps = ComponentProps<"label"> & AsProp;
 export function Label({ as, id, htmlFor, ...props }: LabelProps) {
   const field = useFieldContext();
   const Part = partElement(as, "label");
-  return <Part {...props} id={id ?? field?.labelId} htmlFor={htmlFor ?? field?.controlId} />;
+  return (
+    <Part
+      data-comp0="label"
+      {...props}
+      id={id ?? field?.labelId}
+      htmlFor={htmlFor ?? field?.controlId}
+    />
+  );
 }

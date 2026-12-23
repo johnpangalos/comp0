@@ -20,6 +20,7 @@ export function Messages({ as, busy, ...props }: MessagesProps) {
   return (
     <BusyContext value={resolvedBusy}>
       <Part
+        data-comp0="messages"
         {...props}
         role="log"
         aria-busy={Boolean(busy) || undefined}

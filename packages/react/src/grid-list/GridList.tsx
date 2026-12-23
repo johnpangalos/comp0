@@ -3,7 +3,10 @@ import { dataAttr, useComposedRefs } from "@comp0/core";
 import { useCollectionPass } from "../internal/collection-pass.js";
 import { useCollectionFocusRecovery } from "../internal/collection-focus-recovery.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
-import { useItemSelection } from "../internal/tab-stop.js";
+import {
+  type SelectionChange,
+  useSingleOrMultipleSelection,
+} from "../internal/multiple-selection.js";
 import { VisuallyHidden } from "../visually-hidden/VisuallyHidden.js";
 import { useGridListDrag } from "./grid-list-drag.js";
 import { groupDndContext, groupDropPreviewLabel } from "./grid-list-group-dnd.js";
@@ -16,26 +19,44 @@ import { useGridListKeyboard } from "./useGridListKeyboard.js";
 import { useGridListReorder } from "./useGridListReorder.js";
 import { useGridListRows } from "./useGridListRows.js";
 
-export type GridListProps = Omit<ComponentProps<"div">, "defaultValue" | "onChange"> &
+type SingleGridListProps<T extends string> = {
+  type?: "single" | undefined;
+  value?: T | undefined;
+  defaultValue?: NoInfer<T> | "" | undefined;
+  /** Receives the selected row value rather than a DOM ChangeEvent. */
+  onChange?: ((value: T) => void) | undefined;
+};
+
+type MultipleGridListProps<T extends string> = {
+  /** Lets every row be toggled on its own; the value is a list. */
+  type: "multiple";
+  value?: T[] | undefined;
+  defaultValue?: NoInfer<T>[] | undefined;
+  /** Receives the next list of selected row values. */
+  onChange?: ((value: T[]) => void) | undefined;
+};
+
+export type GridListProps<T extends string = string> = Omit<
+  ComponentProps<"div">,
+  "defaultValue" | "onChange"
+> &
   AsProp & {
     /** Column key when this list is inside GridListReorderGroup. */
     name?: string | undefined;
-    value?: string | undefined;
-    defaultValue?: string | undefined;
-    onChange?: ((value: string) => void) | undefined;
     /** Receives the full new order of row values; providing it makes rows draggable and movable with Alt+Arrow keys. */
     onReorder?: ((values: string[]) => void) | undefined;
     /** Vetoes a proposed order before it is offered: blocked drop positions show no drop preview and blocked keyboard moves are announced but not applied. */
     canReorder?: ((values: string[], moved: string) => boolean) | undefined;
-  };
+  } & (SingleGridListProps<T> | MultipleGridListProps<T>);
 
-export function GridList({
+export function GridList<T extends string = string>({
   as,
   name,
   value,
   defaultValue,
   canReorder,
   onChange,
+  type = "single",
   onDragLeave,
   onDragOver,
   onDrop,
@@ -46,7 +67,7 @@ export function GridList({
   children,
   ref,
   ...props
-}: GridListProps) {
+}: GridListProps<T>) {
   const reorderGroup = useOptionalGridListReorderGroupContext();
   if (reorderGroup && !name) {
     throw new Error("GridList inside GridListReorderGroup requires a name matching its value key.");
@@ -59,14 +80,20 @@ export function GridList({
       `GridList "${name}" cannot use onReorder or canReorder inside GridListReorderGroup because the group owns its complete order.`,
     );
   }
-  const [selection, setSelected] = useItemSelection({
+  const {
+    selection,
+    selectedValues,
+    select: setSelected,
+  } = useSingleOrMultipleSelection({
+    type,
     value,
-    defaultValue: defaultValue ?? "",
-    onChange,
+    defaultValue,
+    onChange: onChange as SelectionChange,
   });
   const { collection, context, seed, activateRow, focusRow, refocusAfterReorder } = useGridListRows(
     {
       selection,
+      selectedValues,
       select: setSelected,
       name,
       group: reorderGroup,
@@ -104,9 +131,11 @@ export function GridList({
       <GridListDndContext value={drag}>
         {pass}
         <Part
+          data-comp0="grid-list"
           {...props}
           ref={composedRef}
           role="grid"
+          aria-multiselectable={type === "multiple" || undefined}
           onFocus={(event) => {
             onFocus?.(event);
             recovery.onFocus(event);

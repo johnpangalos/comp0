@@ -61,6 +61,7 @@ export function MenuPopover({
   const Part = partElement(as, "div");
   return (
     <Part
+      data-comp0="menu-popover"
       {...props}
       {...surface.props}
       // The surface's context id is the list's id; the popover keeps only its own.

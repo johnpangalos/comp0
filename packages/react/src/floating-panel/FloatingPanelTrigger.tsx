@@ -1,13 +1,20 @@
-import { type ComponentProps } from "react";
+import { type ElementType } from "react";
 import { useComposedRefs } from "@comp0/core";
 import { useDisclosureTrigger } from "../internal/disclosure-trigger.js";
 import { triggerAnchorStyle } from "../internal/overlay/index.js";
-import { type AsProp, partElement } from "../internal/polymorphic.js";
+import { type ButtonPartProps } from "../internal/button-part.js";
+import { partElement } from "../internal/polymorphic.js";
 import { useFloatingPanelContext } from "./floating-panel-shared.js";
 
-export type FloatingPanelTriggerProps = ComponentProps<"button"> & AsProp;
+export type FloatingPanelTriggerProps<TElement extends ElementType = "button"> =
+  ButtonPartProps<TElement>;
 
-export function FloatingPanelTrigger({ as, ref, style, ...props }: FloatingPanelTriggerProps) {
+export function FloatingPanelTrigger<TElement extends ElementType = "button">({
+  as,
+  ref,
+  style,
+  ...props
+}: FloatingPanelTriggerProps<TElement>) {
   const panel = useFloatingPanelContext("FloatingPanelTrigger");
   const triggerRef = useComposedRefs(ref, panel.setTriggerElement);
   const trigger = useDisclosureTrigger({

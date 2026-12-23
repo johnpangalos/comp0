@@ -84,6 +84,7 @@ export function TreeGridRow({
   return (
     <TreeGridRowContext value={rowContext}>
       <Part
+        data-comp0="tree-grid-row"
         {...props}
         ref={composedRef}
         role="row"

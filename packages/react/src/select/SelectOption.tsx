@@ -8,19 +8,12 @@ import {
   type MouseEvent,
 } from "react";
 import { dataAttr, useComposedRefs } from "@comp0/core";
-import { resolveItemLabel } from "../internal/item-label.js";
+import { resolveItemLabel, staticItemText } from "../internal/item-label.js";
+import { useCollectedLabel, useIsCollectionPass } from "../internal/collection-pass.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { useSelectOptions } from "./select-shared.js";
 
-export type SelectOptionProps = ComponentProps<"div"> &
-  AsProp & {
-    value: string;
-    disabled?: boolean | undefined;
-    /** Overrides the text crawled from children for display and typeahead. */
-    textValue?: string | undefined;
-  };
-
-export function SelectOption({
+function SelectOptionPart({
   as,
   value,
   id: idProp,
@@ -72,6 +65,7 @@ export function SelectOption({
   const Part = partElement(as, "div");
   return (
     <Part
+      data-comp0="select-option"
       {...props}
       ref={composedRef}
       id={id}
@@ -97,4 +91,30 @@ export function SelectOption({
       {children}
     </Part>
   );
+}
+
+export type SelectOptionProps = ComponentProps<"div"> &
+  AsProp & {
+    value: string;
+    disabled?: boolean | undefined;
+    /** Overrides the text crawled from children for display and typeahead. */
+    textValue?: string | undefined;
+  };
+
+export function SelectOption(props: SelectOptionProps) {
+  // Inside a collection pass the option only records its label for the control's closed state.
+  if (useIsCollectionPass()) return <CollectedSelectOption {...props} />;
+  return <SelectOptionPart {...props} />;
+}
+
+function CollectedSelectOption({
+  value,
+  textValue,
+  children,
+  "aria-label": ariaLabel,
+}: SelectOptionProps) {
+  const { seed } = useSelectOptions("SelectOption");
+  const text = staticItemText(children).replace(/\s+/g, " ").trim();
+  useCollectedLabel(seed, value, textValue ?? (text || ariaLabel));
+  return null;
 }

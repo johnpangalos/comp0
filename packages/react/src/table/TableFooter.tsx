@@ -5,5 +5,5 @@ export type TableFooterProps = ComponentProps<"tfoot"> & AsProp;
 
 export function TableFooter({ as, ...props }: TableFooterProps) {
   const Part = partElement(as, "tfoot");
-  return <Part {...props} />;
+  return <Part data-comp0="table-footer" {...props} />;
 }

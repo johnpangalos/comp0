@@ -68,6 +68,14 @@ export const learnDocs: LearnDoc[] = [
         code: "<Popover>\n  <PopoverTrigger>More</PopoverTrigger>\n  <PopoverContent>Extra choices</PopoverContent>\n</Popover>;",
         language: "tsx",
       },
+      {
+        id: "wrap-parts",
+        title: "Wrap parts in your own components",
+        explanation:
+          "Parts find each other through their root, not by sitting right next to it. A DialogTitle, FieldError, or SelectOption can live inside a component you wrote and still connects. Two triggers can share one button too: give the outer one as={Fragment}.",
+        code: '<Tooltip>\n  <Menu>\n    <TooltipTrigger as={Fragment}>\n      <MenuTrigger aria-label="Actions">⋯</MenuTrigger>\n    </TooltipTrigger>\n    <MenuPopover>\n      <MenuList aria-label="Actions">...</MenuList>\n    </MenuPopover>\n  </Menu>\n  <TooltipContent>Actions</TooltipContent>\n</Tooltip>;',
+        language: "tsx",
+      },
     ],
   },
   {
@@ -141,8 +149,32 @@ export const learnDocs: LearnDoc[] = [
         id: "defaults",
         title: "Use a default for a starting value",
         explanation:
-          "Use defaultValue, defaultSelected, or defaultOpen when the component may remember its own state after the first render. This is simpler for a small form that does not need live app state. Do not pass both a controlled value and expect a default to keep changing it later.",
-        code: '<>\n  <Checkbox defaultSelected>Send me updates</Checkbox>\n  <Accordion defaultValue="shipping">...</Accordion>\n</>;',
+          "Use defaultValue, defaultChecked, or defaultOpen when the component may remember its own state after the first render. This is simpler for a small form that does not need live app state. Do not pass both a controlled value and expect a default to keep changing it later.",
+        code: '<>\n  <Checkbox defaultChecked>Send me updates</Checkbox>\n  <Accordion defaultValue="shipping">...</Accordion>\n</>;',
+        language: "tsx",
+      },
+      {
+        id: "typed-values",
+        title: "Keep the type of a selected value",
+        explanation:
+          'Selection roots such as Select, Tabs, and RadioGroup keep a union of values, so your state setter fits onChange without a cast. Nothing selected is always "". An Accordion, ToggleButtonGroup, or Combobox can end up empty, so its state includes "". ListBox, GridList, Accordion, and ToggleButtonGroup take type="multiple" for an array of values.',
+        code: 'const [plan, setPlan] = useState<"basic" | "pro">("basic");\n\n<RadioGroup value={plan} onChange={setPlan}>\n  ...\n</RadioGroup>;',
+        language: "tsx",
+      },
+      {
+        id: "native-validation",
+        title: "Let the browser check a field",
+        explanation:
+          'Attributes such as required and type="email" already describe the rules. Add validate="native" to the field and an empty FieldError shows the browser\'s own message, in the reader\'s language, after a failed submit. It clears once the value is right.',
+        code: '<TextField required validate="native">\n  <Label>Email</Label>\n  <Input name="email" type="email" />\n  <FieldError />\n</TextField>;',
+        language: "tsx",
+      },
+      {
+        id: "own-controls",
+        title: "Connect a control of your own",
+        explanation:
+          "useField links any control to the label, description, and error around it. Spread controlProps on the control and use value and setValue when the field owns the value.",
+        code: 'function Rating() {\n  const { controlProps, setValue, value } = useField();\n  return <StarRating {...controlProps} value={value} onChange={setValue} />;\n}\n\n<TextField defaultValue="3">\n  <Label>Rating</Label>\n  <Rating />\n  <Description>Five is best.</Description>\n</TextField>;',
         language: "tsx",
       },
     ],

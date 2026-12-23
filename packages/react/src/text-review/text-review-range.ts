@@ -210,8 +210,8 @@ export function paintRanges(document: Document, ranges: ReadonlyMap<string, Rang
   add(normalName, ranges.values());
   let active: Range | undefined;
   return {
-    select(value: string | null) {
-      const next = value === null ? undefined : ranges.get(value);
+    select(value: string) {
+      const next = ranges.get(value);
       if (next === active) return;
       if (active) {
         remove(activeName, active);

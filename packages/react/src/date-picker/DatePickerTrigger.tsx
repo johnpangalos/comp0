@@ -1,17 +1,23 @@
-import { type ComponentProps } from "react";
+import { type ComponentProps, type ElementType } from "react";
 import { useComposedRefs } from "@comp0/core";
 import { describedBy, useFieldContext } from "../field/field-shared.js";
-import { type AsProp } from "../internal/polymorphic.js";
+import { type ButtonPartProps } from "../internal/button-part.js";
 import { staticItemText } from "../internal/item-label.js";
 import { Button } from "../button/Button.js";
 import { useDisclosureTrigger } from "../internal/disclosure-trigger.js";
 import { useDatePickerContext } from "../internal/date-shared.js";
 import { triggerAnchorStyle, usePopoverContext } from "../internal/overlay/index.js";
 
-export type DatePickerTriggerProps = ComponentProps<"button"> & AsProp;
+export type DatePickerTriggerProps<TElement extends ElementType = "button"> =
+  ButtonPartProps<TElement>;
 
 /** Opens the calendar popover. The default aria-label is the English "Choose date"; pass your own translation. */
-export function DatePickerTrigger({ as, ref, style, ...props }: DatePickerTriggerProps) {
+export function DatePickerTrigger<TElement extends ElementType = "button">({
+  as,
+  ref,
+  style,
+  ...props
+}: DatePickerTriggerProps<TElement>) {
   const picker = useDatePickerContext("DatePickerTrigger");
   // DatePicker provides the popover context together with its own, which the required read above guarantees.
   const popover = usePopoverContext()!;
@@ -40,8 +46,8 @@ export function DatePickerTrigger({ as, ref, style, ...props }: DatePickerTrigge
   return (
     <Button
       data-comp0="date-picker-trigger"
-      {...props}
-      as={as}
+      {...(props as ComponentProps<"button">)}
+      as={as as "button" | undefined}
       ref={composedRef}
       style={triggerAnchorStyle(popover.triggerId, style)}
       aria-describedby={description || undefined}

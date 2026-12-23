@@ -1,23 +1,23 @@
 import { useSelectionState } from "../internal/selection.js";
 import { type ReactNode } from "react";
 import { useCollection } from "@comp0/core";
-import { fieldFeedback, useFieldIds } from "../field/field-shared.js";
+import { useFieldFeedback, useFieldIds } from "../field/field-shared.js";
 import { FieldProvider } from "../field/FieldProvider.js";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
 import { TagGroupContext } from "./tag-shared.js";
 
-export type TagGroupProps = RootProps<{
+export type TagGroupProps<T extends string = string> = RootProps<{
   children: ReactNode;
   id?: string | undefined;
   /** Controlled or initial selected tag values; omit both for no selection. */
-  value?: string[] | undefined;
-  defaultValue?: string[] | undefined;
-  onChange?: ((value: string[]) => void) | undefined;
+  value?: T[] | undefined;
+  defaultValue?: NoInfer<T>[] | undefined;
+  onChange?: ((value: T[]) => void) | undefined;
   /** Receives a tag's value from Delete, Backspace, or a remove control. */
-  onRemove?: ((value: string) => void) | undefined;
+  onRemove?: ((value: T) => void) | undefined;
 }>;
 
-export function TagGroup({
+export function TagGroup<T extends string = string>({
   as,
   children,
   defaultValue,
@@ -26,16 +26,16 @@ export function TagGroup({
   onRemove,
   value,
   ...props
-}: TagGroupProps) {
+}: TagGroupProps<T>) {
   const ids = useFieldIds(id);
   const collection = useCollection();
-  const feedback = fieldFeedback(children);
+  const feedback = useFieldFeedback(children);
   const selectionEnabled =
     value !== undefined || defaultValue !== undefined || onChange !== undefined;
   const { selection, change: setSelected } = useSelectionState<string[]>({
     value,
     defaultValue: defaultValue ?? [],
-    onChange,
+    onChange: onChange as ((value: string[]) => void) | undefined,
   });
   const context = {
     selectionEnabled,
@@ -46,7 +46,7 @@ export function TagGroup({
         return [...current, tagValue];
       });
     },
-    remove: onRemove,
+    remove: onRemove as ((value: string) => void) | undefined,
     collection,
   };
 

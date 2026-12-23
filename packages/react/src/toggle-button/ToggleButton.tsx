@@ -50,6 +50,7 @@ const ToggleControl = memo(function ToggleControl({
 
   return (
     <Button
+      data-comp0="toggle-button"
       {...props}
       value={value}
       aria-pressed={selected}

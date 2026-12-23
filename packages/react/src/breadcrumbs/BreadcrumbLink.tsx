@@ -23,6 +23,7 @@ export function BreadcrumbLink<TElement extends ElementType = "a">({
   const Part = partElement(as, "a");
   return (
     <Part
+      data-comp0="breadcrumb-link"
       {...props}
       aria-current={resolvedCurrent ? "page" : undefined}
       data-current={dataAttr(resolvedCurrent)}

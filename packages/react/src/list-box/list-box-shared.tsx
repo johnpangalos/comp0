@@ -1,6 +1,7 @@
 import { type Collection } from "@comp0/core";
 import { type CollectionSeed } from "../internal/collection-pass.js";
 import { createRequiredContext } from "../internal/context.js";
+import { type Selection } from "../internal/selection.js";
 import { type ItemSelection, type TabStopStore } from "../internal/tab-stop.js";
 
 export type ListBoxContextValue = {
@@ -10,6 +11,8 @@ export type ListBoxContextValue = {
   tabStops: TabStopStore;
   /** The numbered selection the stop is resolved under. */
   selection: ItemSelection;
+  /** The selected values with `type="multiple"`; null when one value is selected. */
+  selectedValues: Selection | null;
   /** Records the option that holds focus or was chosen, so the stop stays on it. */
   setFocusedKey: (key: string) => void;
   setSelectedKey: (key: string) => void;

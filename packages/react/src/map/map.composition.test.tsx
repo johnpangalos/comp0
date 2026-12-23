@@ -32,7 +32,7 @@ it("keeps selection independent of the view and respects controlled changes and 
   await user.click(getByRole("button", { name: "Beach" }));
   expect(change).not.toHaveBeenCalled();
   await user.click(north);
-  expect(change).toHaveBeenCalledWith(null);
+  expect(change).toHaveBeenCalledWith("");
   expect(north.getAttribute("aria-pressed")).toBe("true");
   await user.click(getByRole("button", { name: "East" }));
   expect(view).toHaveBeenCalledWith({ latitude: 0, longitude: 45, zoom: 2 });

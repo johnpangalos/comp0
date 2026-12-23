@@ -1,4 +1,5 @@
-import { useStoreSelector, useOptionalStoreSelector } from "../internal/value-store.js";
+import { useIsItemSelected } from "../internal/multiple-selection.js";
+import { useOptionalStoreSelector } from "../internal/value-store.js";
 import {
   Fragment,
   isValidElement,
@@ -63,7 +64,7 @@ function ListBoxOptionPart({
   const generatedId = useId().replace(/:/g, "");
   const id = idProp ?? `listbox-option-${generatedId}`;
   const resolvedDisabled = Boolean(disabled);
-  const selected = useStoreSelector(listBox.selection, (item) => item.value === value);
+  const selected = useIsItemSelected(listBox.selection, listBox.selectedValues, value);
   const ariaLabel = props["aria-label"];
   const elementRef = useRef<HTMLDivElement | null>(null);
   const [crawledLabel, setCrawledLabel] = useState("");
@@ -149,6 +150,7 @@ function ListBoxOptionPart({
   const Part = partElement(as, "div");
   return (
     <Part
+      data-comp0="list-box-option"
       {...props}
       ref={itemRef}
       id={id}

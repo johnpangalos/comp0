@@ -6,6 +6,6 @@ export const [MapContext, useMapContext] = createRequiredContext<{
   home: MapView;
   view: MapView;
   changeView: (view: MapView) => void;
-  selected: string | null;
-  select: (value: string | null) => void;
+  selected: string;
+  select: (value: string) => void;
 }>("Map");

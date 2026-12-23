@@ -1,6 +1,6 @@
 import { useRef, type ReactNode } from "react";
 import { dataAttr, useControllableState } from "@comp0/core";
-import { fieldFeedback, useFieldIds } from "../field/field-shared.js";
+import { useFieldFeedback, useFieldIds } from "../field/field-shared.js";
 import { FieldProvider } from "../field/FieldProvider.js";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
 import { DatePickerContext } from "../internal/date-shared.js";
@@ -68,7 +68,7 @@ export function DatePicker({
     state: dateState,
     readValue: (element) => element.value,
   });
-  const feedback = fieldFeedback(children, resolvedInvalid);
+  const feedback = useFieldFeedback(children, resolvedInvalid);
   const { controlId, descriptionId, errorId, labelId } = ids;
   const fieldContext = {
     controlId,

@@ -417,7 +417,13 @@ export function TreeGrid({
   const Part = partElement(as, "table");
   return (
     <TreeGridContext value={context}>
-      <Part {...props} ref={composedRef} role="treegrid" onKeyDown={handleKeyDown}>
+      <Part
+        data-comp0="tree-grid"
+        {...props}
+        ref={composedRef}
+        role="treegrid"
+        onKeyDown={handleKeyDown}
+      >
         {children}
       </Part>
     </TreeGridContext>

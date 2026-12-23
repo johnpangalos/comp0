@@ -12,42 +12,72 @@ import { useAutocompleteContext } from "../autocomplete/autocomplete-shared.js";
 import { useMentionFieldListBoxContext } from "../mention-field/mention-field-shared.js";
 import { useCollectionPass, useCollectionSeed } from "../internal/collection-pass.js";
 import { useRenderedId } from "../internal/rendered-id.js";
-import { useItemSelection, useTabStopStore } from "../internal/tab-stop.js";
+import { useSingleOrMultipleSelection } from "../internal/multiple-selection.js";
+import { useTabStopStore } from "../internal/tab-stop.js";
 import { writingDirection } from "../internal/writing-direction.js";
 import { ListBoxContext } from "./list-box-shared.js";
 
-export type ListBoxProps = Omit<ComponentProps<"div">, "defaultValue" | "onChange"> &
-  AsProp & {
-    value?: string | undefined;
-    defaultValue?: string | undefined;
-    onChange?: ((value: string) => void) | undefined;
-    orientation?: "vertical" | "horizontal" | undefined;
-  };
+type SingleListBoxProps<T extends string> = {
+  type?: "single" | undefined;
+  value?: T | undefined;
+  defaultValue?: NoInfer<T> | "" | undefined;
+  /** Receives the selected option value rather than a DOM ChangeEvent. */
+  onChange?: ((value: T) => void) | undefined;
+};
 
-export function ListBox({
+type MultipleListBoxProps<T extends string> = {
+  /** Lets every option be toggled on its own; the value is a list. */
+  type: "multiple";
+  value?: T[] | undefined;
+  defaultValue?: NoInfer<T>[] | undefined;
+  /** Receives the next list of selected option values. */
+  onChange?: ((value: T[]) => void) | undefined;
+};
+
+export type ListBoxProps<T extends string = string> = Omit<
+  ComponentProps<"div">,
+  "defaultValue" | "onChange"
+> &
+  AsProp & {
+    orientation?: "vertical" | "horizontal" | undefined;
+  } & (SingleListBoxProps<T> | MultipleListBoxProps<T>);
+
+export function ListBox<T extends string = string>({
   as,
   value,
   defaultValue,
   onChange,
+  type = "single",
   orientation = "vertical",
   onFocus,
   onKeyDown,
   children,
   ref,
   ...props
-}: ListBoxProps) {
+}: ListBoxProps<T>) {
   const autocomplete = useAutocompleteContext();
   const mentionField = useMentionFieldListBoxContext();
   const collectionId = props.id ?? mentionField?.id ?? autocomplete?.defaultCollectionId;
   const setAutocompleteCollectionId = autocomplete?.setCollectionId;
   const attachAutocompleteCollection = autocomplete?.attachCollection;
-  const [selection, setSelected] = useItemSelection({
+  // Choosing in a mention field inserts text, so nothing stays selected.
+  const multiple = type === "multiple" && !mentionField;
+  let handleChange = onChange as ((value: string) => void) | undefined;
+  if (mentionField) {
+    handleChange = (nextValue) => {
+      (onChange as ((value: string) => void) | undefined)?.(nextValue);
+      mentionField.select(nextValue);
+    };
+  }
+  const {
+    selection,
+    selectedValues,
+    select: setSelected,
+  } = useSingleOrMultipleSelection({
+    type: multiple ? "multiple" : "single",
     value: mentionField ? "" : value,
-    defaultValue: defaultValue ?? "",
-    onChange(nextValue) {
-      onChange?.(nextValue);
-      mentionField?.select(nextValue);
-    },
+    defaultValue,
+    onChange: handleChange,
   });
   const navigate = useCollectionNavigation();
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -71,6 +101,7 @@ export function ListBox({
     seed,
     tabStops,
     selection,
+    selectedValues,
     setFocusedKey,
     setSelectedKey: setSelected,
     collection,
@@ -99,11 +130,13 @@ export function ListBox({
     <ListBoxContext value={context}>
       {pass}
       <Part
+        data-comp0="list-box"
         {...props}
         ref={composedRef}
         id={collectionId}
         role="listbox"
         aria-labelledby={labelledBy}
+        aria-multiselectable={multiple || undefined}
         aria-orientation={orientation}
         data-orientation={orientation}
         onFocus={(event: FocusEvent<HTMLDivElement>) => {
@@ -127,7 +160,8 @@ export function ListBox({
           if (!key) return;
           event.preventDefault();
           setFocusedKey(key);
-          setSelected(key);
+          // In a list of toggles, arrows only move focus.
+          if (!multiple) setSelected(key);
           collection.get(key)?.element?.focus();
         }}
       >

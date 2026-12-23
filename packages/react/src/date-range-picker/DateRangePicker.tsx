@@ -1,6 +1,6 @@
 import { useRef, type ReactNode } from "react";
 import { dataAttr, useControllableState } from "@comp0/core";
-import { fieldFeedback, useFieldIds } from "../field/field-shared.js";
+import { useFieldFeedback, useFieldIds } from "../field/field-shared.js";
 import { FieldProvider } from "../field/FieldProvider.js";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
 import { isBefore, isValidISODate } from "../internal/date.js";
@@ -75,7 +75,7 @@ export function DateRangePicker({
     state: rangeState,
     readValue: (element): DateRange => [element.value, endInputRef.current?.value ?? end],
   });
-  const feedback = fieldFeedback(children, resolvedInvalid);
+  const feedback = useFieldFeedback(children, resolvedInvalid);
   const startFieldId = `${ids.controlId}-start`;
   const endFieldId = `${ids.controlId}-end`;
   const fieldContext = {

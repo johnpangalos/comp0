@@ -30,6 +30,11 @@ export default component({
       prop("disabled / invalid / required", "boolean", "Field-wide states shared with every part."),
       prop("onSubmit", "(value: string) => void", "Receives the query when Enter submits."),
       prop("onClear", "() => void", "Runs when the query is erased."),
+      prop(
+        "validate",
+        '"native"',
+        "Shows the browser's own constraint messages in FieldError instead of its bubble; a failed submit marks the field invalid and fixing the value clears it.",
+      ),
     ]),
     p("SearchFieldInput", "input", "Native search input.", true, false, [
       prop("name", "string", "Submission name for the query."),

@@ -5,21 +5,28 @@ import { useCollectionSeed } from "../internal/collection-pass.js";
 import { useItemSelection, useTabStopStore } from "../internal/tab-stop.js";
 import { TabsContext } from "./tabs-shared.js";
 
-export type TabsProps = RootProps<{
-  value?: string | undefined;
-  defaultValue?: string | undefined;
+export type TabsProps<T extends string = string> = RootProps<{
+  value?: T | undefined;
+  defaultValue?: NoInfer<T> | undefined;
   /** Receives the selected tab value rather than a DOM ChangeEvent. */
-  onChange?: ((value: string) => void) | undefined;
+  onChange?: ((value: T) => void) | undefined;
   children?: ReactNode | undefined;
 }>;
 
-export function Tabs({ as, children, value, defaultValue, onChange, ...props }: TabsProps) {
+export function Tabs<T extends string = string>({
+  as,
+  children,
+  value,
+  defaultValue,
+  onChange,
+  ...props
+}: TabsProps<T>) {
   const baseId = useId();
   const [selection, setSelected] = useItemSelection(
     {
       value,
       defaultValue: defaultValue ?? "",
-      onChange,
+      onChange: onChange as ((value: string) => void) | undefined,
     },
     true,
   );

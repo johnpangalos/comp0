@@ -30,6 +30,11 @@ export default component({
         prop("onChange", "(value: string) => void", "Receives the next ISO value."),
         prop("id", "string", "Id of the input; the label and help ids derive from it."),
         prop("disabled / invalid / required", "boolean", "Field-wide states."),
+        prop(
+          "validate",
+          '"native"',
+          "Shows the browser's own constraint messages in FieldError instead of its bubble; a failed submit marks the field invalid and fixing the value clears it.",
+        ),
       ],
     ),
     p("Label", "label", "Visible name connected to the input."),

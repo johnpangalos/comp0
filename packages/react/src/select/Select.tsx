@@ -8,14 +8,16 @@ import {
   type ReactNode,
 } from "react";
 import { dataAttr, useCollection } from "@comp0/core";
-import { fieldFeedback, useFieldIds } from "../field/field-shared.js";
+import { useFieldFeedback, useFieldIds } from "../field/field-shared.js";
 import { FieldProvider } from "../field/FieldProvider.js";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
 import { resolveAutocompleteItemText } from "../autocomplete/autocomplete-shared.js";
 import { PopoverContext, usePopoverState } from "../internal/overlay/index.js";
+import { useLabelPass, useLabelSeed } from "../internal/collection-pass.js";
 import { useFormReset } from "../internal/form-control-state.js";
 import { SelectContext, SelectOptionsContext } from "./select-shared.js";
 import { SelectOption } from "./SelectOption.js";
+import { SelectPopover } from "./SelectPopover.js";
 
 const nativeSelectStyle: CSSProperties = {
   border: 0,
@@ -36,13 +38,13 @@ type DeclarativeSelectOptionProps = {
   value?: string | undefined;
 };
 
-export type SelectProps = RootProps<{
+export type SelectProps<T extends string = string> = RootProps<{
   /** Base for the generated trigger, listbox and field ids; also the wrapper id when `as` is set. */
   id?: string | undefined;
-  value?: string | undefined;
-  defaultValue?: string | undefined;
+  value?: T | undefined;
+  defaultValue?: NoInfer<T> | undefined;
   /** Receives the selected option value; native input change events stay on leaf controls. */
-  onChange?: ((value: string) => void) | undefined;
+  onChange?: ((value: T) => void) | undefined;
   /** Controlled or initial open state of the listbox; Select owns its own popover. */
   open?: boolean | undefined;
   defaultOpen?: boolean | undefined;
@@ -56,7 +58,7 @@ export type SelectProps = RootProps<{
   children?: ReactNode | undefined;
 }>;
 
-export function Select({
+export function Select<T extends string = string>({
   id,
   value,
   defaultValue,
@@ -72,7 +74,7 @@ export function Select({
   as,
   children,
   ...props
-}: SelectProps) {
+}: SelectProps<T>) {
   const ids = useFieldIds(id);
   const popover = usePopoverState({
     open,
@@ -87,16 +89,16 @@ export function Select({
   const resolvedRequired = Boolean(required);
   const resolvedInvalid =
     props["aria-invalid"] === true || props["aria-invalid"] === "true" || Boolean(invalid);
-  const feedback = fieldFeedback(children, resolvedInvalid);
+  const feedback = useFieldFeedback(children, resolvedInvalid);
   const {
     value: selected,
     selection,
     change: setSelected,
     state: selectedState,
-  } = useSelectionState({
+  } = useSelectionState<string>({
     value,
     defaultValue: defaultValue ?? "",
-    onChange,
+    onChange: onChange as ((value: string) => void) | undefined,
   });
   // The registered label is authoritative once options mount. The children
   // walk below only covers the render before that: server output and the
@@ -122,7 +124,17 @@ export function Select({
       visitSelectOptions(child.props.children);
     });
   };
-  if (selected && registeredText === undefined) visitSelectOptions(children);
+  const unlabelled = Boolean(selected) && registeredText === undefined;
+  if (unlabelled) visitSelectOptions(children);
+  // An option inside a consumer's component is out of the walk's sight, so server HTML renders
+  // the options once ahead of the trigger to learn its label.
+  const seed = useLabelSeed();
+  const pass = useLabelPass(
+    seed,
+    children,
+    SelectPopover,
+    unlabelled && declarativeSelectedText === undefined,
+  );
   useFormReset({
     controlRef: selectRef,
     form,
@@ -147,6 +159,7 @@ export function Select({
     popover,
     listBoxId: controlId + "-listbox",
     setSelectedKey: setSelected,
+    seed,
   };
   const context = {
     ...options,
@@ -194,7 +207,10 @@ export function Select({
                 <option aria-label="No selection" value="" />
                 {selected && <option value={selected}>{selected}</option>}
               </select>
-              <SelectOptionsContext value={options}>{children}</SelectOptionsContext>
+              <SelectOptionsContext value={options}>
+                {pass}
+                {children}
+              </SelectOptionsContext>
             </>
           </Root>
         </SelectContext>

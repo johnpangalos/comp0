@@ -66,8 +66,12 @@ export default component({
       ),
       prop("aria-label", "string", "Names the grid; nothing labels it automatically."),
       prop("name", "string", "Column key required when the list is inside GridListReorderGroup."),
-      prop("value / defaultValue", "string", "Controlled or initial selected row."),
-      prop("onChange", "(value: string) => void", "Receives the next selected row."),
+      prop(
+        "value / defaultValue",
+        "string | string[]",
+        'Controlled or initial selected row; an array with type="multiple".',
+      ),
+      prop("onChange", "(value: string | string[]) => void", "Receives the next selection."),
       prop(
         "onReorder",
         "(values: string[]) => void",
@@ -77,6 +81,11 @@ export default component({
         "canReorder",
         "(values: string[], moved: string) => boolean",
         "Vetoes a proposed order: blocked drop positions show no drop preview and blocked keyboard moves are announced but not applied.",
+      ),
+      prop(
+        "type",
+        '"single" | "multiple"',
+        "multiple keeps an array of values and toggles each row; arrows then only move focus.",
       ),
     ]),
     p("GridListItem", "item", "Selectable row that can hold its own controls.", true, false, [
@@ -141,6 +150,11 @@ export default component({
     { keys: ["End"], action: "Moves to the last row." },
     { keys: ["Enter"], action: "Selects the focused row." },
     { keys: ["Space"], action: "Selects the focused row." },
+    {
+      keys: ["Enter", "Space"],
+      action: "Adds or removes the focused row.",
+      scope: "with type multiple",
+    },
     { keys: ["Alt", "ArrowUp"], action: "Moves the row up.", scope: "while reorderable" },
     {
       keys: ["Alt", "ArrowDown"],

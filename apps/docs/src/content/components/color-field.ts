@@ -37,6 +37,11 @@ export default component({
           "boolean",
           "Field state inherited by the color input and announced through the label pieces.",
         ),
+        prop(
+          "validate",
+          '"native"',
+          "Shows the browser's own constraint messages in FieldError instead of its bubble; a failed submit marks the field invalid and fixing the value clears it.",
+        ),
       ],
     ),
     p("Label", "label", "Names the color for sighted and assistive users.", true, false),

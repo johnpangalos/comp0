@@ -11,7 +11,7 @@ import { disabledProps } from "../internal/disabled.js";
 import { partElement } from "../internal/polymorphic.js";
 import { type CommandAttributeProps } from "../internal/shared.js";
 
-type ButtonOwnProps = CommandAttributeProps & {
+export type ButtonOwnProps = CommandAttributeProps & {
   disabled?: boolean | undefined;
   pending?: boolean | undefined;
 };
@@ -81,5 +81,5 @@ export function Button<TElement extends ElementType = "button">({
   );
 
   const Part = partElement(as, "button");
-  return <Part {...mergedProps} ref={ref} />;
+  return <Part data-comp0="button" {...mergedProps} ref={ref} />;
 }

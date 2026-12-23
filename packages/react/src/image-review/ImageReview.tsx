@@ -4,29 +4,33 @@ import { type RootProps, rootElement } from "../internal/polymorphic.js";
 import { type ImageReviewAnnotation } from "./image-review-model.js";
 import { ImageReviewContext } from "./image-review-shared.js";
 
-export type ImageReviewProps = RootProps<{
+export type ImageReviewProps<T extends string = string> = RootProps<{
   children?: ReactNode | undefined;
-  /** Selected or initially selected annotation identifier. */
-  value?: string | null | undefined;
-  defaultValue?: string | null | undefined;
-  onChange?: ((value: string | null) => void) | undefined;
+  /** Selected or initially selected annotation identifier; "" means none. */
+  value?: T | "" | undefined;
+  defaultValue?: NoInfer<T> | "" | undefined;
+  onChange?: ((value: T | "") => void) | undefined;
   /** Omit to browse existing annotations without creating new ones. */
   mode?: ImageReviewAnnotation["kind"] | undefined;
   /** Reports geometry so the host can collect a comment and save the annotation. */
   onCreate?: ((annotation: ImageReviewAnnotation) => void) | undefined;
 }>;
 
-export function ImageReview({
+export function ImageReview<T extends string = string>({
   as,
   children,
   value,
-  defaultValue = null,
+  defaultValue = "",
   onChange,
   mode,
   onCreate,
   ...props
-}: ImageReviewProps) {
-  const { selection, change: setSelected } = useSelectionState({ value, defaultValue, onChange });
+}: ImageReviewProps<T>) {
+  const { selection, change: setSelected } = useSelectionState<string>({
+    value,
+    defaultValue,
+    onChange: onChange as ((value: string) => void) | undefined,
+  });
   const Root = rootElement(as);
 
   return (

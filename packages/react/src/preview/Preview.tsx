@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { dataAttr, useControllableState } from "@comp0/core";
 import { useWarnOnce } from "../internal/dev.js";
-import { PopoverContext, useEscapeDismiss } from "../internal/overlay/index.js";
+import { useEscapeDismiss } from "../internal/overlay/index.js";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
 import { PreviewContext } from "./preview-shared.js";
 
@@ -75,25 +75,12 @@ export function Preview({
   };
   useEffect(() => () => window.clearTimeout(intentTimer.current), []);
   useEscapeDismiss(open, triggerRef, setOpen);
-  // Previews compose with the popover system internally so PreviewContent
-  // can live in the top layer instead of expanding its container.
-  const popoverContext = {
-    ...context,
-    focusTrigger() {
-      triggerRef.current?.focus();
-    },
-    requestClose() {
-      context.setOpen(false);
-    },
-  };
   const Root = rootElement(as);
   return (
     <PreviewContext value={context}>
-      <PopoverContext value={popoverContext}>
-        <Root data-comp0="preview" {...props} id={id} data-open={dataAttr(open)}>
-          {children}
-        </Root>
-      </PopoverContext>
+      <Root data-comp0="preview" {...props} id={id} data-open={dataAttr(open)}>
+        {children}
+      </Root>
     </PreviewContext>
   );
 }

@@ -36,12 +36,12 @@ export default component({
         prop("as", "ElementType", "Optional element for wrapping the review."),
         prop(
           "value / defaultValue",
-          "string | null",
-          "Selected or initially selected annotation value, or null for none.",
+          "string",
+          "Selected or initially selected annotation value, or an empty string for none.",
         ),
         prop(
           "onChange",
-          "(value: string | null) => void",
+          "(value: string) => void",
           "Reports the annotation selected through a marker.",
         ),
         prop(
