@@ -97,8 +97,9 @@ export function Calendar({
     focusRequested.current = true;
     setFocused(next);
   };
-  const moveMonth = (amount: number) => {
+  const moveMonth = (amount: number, focusDay?: boolean) => {
     if (resolvedDisabled) return;
+    if (focusDay) focusRequested.current = true;
     setFocused(clampISODate(addMonths(focusedDate.get(), amount), min, max));
   };
   const takeFocusRequest = () => {

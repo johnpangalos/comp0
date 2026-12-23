@@ -21,8 +21,11 @@ export type CalendarContextValue = {
   weekStart: number;
   /** Moves the roving focus to a clamped date and asks its cell to take DOM focus. */
   focusDate: (iso: string) => void;
-  /** Shifts the visible month without stealing DOM focus from the header buttons. */
-  moveMonth: (amount: number) => void;
+  /**
+   * Shifts the visible month, leaving DOM focus on the header buttons. A button that the move
+   * disables passes `focusDay`, so focus goes to the grid instead of being lost.
+   */
+  moveMonth: (amount: number, focusDay?: boolean) => void;
   selectDate: (iso: string) => void;
   /** Consumes a pending keyboard-navigation focus request; only the focused cell asks. */
   takeFocusRequest: () => boolean;

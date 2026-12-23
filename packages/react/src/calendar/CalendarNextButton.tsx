@@ -31,7 +31,10 @@ export function CalendarNextButton({
       disabled={resolvedDisabled}
       onClick={(event: MouseEvent<HTMLButtonElement>) => {
         onClick?.(event);
-        if (!event.defaultPrevented) calendar.moveMonth(1);
+        if (event.defaultPrevented) return;
+        const button = event.currentTarget;
+        const last = calendar.max && isAfter(addMonths(nextMonthStart, 1), calendar.max);
+        calendar.moveMonth(1, Boolean(last) && button.ownerDocument.activeElement === button);
       }}
     >
       {children ?? "›"}

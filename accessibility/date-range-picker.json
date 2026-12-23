@@ -1,0 +1,18 @@
+{
+  "3.2.1": {
+    "verdict": "holds",
+    "test": "packages/react/src/date-range-picker/date-range-picker.screen-reader.test.tsx: date range picker for a screen reader names both fields and the closed trigger with the description, opening nothing"
+  },
+  "3.2.2": {
+    "verdict": "holds",
+    "test": "packages/react/src/date-range-picker/date-range-picker.screen-reader.test.tsx: date range picker for a screen reader keeps focus and the closed calendar while a date is typed"
+  },
+  "3.3.1": {
+    "verdict": "holds",
+    "test": "packages/react/src/date-range-picker/date-range-picker.screen-reader.test.tsx: date range picker for a screen reader describes a reversed range with its error on the field that is invalid"
+  },
+  "3.3.2": {
+    "verdict": "holds",
+    "test": "packages/react/src/date-range-picker/date-range-picker.screen-reader.test.tsx: date range picker for a screen reader names both fields and the closed trigger with the description, opening nothing"
+  }
+}
