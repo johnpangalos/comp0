@@ -43,7 +43,7 @@ export function DocsShell({ children, className, navigation, exampleEntries }: D
         className={`isolate min-h-dvh bg-zinc-100 text-zinc-950 dark:bg-zinc-950 dark:text-white ${className ?? ""}`}
       >
         <SkipLink
-          className="fixed top-3 left-3 z-50 rounded-lg bg-zinc-950 px-3 py-2 text-base/7 text-white outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400 sm:text-sm/6 dark:bg-white dark:text-zinc-950"
+          className="fixed top-3 left-3 z-50 rounded-lg bg-zinc-950 px-3 py-2 text-base/7 text-white outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 sm:text-sm/6 dark:bg-white dark:text-zinc-950 dark:focus-visible:outline-teal-400"
           href="#main"
         >
           Skip to content

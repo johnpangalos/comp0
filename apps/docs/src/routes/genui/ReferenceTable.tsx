@@ -1,4 +1,5 @@
 import type { ReferenceTable as ReferenceTableData } from "../../content/types.js";
+import { ScrollRegion } from "../../components/teaching/ScrollRegion.js";
 import { InlineText } from "./InlineText.js";
 
 export type ReferenceTableProps = {
@@ -13,9 +14,7 @@ export function ReferenceTable({ table, className }: ReferenceTableProps) {
   const descriptionHeading = headings.at(-1);
 
   return (
-    <div
-      className={`max-w-full overflow-x-auto rounded-lg border border-zinc-950/10 dark:border-white/10 ${className ?? ""}`}
-    >
+    <ScrollRegion aria-label={table.caption} className={className}>
       <table className="w-full min-w-xl border-collapse text-left">
         <caption className="border-b border-zinc-950/10 px-3 py-2 text-left text-sm/6 font-semibold text-zinc-950 dark:border-white/10 dark:text-white">
           {table.caption}
@@ -67,6 +66,6 @@ export function ReferenceTable({ table, className }: ReferenceTableProps) {
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
   );
 }

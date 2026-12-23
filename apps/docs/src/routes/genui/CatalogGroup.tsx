@@ -1,3 +1,4 @@
+import { ScrollRegion } from "../../components/teaching/ScrollRegion.js";
 import type { GenUIReference } from "../../content/types.js";
 
 export type CatalogGroupProps = {
@@ -37,7 +38,7 @@ export function CatalogGroup({ entries, className }: CatalogGroupProps) {
           <p className="mt-1 max-w-[66ch] text-base/7 text-zinc-600 sm:text-sm/6 dark:text-zinc-300">
             {entry.description}
           </p>
-          <div className="mt-4 max-w-full overflow-x-auto rounded-lg border border-zinc-950/10 dark:border-white/10">
+          <ScrollRegion aria-label={`${entry.name} props`} className="mt-4">
             <table className="w-full min-w-xl border-collapse text-left">
               <caption className="sr-only">{`${entry.name} props`}</caption>
               <thead className="bg-zinc-50 dark:bg-white/5">
@@ -88,7 +89,7 @@ export function CatalogGroup({ entries, className }: CatalogGroupProps) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollRegion>
         </article>
       ))}
     </div>

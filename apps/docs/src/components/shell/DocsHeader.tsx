@@ -27,7 +27,7 @@ export function DocsHeader({ className, navigation, onOpenSearch }: DocsHeaderPr
       <div className="mx-auto flex h-16 max-w-360 items-center gap-4 px-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 flex-1 items-center">
           <Link
-            aria-label="Homepage"
+            aria-label="comp0 homepage"
             as={RouterLink}
             className="flex min-h-11 min-w-0 items-center gap-2.5 rounded-md text-2xl/none font-semibold text-zinc-950 outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-600 dark:text-white dark:focus-visible:outline-teal-400"
             to="/"

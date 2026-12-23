@@ -102,9 +102,15 @@ export function Example() {
       <ChartDescription className="mt-5 text-sm text-zinc-600 dark:text-zinc-400">
         Activity peaks in weeks 6 and 7, with most contributions landing on weekdays.
       </ChartDescription>
-      <div className="mt-4 overflow-x-auto">
+      {/* The table scrolls sideways on a narrow screen, so the keyboard needs a way in. */}
+      <section
+        aria-label="Contribution data"
+        className="mt-4 overflow-x-auto outline-none focus-visible:outline-2 focus-visible:outline-emerald-600 dark:focus-visible:outline-emerald-400"
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={0}
+      >
         <ChartTable className="w-full border-collapse text-left text-sm whitespace-nowrap [&_td]:pr-5 [&_th]:pr-5 [&_td]:border-t [&_td]:border-zinc-200 [&_td]:py-2 [&_th]:border-zinc-200 [&_th]:py-2 dark:[&_td]:border-zinc-800 dark:[&_th]:border-zinc-800 [&_caption]:sr-only" />
-      </div>
+      </section>
       <ChartTooltip className="pointer-events-none z-50 rounded-md bg-zinc-950 px-2 py-1 text-sm text-white shadow-lg dark:bg-zinc-50 dark:text-zinc-950" />
     </HeatmapChart>
   );

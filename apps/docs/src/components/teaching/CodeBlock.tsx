@@ -61,7 +61,7 @@ export async function CodeBlock({ code, language = "tsx", title, className }: Co
         </span>
       </figcaption>
       <pre
-        className="max-h-[30rem] max-w-full overflow-auto p-4 font-mono text-base/6 text-zinc-100 [tab-size:2] sm:text-sm"
+        className="max-h-[30rem] max-w-full overflow-auto p-4 font-mono text-base/6 text-zinc-100 outline-none [tab-size:2] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-400 sm:text-sm"
         tabIndex={0}
       >
         <code data-highlighted={lines ? "" : undefined} data-language={language} spellCheck={false}>

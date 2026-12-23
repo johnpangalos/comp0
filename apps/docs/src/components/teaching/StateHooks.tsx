@@ -1,4 +1,5 @@
 import type { ComponentPart, StateHook } from "../../content/types.js";
+import { ScrollRegion } from "./ScrollRegion.js";
 import { cn } from "./cn.js";
 
 type StateHooksProps = {
@@ -39,7 +40,7 @@ export function StateHooks({ hooks, parts, className }: StateHooksProps) {
               <h4 className="text-base font-semibold text-zinc-950 dark:text-white">
                 <code className="font-mono text-teal-800 dark:text-teal-200">{part.name}</code>
               </h4>
-              <div className="mt-4 overflow-x-auto rounded-lg border border-zinc-950/10 dark:border-white/10">
+              <ScrollRegion aria-label={`${part.name} style hooks`} className="mt-4">
                 <table className="w-full min-w-xl border-collapse text-left">
                   <thead className="bg-zinc-50 dark:bg-white/5">
                     <tr className="border-b border-zinc-950/10 dark:border-white/10">
@@ -66,7 +67,7 @@ export function StateHooks({ hooks, parts, className }: StateHooksProps) {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </ScrollRegion>
             </section>
           );
         })}
