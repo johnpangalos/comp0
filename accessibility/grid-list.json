@@ -1,0 +1,14 @@
+{
+  "2.1.4": {
+    "verdict": "holds",
+    "test": "packages/react/src/grid-list/grid-list.screen-reader.test.tsx: grid list for a screen reader acts on a letter only while a row has focus"
+  },
+  "2.5.7": {
+    "verdict": "open",
+    "reason": "packages/react/src/grid-list/GridListDragHandle.tsx ignores pointer clicks (event.detail !== 0) and GridListMoveButton.tsx only appends to a column of a reorder group, so choosing a position within a list needs dragging (or a keyboard). Reproduce: render a GridList with onReorder and a GridListDragHandle, then click the handle and another row: the order does not change. A fix needs a new public move control or a click-to-place mode."
+  },
+  "4.1.3": {
+    "verdict": "holds",
+    "test": "packages/react/src/grid-list/grid-list.screen-reader.test.tsx: grid list for a screen reader announces each step of a keyboard move from the drag handle"
+  }
+}
