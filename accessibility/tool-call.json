@@ -1,0 +1,6 @@
+{
+  "4.1.3": {
+    "verdict": "holds",
+    "test": "packages/react/src/tool-call/tool-call.screen-reader.test.tsx: tool call announcements says what a button approves, then the new status"
+  }
+}

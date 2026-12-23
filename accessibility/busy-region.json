@@ -1,0 +1,10 @@
+{
+  "2.2.2": {
+    "verdict": "not-applicable",
+    "reason": "BusyRegion renders only its content, with no motion, blinking or timed updates of its own."
+  },
+  "4.1.3": {
+    "verdict": "holds",
+    "test": "packages/react/src/busy-region/busy-region.screen-reader.test.tsx: busy region for a screen reader announces the paired status once the region settles"
+  }
+}

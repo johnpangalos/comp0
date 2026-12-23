@@ -1,0 +1,18 @@
+{
+  "1.4.13": {
+    "verdict": "fixed",
+    "test": "packages/react/src/navigation-menu/navigation-menu.wcag.browser.test.tsx: lets the pointer onto a hover-opened panel, keeps it, and dismisses it with Escape"
+  },
+  "2.1.4": {
+    "verdict": "holds",
+    "test": "packages/react/src/navigation-menu/navigation-menu.wcag.test.tsx: navigation menu pointer and keyboard access ignores letters and digits typed with or without focus in the menu"
+  },
+  "2.2.1": {
+    "verdict": "fixed",
+    "test": "packages/react/src/navigation-menu/navigation-menu.wcag.test.tsx: navigation menu pointer and keyboard access keeps a tapped panel open after the finger lifts"
+  },
+  "3.2.1": {
+    "verdict": "holds",
+    "test": "packages/react/src/navigation-menu/navigation-menu.wcag.test.tsx: navigation menu pointer and keyboard access opens nothing and moves nowhere when a trigger or link receives focus"
+  }
+}

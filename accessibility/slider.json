@@ -1,0 +1,18 @@
+{
+  "2.5.7": {
+    "verdict": "holds",
+    "test": "packages/react/src/slider/slider.wcag.browser.test.tsx: slider with a single pointer takes the value of a place on the track that is clicked, without a drag"
+  },
+  "3.2.1": {
+    "verdict": "holds",
+    "test": "packages/react/src/slider/slider.screen-reader.test.tsx: slider for a screen reader says the label, value, description and range on focus, changing nothing"
+  },
+  "3.2.2": {
+    "verdict": "holds",
+    "test": "packages/react/src/slider/slider.screen-reader.test.tsx: slider for a screen reader says the new value after a change, which submits and moves nothing"
+  },
+  "3.3.2": {
+    "verdict": "holds",
+    "test": "packages/react/src/slider/slider.screen-reader.test.tsx: slider for a screen reader says the label, value, description and range on focus, changing nothing"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "3.2.2": {
+    "verdict": "holds",
+    "test": "packages/react/src/switch/switch.screen-reader.test.tsx: switch for a screen reader toggles with Space without submitting or moving focus"
+  },
+  "3.3.2": {
+    "verdict": "holds",
+    "test": "packages/react/src/switch/switch.screen-reader.test.tsx: switch for a screen reader says the label, description and state on focus"
+  }
+}

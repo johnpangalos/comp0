@@ -1,18 +1,20 @@
 import {
   useEffect,
+  useEffectEvent,
   useRef,
   type ComponentProps,
   type FocusEvent,
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import { dataAttr, useCollection, useCollectionNavigation } from "@comp0/core";
+import { dataAttr, useCollection, useCollectionNavigation, useComposedRefs } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { useSelectionState } from "../internal/selection.js";
 import {
   NavigationMenuContext,
   type NavigationMenuContextValue,
   focusIsInOpenPanel,
+  isDirectPointer,
   type NavigationStop,
 } from "./navigation-menu-shared.js";
 import { writingDirection } from "../internal/writing-direction.js";
@@ -99,6 +101,7 @@ export function NavigationMenu<T extends string = string>({
   onKeyDown,
   onPointerEnter,
   onPointerLeave,
+  ref,
   ...props
 }: NavigationMenuProps<T>) {
   const stops = useCollection<NavigationStop>();
@@ -120,6 +123,23 @@ export function NavigationMenu<T extends string = string>({
     window.clearTimeout(closeTimer.current);
   };
   useEffect(() => clearTimers, []);
+
+  // A panel opened on hover must be dismissible while focus is elsewhere. This runs after the
+  // nav's own handler, which prevents the default once it has handled the key.
+  const navRef = useRef<HTMLElement | null>(null);
+  const composedRef = useComposedRefs(navRef, ref);
+  const dismiss = useEffectEvent((event: globalThis.KeyboardEvent) => {
+    if (event.key !== "Escape" || event.defaultPrevented) return;
+    clearTimers();
+    setValue("");
+  });
+  const isOpen = value !== "";
+  useEffect(() => {
+    const ownerDocument = navRef.current?.ownerDocument;
+    if (!isOpen || !ownerDocument) return;
+    ownerDocument.addEventListener("keydown", dismiss);
+    return () => ownerDocument.removeEventListener("keydown", dismiss);
+  }, [isOpen]);
 
   // Reads the open value from the store, so opening an item leaves this context alone.
   const context: NavigationMenuContextValue = {
@@ -157,6 +177,7 @@ export function NavigationMenu<T extends string = string>({
       <Part
         data-comp0="navigation-menu"
         {...props}
+        ref={composedRef}
         data-open={dataAttr(value !== "")}
         onKeyDown={(event: KeyboardEvent<HTMLElement>) => {
           onKeyDown?.(event);
@@ -207,7 +228,8 @@ export function NavigationMenu<T extends string = string>({
         }}
         onPointerLeave={(event: PointerEvent<HTMLElement>) => {
           onPointerLeave?.(event);
-          if (event.defaultPrevented) return;
+          // A touch or pen "leaves" as soon as it lifts, which is not moving away.
+          if (event.defaultPrevented || isDirectPointer(event)) return;
           window.clearTimeout(openTimer.current);
           if (value === "") return;
           const menu = event.currentTarget;

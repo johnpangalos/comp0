@@ -1,0 +1,6 @@
+{
+  "2.1.4": {
+    "verdict": "holds",
+    "test": "packages/react/src/tree-grid/tree-grid.screen-reader.test.tsx: tree grid for a screen reader acts on no letter or digit typed in the grid or outside it"
+  }
+}
