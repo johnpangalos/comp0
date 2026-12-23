@@ -1,0 +1,10 @@
+{
+  "3.2.2": {
+    "verdict": "holds",
+    "test": "packages/react/src/mention-field/mention-field.screen-reader.test.tsx: mention field for a screen reader changes no context when text is typed or a suggestion chosen"
+  },
+  "3.3.2": {
+    "verdict": "holds",
+    "test": "packages/react/src/mention-field/mention-field.screen-reader.test.tsx: mention field for a screen reader says the field's label, description and that it suggests, with the list closed"
+  }
+}

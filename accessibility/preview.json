@@ -1,0 +1,10 @@
+{
+  "1.4.13": {
+    "verdict": "fixed",
+    "test": "packages/react/src/preview/preview.wcag.browser.test.tsx: stays while the pointer is on the card and the trigger loses focus"
+  },
+  "2.2.1": {
+    "verdict": "fixed",
+    "test": "packages/react/src/preview/preview.wcag.browser.test.tsx: stays while focus is inside the card and the pointer leaves it"
+  }
+}

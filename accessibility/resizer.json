@@ -1,0 +1,6 @@
+{
+  "2.5.7": {
+    "verdict": "fixed",
+    "test": "packages/react/src/resizer/resizer.wcag.browser.test.tsx: resizer with a single pointer and no dragging resizes to where the next click after the separator lands"
+  }
+}

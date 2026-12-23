@@ -1,0 +1,10 @@
+{
+  "2.1.4": {
+    "verdict": "holds",
+    "test": "packages/react/src/tree/tree.screen-reader.test.tsx: tree for a screen reader changes nothing when focus lands, and moves by letter only while focus is inside"
+  },
+  "3.2.1": {
+    "verdict": "holds",
+    "test": "packages/react/src/tree/tree.screen-reader.test.tsx: tree for a screen reader changes nothing when focus lands, and moves by letter only while focus is inside"
+  }
+}

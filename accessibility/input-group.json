@@ -1,0 +1,6 @@
+{
+  "3.3.2": {
+    "verdict": "holds",
+    "test": "packages/react/src/input-group/input-group.screen-reader.test.tsx: input group for a screen reader says each field's label, value, description and state on focus"
+  }
+}

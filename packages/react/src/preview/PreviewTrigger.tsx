@@ -40,11 +40,13 @@ export function PreviewTrigger({
       data-open={dataAttr(preview.open)}
       onFocus={(event: FocusEvent<HTMLAnchorElement>) => {
         onFocus?.(event);
-        if (!event.defaultPrevented) preview.setOpen(true);
+        if (event.defaultPrevented) return;
+        preview.hold("trigger-focus");
+        preview.setOpen(true);
       }}
       onBlur={(event: FocusEvent<HTMLAnchorElement>) => {
         onBlur?.(event);
-        if (!event.defaultPrevented) preview.scheduleClose();
+        if (!event.defaultPrevented) preview.release("trigger-focus");
       }}
       onPointerEnter={(event: PointerEvent<HTMLAnchorElement>) => {
         onPointerEnter?.(event);
@@ -52,7 +54,7 @@ export function PreviewTrigger({
       }}
       onPointerLeave={(event: PointerEvent<HTMLAnchorElement>) => {
         onPointerLeave?.(event);
-        if (!event.defaultPrevented) preview.scheduleClose();
+        if (!event.defaultPrevented) preview.release("trigger-pointer");
       }}
     />
   );

@@ -1,3 +1,4 @@
+/* oxlint-disable jsx-a11y/prefer-tag-over-role -- A passage of prose is a generic group; a fieldset is for form controls. */
 import { useLayoutEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { dataAttr, useComposedRefs } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
@@ -46,7 +47,7 @@ export type EditReviewPassageProps = Omit<ComponentProps<"div">, "children"> & A
 /**
  * The text with its changes. Each change is a real `<del>` and `<ins>`, so the
  * difference does not depend on color. Set `white-space: pre-wrap` for text with
- * line breaks.
+ * line breaks. It is a group named "Text under review"; pass `aria-label` to rename it.
  */
 export function EditReviewPassage({ as, ref, ...props }: EditReviewPassageProps) {
   const { text, view, spans, setPassage } = useEditReviewContext("EditReviewPassage");
@@ -71,6 +72,9 @@ export function EditReviewPassage({ as, ref, ...props }: EditReviewPassageProps)
     <Part
       data-comp0="edit-review-passage"
       tabIndex={-1}
+      // Focus lands here once every change is decided, so it needs a role and a name to be said.
+      role="group"
+      aria-label={props["aria-labelledby"] === undefined ? "Text under review" : undefined}
       {...props}
       ref={passageRef}
       data-view={view}

@@ -1,0 +1,6 @@
+{
+  "4.1.3": {
+    "verdict": "holds",
+    "test": "packages/react/src/status/status.screen-reader.test.tsx: status for a screen reader says the new message politely while focus stays on the button"
+  }
+}

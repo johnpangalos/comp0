@@ -1,0 +1,6 @@
+{
+  "4.1.3": {
+    "verdict": "holds",
+    "test": "packages/react/src/alert/alert.screen-reader.test.tsx: alert for a screen reader interrupts with each new message without moving focus"
+  }
+}

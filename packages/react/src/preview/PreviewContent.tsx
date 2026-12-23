@@ -39,26 +39,26 @@ export function PreviewContent({
       data-comp0="preview-content"
       {...props}
       {...surface.props}
-      // Hovering the card keeps the preview open (WCAG 1.4.13).
+      // Hover or focus on the card keeps the preview open (WCAG 1.4.13).
       onPointerEnter={(event: PointerEvent<HTMLDivElement>) => {
         onPointerEnter?.(event);
-        if (!event.defaultPrevented) preview.cancelClose();
+        if (!event.defaultPrevented) preview.hold("card-pointer");
       }}
       onPointerLeave={(event: PointerEvent<HTMLDivElement>) => {
         onPointerLeave?.(event);
-        if (!event.defaultPrevented) preview.scheduleClose();
+        if (!event.defaultPrevented) preview.release("card-pointer");
       }}
       onFocus={(event: FocusEvent<HTMLDivElement>) => {
         onFocus?.(event);
-        if (!event.defaultPrevented) preview.cancelClose();
+        if (!event.defaultPrevented) preview.hold("card-focus");
       }}
       onBlur={(event: FocusEvent<HTMLDivElement>) => {
         onBlur?.(event);
         if (event.defaultPrevented) return;
         // Focus moving between elements inside the card keeps it open; only
-        // focus leaving the card schedules the close.
+        // focus leaving the card releases it.
         if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
-        preview.scheduleClose();
+        preview.release("card-focus");
       }}
     />
   );
