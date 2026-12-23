@@ -40,7 +40,7 @@ export function ServerComponent(props: ExampleRouteProps) {
         >
           GenUI examples
         </Link>
-        <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+        <h1 className="font-display text-6xl/[0.9] font-bold tracking-tight text-balance sm:text-7xl/[0.9]">
           {example.title}
         </h1>
       </header>

@@ -28,11 +28,11 @@ export function MobileNavigation({ className, navigation }: MobileNavigationProp
       </DialogTrigger>
       <DialogContent
         aria-labelledby="mobile-navigation-title"
-        className="inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(24rem,calc(100vw-2rem))] max-w-none border-0 bg-white p-0 text-zinc-950 shadow-xl backdrop:bg-zinc-950/30 dark:bg-zinc-950 dark:text-white dark:shadow-none dark:backdrop:bg-black/60"
+        className="inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(24rem,calc(100vw-2rem))] max-w-none border-0 bg-zinc-100 p-0 text-zinc-950 shadow-xl backdrop:bg-zinc-950/30 dark:bg-zinc-950 dark:text-white dark:shadow-none dark:backdrop:bg-black/60"
       >
         <div className="flex h-full min-w-0 flex-col">
           <div className="flex shrink-0 items-center justify-between border-b border-zinc-950/10 px-5 py-4 dark:border-white/10">
-            <h2 className="font-mono text-lg font-semibold" id="mobile-navigation-title">
+            <h2 className="text-2xl/none font-semibold" id="mobile-navigation-title">
               comp0
             </h2>
             <Button

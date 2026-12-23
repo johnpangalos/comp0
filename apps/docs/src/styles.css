@@ -19,45 +19,59 @@ body:has(#api:target) .component-outline-links:not(:has([aria-current])) a[href=
 }
 
 @font-face {
-  font-family: "Inter Variable";
+  font-family: "Barlow";
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 400;
   font-display: swap;
-  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+  src: url("@fontsource/barlow/files/barlow-latin-400-normal.woff2") format("woff2");
 }
 @font-face {
-  font-family: "Inter Variable";
-  font-style: italic;
-  font-weight: 100 900;
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 500;
   font-display: swap;
-  src: url("@fontsource-variable/inter/files/inter-latin-wght-italic.woff2") format("woff2");
+  src: url("@fontsource/barlow/files/barlow-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("@fontsource/barlow/files/barlow-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("@fontsource/barlow/files/barlow-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2")
+    format("woff2");
 }
 
 @theme {
   --font-sans:
-    "Inter Variable", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+    "Barlow", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-display: "Barlow Condensed", "Arial Narrow", ui-sans-serif, sans-serif;
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
 
   /* PH source palette: ~/.config/helix/themes/ph.toml */
   --color-ph-ink: #080808;
-  --color-ph-panel: #111111;
   --color-ph-surface: #1a1a1a;
   --color-ph-surface-hi: #242424;
   --color-ph-border: #303030;
-  --color-ph-border-hi: #404040;
-  --color-ph-muted: #6f6f6f;
   --color-ph-subtle: #959595;
   --color-ph-text: #f2f2f2;
-  --color-ph-text-dim: #a3a3a3;
   --color-ph-white: #ffffff;
   --color-ph-orange: #ff9000;
   --color-ph-orange-soft: #d98200;
-  --color-ph-orange-dim: #c96f00;
-  --color-ph-orange-deep: #8a4700;
   --color-ph-select: #4a2c08;
-  --color-ph-select-strong: #6a3a08;
-  --color-ph-amber: #ffb347;
-  --color-ph-gold: #ffd166;
   --color-ph-sand: #ffe1b3;
   --color-ph-sky: #6ecbff;
   --color-ph-cyan: #7ce7ff;
@@ -65,35 +79,35 @@ body:has(#api:target) .component-outline-links:not(:has([aria-current])) a[href=
   --color-ph-mint: #7ee787;
   --color-ph-green: #4fd18b;
   --color-ph-red: #ff6b6b;
-  --color-ph-rose: #ff86a8;
   --color-ph-pink: #d96c9a;
   --color-ph-plum: #8f5fbf;
 
-  /* Warm-paper companion used when the operating system requests light mode. */
-  --color-white: #fffaf2;
+  /* The parts manual: machine-grey paper, near-black ink and one safety orange. Dark mode swaps
+     paper and ink through the utilities, so both modes share these ramps. */
+  --color-white: #f6f8f6;
   --color-black: var(--color-ph-ink);
-  --color-zinc-50: #fff6e9;
-  --color-zinc-100: #f8ede0;
-  --color-zinc-200: #e6d8c6;
-  --color-zinc-300: #d7c4ac;
-  --color-zinc-400: #b19b80;
-  --color-zinc-500: #856f5b;
-  --color-zinc-600: #735f4d;
-  --color-zinc-700: #5a4636;
-  --color-zinc-800: #443224;
-  --color-zinc-900: #302116;
-  --color-zinc-950: #241910;
-  --color-teal-50: #fff4e5;
-  --color-teal-100: var(--color-ph-sand);
-  --color-teal-200: #ffcc8a;
-  --color-teal-300: var(--color-ph-amber);
-  --color-teal-400: var(--color-ph-orange);
-  --color-teal-500: var(--color-ph-orange-soft);
-  --color-teal-600: var(--color-ph-orange-dim);
-  --color-teal-700: var(--color-ph-orange-deep);
-  --color-teal-800: var(--color-ph-select-strong);
-  --color-teal-900: var(--color-ph-select);
-  --color-teal-950: #2d1906;
+  --color-zinc-50: #eef1ee;
+  --color-zinc-100: #e3e7e4;
+  --color-zinc-200: #d3d8d4;
+  --color-zinc-300: #b9c0bb;
+  --color-zinc-400: #98a19b;
+  --color-zinc-500: #59625d;
+  --color-zinc-600: #4a524d;
+  --color-zinc-700: #3a403d;
+  --color-zinc-800: #2a2e31;
+  --color-zinc-900: #1f2326;
+  --color-zinc-950: #15181a;
+  --color-teal-50: #fff0e6;
+  --color-teal-100: #ffdcc4;
+  --color-teal-200: #ffbd91;
+  --color-teal-300: #ff9a57;
+  --color-teal-400: #ff6b00;
+  --color-teal-500: #e85f00;
+  --color-teal-600: #c24a00;
+  --color-teal-700: #9a3c00;
+  --color-teal-800: #7d3100;
+  --color-teal-900: #5c2400;
+  --color-teal-950: #331500;
   --color-blue-50: #eef9ff;
   --color-blue-200: #b9e8ff;
   --color-blue-900: #174b64;
@@ -111,58 +125,18 @@ body:has(#api:target) .component-outline-links:not(:has([aria-current])) a[href=
   --color-red-600: #c43d3d;
   --color-red-700: #a92e2e;
   --color-red-950: #431010;
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-white: var(--color-ph-white);
-    --color-black: var(--color-ph-ink);
-    --color-zinc-50: var(--color-ph-white);
-    --color-zinc-100: var(--color-ph-text);
-    --color-zinc-200: var(--color-ph-text);
-    --color-zinc-300: var(--color-ph-text-dim);
-    --color-zinc-400: var(--color-ph-subtle);
-    --color-zinc-500: var(--color-ph-muted);
-    --color-zinc-600: var(--color-ph-border-hi);
-    --color-zinc-700: var(--color-ph-border);
-    --color-zinc-800: var(--color-ph-surface);
-    --color-zinc-900: var(--color-ph-panel);
-    --color-zinc-950: var(--color-ph-ink);
-    --color-teal-50: #fff4e5;
-    --color-teal-100: var(--color-ph-sand);
-    --color-teal-200: var(--color-ph-gold);
-    --color-teal-300: var(--color-ph-amber);
-    --color-teal-400: var(--color-ph-orange);
-    --color-teal-500: var(--color-ph-orange-soft);
-    --color-teal-600: var(--color-ph-orange-dim);
-    --color-teal-700: var(--color-ph-orange-deep);
-    --color-teal-800: var(--color-ph-orange-deep);
-    --color-teal-900: var(--color-ph-select-strong);
-    --color-teal-950: var(--color-ph-select);
-    --color-blue-50: #dff5ff;
-    --color-blue-200: var(--color-ph-sky);
-    --color-blue-900: #1b4155;
-    --color-blue-950: #102631;
-    --color-amber-50: #fff3cc;
-    --color-amber-200: var(--color-ph-gold);
-    --color-amber-900: #5a400d;
-    --color-amber-950: #2f220b;
-    --color-emerald-50: #e6fff0;
-    --color-emerald-200: var(--color-ph-mint);
-    --color-emerald-900: #24583b;
-    --color-emerald-950: #142f21;
-    --color-red-200: var(--color-ph-rose);
-    --color-red-300: var(--color-ph-red);
-    --color-red-600: #b83a3a;
-    --color-red-700: #9f3030;
-    --color-red-950: #3c1111;
-  }
+  --radius-sm: 0.125rem;
+  --radius-md: 0.1875rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.25rem;
+  --radius-2xl: 0.375rem;
+  --radius-3xl: 0.375rem;
 }
 
 :root {
   color-scheme: light dark;
-  font-family: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01", "ss03";
+  font-family: var(--font-sans);
   font-synthesis: none;
   --syntax-foreground: var(--color-ph-text);
   --syntax-comment: var(--color-ph-subtle);
@@ -187,6 +161,14 @@ body:has(#api:target) .component-outline-links:not(:has([aria-current])) a[href=
   --syntax-invalid: var(--color-ph-red);
 }
 
+/*
+ * Tailwind's outline-none also blanks the style that focus-visible:outline-* reads, which left
+ * keyboard focus invisible wherever the two met. Unlayered, so it wins over both.
+ */
+:focus-visible {
+  --tw-outline-style: solid;
+}
+
 @layer base {
   * {
     box-sizing: border-box;
@@ -196,14 +178,14 @@ body:has(#api:target) .component-outline-links:not(:has([aria-current])) a[href=
     min-width: 20rem;
     scroll-behavior: smooth;
     scroll-padding-top: --spacing(24);
-    background: var(--color-white);
+    background: var(--color-zinc-100);
   }
 
   body {
     margin: 0;
     min-width: 20rem;
     min-height: 100dvh;
-    background: var(--color-white);
+    background: var(--color-zinc-100);
   }
 
   button,

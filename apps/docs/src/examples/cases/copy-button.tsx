@@ -6,7 +6,7 @@ const command = "pnpm add @comp0/react";
 export function Example() {
   return (
     <div className="flex w-full max-w-sm items-center justify-between gap-3 rounded-xl bg-zinc-950 py-2 pr-2 pl-4 dark:ring-1 dark:ring-white/15">
-      <code className="truncate text-sm text-zinc-100">
+      <code className="min-w-0 text-sm wrap-anywhere text-zinc-100">
         <span aria-hidden="true" className="text-zinc-500 select-none">
           ${" "}
         </span>

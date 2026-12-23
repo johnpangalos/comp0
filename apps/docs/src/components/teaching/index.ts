@@ -1,8 +1,6 @@
-export { Anatomy } from "./Anatomy.js";
 export { ApiReference } from "./ApiReference.js";
 export { Callout } from "./Callout.js";
 export { CodeBlock } from "./CodeBlock.js";
-export { ComponentPreview } from "./ComponentPreview.js";
 export { CoreHookRecipe } from "./CoreHookRecipe.js";
 export { KeyboardGuide } from "./KeyboardGuide.js";
 export { LessonPager } from "./LessonPager.js";

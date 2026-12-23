@@ -44,7 +44,7 @@ export function ServerComponent({ params }: LearnRouteProps) {
         <p className="text-base/7 font-medium text-zinc-500 sm:text-sm/6 dark:text-zinc-400">
           Lesson not found
         </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-balance text-zinc-950 sm:text-4xl dark:text-white">
+        <h1 className="mt-2 font-display text-6xl/[0.9] font-bold tracking-tight text-balance text-zinc-950 sm:text-7xl/[0.9] dark:text-white">
           This page is not in the learning path.
         </h1>
         <p className="mt-4 max-w-[48ch] text-base/7 text-pretty text-zinc-600 dark:text-zinc-300">
@@ -81,7 +81,7 @@ export function ServerComponent({ params }: LearnRouteProps) {
               key={section.id}
             >
               <h2
-                className="text-2xl font-semibold tracking-tight text-balance text-zinc-950 dark:text-white"
+                className="font-display text-4xl/[0.95] font-bold text-balance text-zinc-950 sm:text-5xl/[0.95] dark:text-white"
                 id={`${section.id}-title`}
               >
                 {section.title}

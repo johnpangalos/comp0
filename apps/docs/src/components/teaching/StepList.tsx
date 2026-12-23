@@ -24,7 +24,7 @@ export function StepList({ steps, className }: StepListProps) {
           key={step.title}
           className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 py-6 first:pt-0 last:pb-0 sm:grid-cols-[2rem_minmax(0,1fr)]"
         >
-          <span className="flex size-8 items-center justify-center rounded-full bg-teal-100 text-base font-semibold text-teal-800 tabular-nums sm:text-sm dark:bg-teal-950 dark:text-teal-200">
+          <span className="flex size-8 items-center justify-center rounded-full border-2 border-zinc-950 text-base font-semibold text-zinc-950 tabular-nums dark:border-white dark:text-white">
             {index + 1}
           </span>
           <div className="min-w-0">

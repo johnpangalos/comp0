@@ -1,7 +1,8 @@
-import { ComponentDirectory } from "./ComponentDirectory.js";
+import { Controls } from "./Controls.js";
 import { HomeHero } from "./HomeHero.js";
-import { KeyboardPreview } from "./KeyboardPreview.js";
-import { LearningPath } from "./LearningPath.js";
+import { OpenTheBox } from "./OpenTheBox.js";
+import { PartsIndex } from "./PartsIndex.js";
+import { ShapeWall } from "./ShapeWall.js";
 
 export function meta() {
   return [
@@ -9,22 +10,21 @@ export function meta() {
     {
       name: "description",
       content:
-        "Learn headless React through visual anatomy maps, real examples, and exact keyboard guides.",
+        "Headless React components, drawn part by part, with real examples and exact keyboard guides.",
     },
   ];
 }
 
 export function ServerComponent() {
   return (
-    <div>
-      <HomeHero className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-10 lg:py-24" />
-      <div className="border-t border-zinc-950/10 dark:border-white/10">
-        <LearningPath className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-10" />
+    <>
+      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-20 px-4 pt-6 pb-20 sm:gap-28 sm:px-6 sm:pt-10 sm:pb-28 lg:px-10">
+        <HomeHero />
+        <ShapeWall />
+        <Controls />
+        <PartsIndex />
       </div>
-      <KeyboardPreview className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-20 lg:px-10" />
-      <div className="border-t border-zinc-950/10 dark:border-white/10">
-        <ComponentDirectory className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-10" />
-      </div>
-    </div>
+      <OpenTheBox />
+    </>
   );
 }

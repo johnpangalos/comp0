@@ -331,13 +331,13 @@ export default defineConfig({
     },
     {
       files: [
+        "apps/docs/src/components/drawing/TakeApart.tsx",
         "apps/docs/src/components/shell/DocsNavigation.tsx",
-        "apps/docs/src/components/teaching/Anatomy.tsx",
         "apps/docs/src/components/teaching/PageOutline.tsx",
         "apps/docs/src/components/teaching/SectionLinks.tsx",
         "apps/docs/src/components/teaching/StepList.tsx",
-        "apps/docs/src/routes/_index/ComponentDirectory.tsx",
-        "apps/docs/src/routes/_index/LearningPath.tsx",
+        "apps/docs/src/routes/_index/PartsIndex.tsx",
+        "apps/docs/src/routes/_index/ShapeWall.tsx",
         "apps/docs/src/routes/components-index/route.tsx",
         "apps/docs/src/routes/components/ComponentOutline.tsx",
         "apps/docs/src/routes/components/route.tsx",

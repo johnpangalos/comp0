@@ -81,25 +81,27 @@ GitHub fills `.github/pull_request_template.md` only in its web form, so when yo
 
 ## Docs Component Pages
 
-Every page under `/components/<slug>` renders from one entry file, `apps/docs/src/content/components/<slug>.ts`, which default-exports `component({...})` from `define.ts`: lesson copy, accessibility notes, parts (`p()`/`prop()`), keyboard, state hooks, form notes, and related links all live in that one file. There are no per-component route files. `routes/components/route.tsx` lays out the fixed section order (Example, Anatomy, Step by step, Keyboard, Forms and accessibility, API reference) from the entry's fields. `catalog.ts` loads every entry and orders them through `groupOrder`.
+Every page under `/components/<slug>` renders from one entry file, `apps/docs/src/content/components/<slug>.ts`, which default-exports `component({...})` from `define.ts`: lesson copy, accessibility notes, parts (`p()`/`prop()`), keyboard, state hooks, form notes, and related links all live in that one file. There are no per-component route files. `routes/components/route.tsx` lays out the fixed section order (Anatomy, Example, Step by step, Keyboard, Forms and accessibility, API reference) from the entry's fields. `catalog.ts` loads every entry and orders them through `groupOrder`.
 
 The live example lives in `apps/docs/src/examples/cases/<slug>.tsx` and must export `Example`. The raw file text is what the page displays as code (`sources.ts`), and the same module renders live (`registry.tsx`), so the displayed code cannot drift. Extra variants are `cases/<slug>.<id>.tsx` plus a `moreExamples` entry.
 
-Adding a component page takes three edits: the entry file, the example, and its slug in `groupOrder`. `catalog.test.ts` enforces the invariants: unique slugs paired one-to-one with primary examples, file names matching slugs, every entry listed in exactly one group, resolvable `related` links, three lesson steps each, a registered example per variant, and that the example imports across all entries cover the public API exactly. `props.test.ts` checks the API tables against the component types: every documented prop must exist, and every own (non-DOM) prop must be documented (`DOCS_PROPS_SLUGS=select,menu` narrows it). Run both after docs edits.
+Adding a component page takes four edits: the entry file, the example, its slug in `groupOrder`, and its flat drawing in `src/content/shapes.ts` (the picture on its card). `catalog.test.ts` enforces the invariants: unique slugs paired one-to-one with primary examples, file names matching slugs, every entry listed in exactly one group, resolvable `related` links, three lesson steps each, a registered example per variant, a flat drawing per slug, a take-apart drawing with one numbered pin per part, and that the example imports across all entries cover the public API exactly. `props.test.ts` checks the API tables against the component types: every documented prop must exist, and every own (non-DOM) prop must be documented (`DOCS_PROPS_SLUGS=select,menu` narrows it). Run both after docs edits.
 
-## Anatomy Diagrams
+## Take-apart drawings
 
-The anatomy wireframe is generated, not drawn: `parseParts` in `apps/docs/src/components/teaching/Anatomy.tsx` turns the ordered `parts` array into a diagram, so part order, `kind`, and `ownsDom` are a small layout language. Order parts the way the DOM nests.
+The take-apart drawing is generated, not drawn: `parseParts` in `apps/docs/src/components/drawing/diagram.ts` turns the ordered `parts` array into a tree and `take-apart.ts` lays it out as stacked sheets, so part order, `kind`, and `ownsDom` are a small layout language. Order parts the way the DOM nests.
 
-- `root` with `ownsDom: false` — dashed provider frame around everything after it. Use for context-only wrappers (`TextField`, `Select`, `Menu`).
-- `root` with `ownsDom: true` — solid container frame. It wraps the run of `item` parts that directly follow it (`TabList`, `TableBody`), or everything after it when no items follow.
+- `root` with `ownsDom: false` — dashed provider sheet around everything after it. Use for context-only wrappers (`TextField`, `Select`, `Menu`).
+- `root` with `ownsDom: true` — solid container sheet. It wraps the run of `item` parts that directly follow it (`TabList`, `TableBody`), or everything after it when no items follow.
 - `label`, `feedback`, `value` — small leaves: plain text, dotted note, chip. A `value` directly after a `trigger` is absorbed into the trigger's button.
 - `input` — a form control drawn from the part name (search, textarea, checkbox, switch, slider). A `trigger` directly after an `input` joins it in one row (`SearchFieldClear`, `DatePickerTrigger`).
-- `trigger` — a button. Names matching clear/close/dismiss, previous/back, next/forward, play/pause, drag/handle, or resize render as small icon buttons; consecutive triggers sit together in one row (`CarouselPrevious`/`CarouselNext`). A trigger gets a dropdown chevron when items or an inline region follow it, and a wide silhouette when a floating panel follows.
+- `trigger` — a button. Names matching clear/close/dismiss/remove, previous/back, next/forward, play/pause, drag/handle, or resize render as small icon buttons; consecutive triggers sit together in one row (`CarouselPrevious`/`CarouselNext`). A trigger gets a dropdown chevron when items or an inline region follow it, and a wide silhouette when a floating panel follows.
 - `content` — a floating overlay panel with a dashed drop connector that consumes every later part. Only use it for parts that truly float: popovers, dialogs, tooltips, toasts.
 - `region` — an inline surface that wraps the run of `item`/`input` parts directly after it. Use it for content that stays in the page flow: viewports, tracks, tab and accordion panels, calendar grids.
 - `graphic` — a data graphic drawn from the part name. Bar, pie, line, and area graphics render their corresponding silhouettes, and consecutive graphics share one row.
 - `table` — a compact data table silhouette for a single part that owns the whole native table.
 - `item` — a repeated collection sketch, shaped by name: radios, tab/button chips, breadcrumbs, slides, calendar or table cells, generic rows.
 
-The wireframe failing to look like the component is a data bug before it is a parser bug: fix the entry's kinds and order first, and only extend `Anatomy.tsx` when the vocabulary genuinely lacks the shape. After editing parts, open the page and confirm the sketch reads as the component at a glance.
+Components with a single part show their flat drawing from `src/content/shapes.ts` instead. Sample words printed on the sheets come from `drawing/words.ts`, keyed by part or by `slug.Part`. `take-apart.ts`, `words.ts` and `shapes.ts` are server only: client components take the finished `Scene`.
+
+The drawing failing to look like the component is a data bug before it is a parser bug: fix the entry's kinds and order first, and only extend `diagram.ts` or `take-apart.ts` when the vocabulary genuinely lacks the shape. After editing parts, open the page and confirm the drawing reads as the component at a glance.

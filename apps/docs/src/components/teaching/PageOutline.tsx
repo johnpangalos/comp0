@@ -10,14 +10,11 @@ type PageOutlineProps = {
 /** The page's sections as a disclosure, for screens without room for the side outline. */
 export function InlineOutline({ sections }: PageOutlineProps) {
   return (
-    <details className="rounded-xl border border-zinc-950/10 p-4 xl:hidden dark:border-white/10">
-      <summary className="min-h-12 cursor-pointer py-2 text-base/7 font-medium text-zinc-950 outline-none focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 dark:text-white dark:focus-visible:outline-teal-400">
+    <details className="border-y-2 border-zinc-950 xl:hidden dark:border-white">
+      <summary className="cursor-pointer py-3 text-lg/7 font-semibold text-zinc-950 outline-none focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 dark:text-white dark:focus-visible:outline-teal-400">
         On this page
       </summary>
-      <ol
-        className="mt-2 grid gap-1 border-t border-zinc-950/10 pt-3 dark:border-white/10"
-        role="list"
-      >
+      <ol className="grid gap-1 pb-3" role="list">
         {sections.map((section) => (
           <li key={section.id}>
             <a

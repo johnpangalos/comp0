@@ -1,6 +1,7 @@
 "use client";
 
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { useLocation } from "react-router";
 import { XMarkIcon } from "@heroicons/react/16/solid";
 import { SkipLink, Toast, ToastClose, ToastProvider, ToastRegion } from "@comp0/react";
 
@@ -20,6 +21,8 @@ export type DocsShellProps = {
 };
 
 export function DocsShell({ children, className, navigation, exampleEntries }: DocsShellProps) {
+  // The homepage is the manual's cover, so it goes without the side navigation.
+  const cover = useLocation().pathname === "/";
   const [paletteOpen, setPaletteOpen] = useState<boolean>();
 
   useEffect(() => {
@@ -37,7 +40,7 @@ export function DocsShell({ children, className, navigation, exampleEntries }: D
   return (
     <ToastProvider>
       <div
-        className={`isolate min-h-dvh bg-white text-zinc-950 dark:bg-zinc-950 dark:text-white ${className ?? ""}`}
+        className={`isolate min-h-dvh bg-zinc-100 text-zinc-950 dark:bg-zinc-950 dark:text-white ${className ?? ""}`}
       >
         <SkipLink
           className="fixed top-3 left-3 z-50 rounded-lg bg-zinc-950 px-3 py-2 text-base/7 text-white outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400 sm:text-sm/6 dark:bg-white dark:text-zinc-950"
@@ -46,12 +49,18 @@ export function DocsShell({ children, className, navigation, exampleEntries }: D
           Skip to content
         </SkipLink>
         <DocsHeader navigation={navigation} onOpenSearch={() => setPaletteOpen(true)} />
-        <div className="mx-auto grid max-w-360 lg:grid-cols-[16rem_minmax(0,1fr)]">
-          <aside className="border-r border-zinc-950/10 max-lg:hidden dark:border-white/10">
-            <div className="sticky top-16 h-[calc(100dvh-4rem)] overflow-y-auto px-6 py-8">
-              <DocsNavigation navigation={navigation} />
-            </div>
-          </aside>
+        <div
+          className={
+            cover ? undefined : "mx-auto grid max-w-360 lg:grid-cols-[16rem_minmax(0,1fr)]"
+          }
+        >
+          {!cover && (
+            <aside className="max-lg:hidden">
+              <div className="sticky top-16 h-[calc(100dvh-4rem)] overflow-y-auto px-6 py-8">
+                <DocsNavigation navigation={navigation} />
+              </div>
+            </aside>
+          )}
           <div className="min-w-0">
             <main
               id="main"
@@ -65,14 +74,14 @@ export function DocsShell({ children, className, navigation, exampleEntries }: D
             >
               {children}
             </main>
-            <footer className="border-t border-zinc-950/10 px-4 py-8 text-base/7 text-zinc-500 sm:px-6 sm:text-sm/6 lg:px-10 dark:border-white/10 dark:text-zinc-400">
-              <div className="mx-auto flex max-w-5xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <p>Built to teach the contract, not prescribe the pixels.</p>
-                <p className="font-mono">@comp0/react · MIT</p>
-              </div>
-            </footer>
           </div>
         </div>
+        <footer className="bg-zinc-950 px-4 py-8 text-base/7 text-zinc-300 sm:px-6 lg:px-10">
+          <div className="mx-auto flex max-w-7xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <p>Built to teach the contract, not prescribe the pixels.</p>
+            <p className="font-mono text-sm/7">@comp0/react · MIT</p>
+          </div>
+        </footer>
       </div>
       {paletteOpen !== undefined && (
         <Suspense fallback={null}>

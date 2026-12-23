@@ -22,7 +22,7 @@ export function ComponentSection({
       id={id}
     >
       <h2
-        className="text-2xl font-semibold tracking-tight text-balance text-zinc-950 dark:text-white"
+        className="font-display text-4xl/[0.95] font-bold text-balance text-zinc-950 sm:text-5xl/[0.95] dark:text-white"
         id={`${id}-title`}
       >
         {title}

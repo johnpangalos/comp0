@@ -49,23 +49,7 @@ test("mobile docs: every route fits 320, 390, and 768px; touch navigation, searc
         leaving.add(audit);
         const response = await audit.goto(`${baseURL}${next.route}`);
         expect(response?.ok(), `${next.route}: HTTP ${response?.status()}`).toBe(true);
-        if (next.route === "/components") {
-          // Firefox can miss network idle even after the whole catalog has
-          // rendered. Measure once every lazy example has replaced its skeleton
-          // and ComponentPreview's ResizeObserver has fitted each stage.
-          await audit.waitForFunction(() => {
-            const stages = document.querySelectorAll<HTMLElement>("[inert] .docs-reveal");
-            return (
-              stages.length > 0 &&
-              document.fonts.status === "loaded" &&
-              [...stages].every(
-                (stage) => stage.style.transform && !stage.querySelector(".docs-skeleton"),
-              )
-            );
-          });
-        } else {
-          await audit.waitForLoadState("networkidle");
-        }
+        await audit.waitForLoadState("networkidle");
         const width = await audit.evaluate(() => document.documentElement.scrollWidth);
         // Mobile browsers can expand innerWidth to fit overflowing content.
         if (width > next.width) failures.push({ ...next, documentWidth: width });

@@ -30,8 +30,8 @@ export function ServerLayout({ children }: { children: ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta content="width=device-width, initial-scale=1" name="viewport" />
-        <meta content="#fffaf2" media="(prefers-color-scheme: light)" name="theme-color" />
-        <meta content="#080808" media="(prefers-color-scheme: dark)" name="theme-color" />
+        <meta content="#e3e7e4" media="(prefers-color-scheme: light)" name="theme-color" />
+        <meta content="#15181a" media="(prefers-color-scheme: dark)" name="theme-color" />
         <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
         <Meta />
         <Links />

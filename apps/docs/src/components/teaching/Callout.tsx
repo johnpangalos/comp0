@@ -18,7 +18,7 @@ const tones = {
   info: {
     Icon: InformationCircleIcon,
     classes:
-      "border-blue-200 bg-blue-50 text-blue-950 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-50",
+      "border-zinc-950 bg-white text-zinc-950 dark:border-white dark:bg-zinc-900 dark:text-white",
   },
   tip: {
     Icon: LightBulbIcon,
@@ -40,7 +40,7 @@ const tones = {
 export function Callout({ children, title, tone = "info", className }: CalloutProps) {
   const { Icon, classes } = tones[tone];
   return (
-    <aside className={cn("flex items-start gap-3 rounded-xl border p-4", classes, className)}>
+    <aside className={cn("flex items-start gap-3 rounded-xl border-2 p-4", classes, className)}>
       <Icon className="mt-0.5 size-5 shrink-0 sm:size-4" aria-hidden="true" />
       <div className="min-w-0 text-base/6 sm:text-sm/6">
         {title ? <p className="font-semibold">{title}</p> : null}

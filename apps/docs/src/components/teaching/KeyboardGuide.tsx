@@ -37,11 +37,10 @@ function Keycap({ token, className }: KeycapProps) {
     <kbd
       className={cn(
         `
-          inline-flex min-h-7 items-center justify-center rounded-md bg-zinc-50
-          px-2 font-mono text-base font-medium text-zinc-700 ring-1
-          ring-zinc-950/10 ring-inset
-          sm:text-sm
-          dark:bg-white/5 dark:text-zinc-100 dark:ring-white/10
+          inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg
+          border-2 border-b-[6px] border-zinc-950 bg-white px-2.5 text-lg/6
+          font-semibold text-zinc-950
+          dark:border-white dark:bg-zinc-800 dark:text-white
         `,
         className,
       )}
@@ -59,7 +58,7 @@ type KeyboardGuideProps = {
 
 export function KeyboardGuide({ actions, className }: KeyboardGuideProps) {
   return (
-    <dl className={cn("grid divide-y divide-zinc-950/5", "dark:divide-white/10", className)}>
+    <dl className={cn("grid", className)}>
       {actions.map((item) => (
         <div
           key={`${item.keys.join("-")}-${item.action}`}
@@ -70,7 +69,7 @@ export function KeyboardGuide({ actions, className }: KeyboardGuideProps) {
               <Keycap key={token} token={token} />
             ))}
           </dt>
-          <dd className="text-base/7 text-zinc-600 sm:text-sm/6 dark:text-zinc-300">
+          <dd className="text-lg/7 text-zinc-950 dark:text-white">
             {item.action}
             {item.scope && (
               <span className="text-zinc-500 dark:text-zinc-400"> · {item.scope}</span>

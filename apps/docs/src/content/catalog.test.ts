@@ -7,6 +7,7 @@ import {
   components,
   groupOrder,
 } from "./catalog.js";
+import { shapes } from "./shapes.js";
 import { learnDocs } from "./learn.js";
 import { getExample, exampleRegistry } from "../examples/registry.js";
 import { getExampleSource } from "../examples/sources.js";
@@ -111,6 +112,10 @@ describe("docs content catalog", () => {
         slug,
       ).toBe(true);
     }
+  });
+
+  it("has one flat drawing for every component", () => {
+    expect(Object.keys(shapes).sort()).toEqual(components.map(({ slug }) => slug).sort());
   });
 
   it("contains learn docs with unique slugs, consecutive orders, and valid section IDs", () => {
