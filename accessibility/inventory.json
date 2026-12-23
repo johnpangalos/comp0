@@ -1,0 +1,14 @@
+{
+  "2.1.4": {
+    "verdict": "not-applicable",
+    "reason": "The family binds no letter, digit or punctuation key: only arrows, Tab, Enter, Space and Escape, on the focused card or handle."
+  },
+  "2.5.7": {
+    "verdict": "fixed",
+    "test": "packages/react/src/inventory/inventory.wcag.browser.test.tsx: inventory with a single pointer moves a card by clicking its move handle and then a cell"
+  },
+  "4.1.3": {
+    "verdict": "holds",
+    "test": "packages/react/src/inventory/inventory.screen-reader.test.tsx: inventory for a screen reader says each gesture's start, result and cancellation"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "4.1.3": {
+    "verdict": "holds",
+    "test": "packages/react/src/error-summary/error-summary.screen-reader.test.tsx: error summary for a screen reader says the alert's title when it appears and takes focus"
+  }
+}

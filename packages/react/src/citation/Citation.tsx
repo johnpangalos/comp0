@@ -4,6 +4,7 @@ import { useBusy } from "../internal/busy.js";
 import { useWarnOnce } from "../internal/dev.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { useStoreSelector } from "../internal/value-store.js";
+import { visuallyHiddenStyle } from "../visually-hidden/visually-hidden-shared.js";
 import { sourceId, useCitationsContext } from "./citation-shared.js";
 
 export type CitationProps = ComponentProps<"a"> &
@@ -44,9 +45,10 @@ export function Citation({
         data-value={value}
         data-missing={dataAttr(!busy)}
         data-pending={dataAttr(busy)}
-        aria-label="Unknown source"
       >
-        {children ?? "[?]"}
+        {/* A span cannot be named by aria-label, so the name is text of its own. */}
+        <span aria-hidden="true">{children ?? "[?]"}</span>
+        <span style={visuallyHiddenStyle}>Unknown source</span>
       </Missing>
     );
   }

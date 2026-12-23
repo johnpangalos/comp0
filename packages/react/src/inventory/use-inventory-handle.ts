@@ -72,7 +72,9 @@ export function useInventoryHandle(
     onPointerDown: (event) => {
       onPointerDown?.(event);
       if (!event.defaultPrevented && !disabled) {
-        pointer.start(event, item.value, item.label, kind);
+        // Pressing an active handle finishes its gesture; a drag can still continue from there.
+        if (active) keyboard.commit(item.value);
+        pointer.start(event, item.value, item.label, kind, !active);
       }
     },
     onPointerMove: (event) => {

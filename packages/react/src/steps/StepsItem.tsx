@@ -1,4 +1,10 @@
-import { useLayoutEffect, useRef, useSyncExternalStore, type ComponentProps } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ComponentProps,
+} from "react";
 import { dataAttr, useComposedRefs } from "@comp0/core";
 import { useCollectedItem, useIsCollectionPass } from "../internal/collection-pass.js";
 import { useHydrationRepair } from "../internal/hydration-repair.js";
@@ -72,6 +78,19 @@ export function StepsItem({ as, value, ref, ...props }: StepsItemProps) {
     if (!collecting) items.verify(value);
   });
 
+  // A current step with no StepsTrigger says so itself, or nothing would. Only the current item
+  // ever changes this state, so the others never render again for it.
+  const [saysCurrent, setSaysCurrent] = useState(false);
+  useLayoutEffect(() => {
+    const element = elementRef.current;
+    const trigger = element?.querySelector("[data-comp0='steps-trigger']");
+    const ownTrigger = trigger?.closest("[data-comp0='steps-item']") === element;
+    const next = current && !ownTrigger;
+    if (next !== saysCurrent) setSaysCurrent(next);
+  }, [current, saysCurrent, props.children]);
+  let ariaCurrent = props["aria-current"];
+  if (ariaCurrent === undefined && saysCurrent) ariaCurrent = "step";
+
   if (collecting) return null;
   const Part = partElement(as, "li");
   return (
@@ -81,6 +100,7 @@ export function StepsItem({ as, value, ref, ...props }: StepsItemProps) {
         {...props}
         ref={itemRef}
         id={itemId}
+        aria-current={ariaCurrent}
         data-current={dataAttr(current)}
         data-completed={dataAttr(completed)}
         data-step={step}

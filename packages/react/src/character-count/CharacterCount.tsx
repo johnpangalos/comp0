@@ -63,7 +63,9 @@ export function CharacterCount({ as, children, maxLength, ...props }: CharacterC
   const count = field.value.length;
   const remaining = limit - count;
   const state = { count, maxLength: limit, remaining, limitReached: remaining <= 0 };
-  let content: ReactNode = `${remaining} characters remaining`;
+  let noun = "characters";
+  if (remaining === 1) noun = "character";
+  let content: ReactNode = `${remaining} ${noun} remaining`;
   if (typeof children === "function") content = children(state);
   else if (children !== undefined) content = children;
 

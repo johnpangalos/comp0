@@ -1,0 +1,14 @@
+{
+  "3.2.2": {
+    "verdict": "holds",
+    "test": "packages/react/src/text-area/text-area.screen-reader.test.tsx: text area for a screen reader changes no context while text is typed"
+  },
+  "3.3.1": {
+    "verdict": "holds",
+    "test": "packages/react/src/text-area/text-area.screen-reader.test.tsx: text area for a screen reader says invalid with the error after a failed submit, and stops once fixed"
+  },
+  "3.3.2": {
+    "verdict": "holds",
+    "test": "packages/react/src/text-area/text-area.screen-reader.test.tsx: text area for a screen reader says the label, description and requirement, and no error before there is one"
+  }
+}

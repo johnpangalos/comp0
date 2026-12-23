@@ -1,0 +1,6 @@
+{
+  "4.1.3": {
+    "verdict": "holds",
+    "test": "packages/react/src/character-count/character-count.screen-reader.test.tsx: character count for a screen reader reads the count with its field and announces what is left after each change"
+  }
+}

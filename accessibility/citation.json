@@ -1,0 +1,6 @@
+{
+  "1.4.13": {
+    "verdict": "not-applicable",
+    "reason": "No part adds content on hover or focus: a citation is a plain link named by aria-label, with no title attribute or popup."
+  }
+}

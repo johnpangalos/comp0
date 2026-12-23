@@ -1,0 +1,14 @@
+{
+  "3.2.1": {
+    "verdict": "holds",
+    "test": "packages/react/src/autocomplete/autocomplete.screen-reader.test.tsx: autocomplete for a screen reader changes no context when the field is focused, typed in or an option is chosen"
+  },
+  "3.2.2": {
+    "verdict": "holds",
+    "test": "packages/react/src/autocomplete/autocomplete.screen-reader.test.tsx: autocomplete for a screen reader changes no context when the field is focused, typed in or an option is chosen"
+  },
+  "4.1.3": {
+    "verdict": "open",
+    "reason": "packages/react/src/autocomplete/Autocomplete.tsx announces nothing when filtering leaves no match or changes the count: it has no live region, and it is documented to add no DOM element. Reproduce: in the docs example type 'zz'; the list empties and nothing is said."
+  }
+}
