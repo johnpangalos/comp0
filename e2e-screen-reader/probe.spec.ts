@@ -27,10 +27,12 @@ for (const [name, body] of Object.entries(cases)) {
   test(`probe: ${name}`, async ({ page, nvda }) => {
     await visitExample(page, "toast");
     await nvda.navigateToWebContent();
-    await page.evaluate(`(async()=>{const wait=(ms)=>new Promise(r=>setTimeout(r,ms));const mark=()=>{};
-      const host=document.querySelector('main')??document.body;${body}})()`);
-    await page.waitForTimeout(4000);
-    console.log(`PROBE ${name} => ${JSON.stringify((await nvda.spokenPhraseLog()).slice(-6))}`);
+    const { spokenPhrase } = await nvda.capture(async () => {
+      await page.evaluate(`(async()=>{const wait=(ms)=>new Promise(r=>setTimeout(r,ms));const mark=()=>{};
+        const host=document.querySelector('main')??document.body;${body}})()`);
+      await page.waitForTimeout(4000);
+    });
+    console.log(`PROBE ${name} => ${JSON.stringify(spokenPhrase)}`);
   });
 }
 
@@ -42,6 +44,7 @@ const pages: Array<[string, string, string, string[]]> = [
   ["combobox", "combobox", "", ["z", "q"]],
   ["grid-list", "row", "report", ["ArrowDown", "ArrowUp", "ArrowDown", "Space"]],
   ["menubar", "menuitem", "File", ["ArrowRight", "Enter", "Escape"]],
+  ["number-field", "spinbutton", "", ["ArrowUp"]],
   ["character-count", "textbox", "", ["a", "b"]],
 ];
 
@@ -50,15 +53,19 @@ for (const [slug, role, name, keys] of pages) {
     const region = await visitExample(page, slug);
     await nvda.navigateToWebContent();
     const target = region.getByRole(role as "button", name ? { name: new RegExp(name) } : {});
-    await target.first().focus();
-    await page.waitForTimeout(2500);
-    console.log(`PROBE ${slug} ${name} focus => ${JSON.stringify((await nvda.spokenPhraseLog()).slice(-3))}`);
+    const listen = async (action: () => Promise<unknown>) =>
+      (
+        await nvda.capture(async () => {
+          await action();
+          await page.waitForTimeout(3500);
+        })
+      ).spokenPhrase;
+    const focus = await listen(() => target.first().focus());
+    console.log(`PROBE ${slug} ${name} focus => ${JSON.stringify(focus)}`);
     for (const key of keys) {
-      const before = (await nvda.spokenPhraseLog()).length;
-      await page.keyboard.press(key);
-      await page.waitForTimeout(3500);
-      const statuses = await page.locator('[role=status],[role=alert]').allTextContents();
-      console.log(`PROBE ${slug} ${name} ${key} => ${JSON.stringify((await nvda.spokenPhraseLog()).slice(before))} page: ${JSON.stringify(statuses)}`);
+      const said = await listen(() => page.keyboard.press(key));
+      const statuses = await page.locator("[role=status],[role=alert]").allTextContents();
+      console.log(`PROBE ${slug} ${name} ${key} => ${JSON.stringify(said)} page: ${JSON.stringify(statuses)}`);
     }
   });
 }
