@@ -92,6 +92,7 @@ const CalendarDay = memo(function CalendarDay({
         disabled={disabled}
         aria-label={label}
         aria-current={current}
+        aria-pressed={selected || undefined}
         data-outside-month={dataAttr(Boolean(outsideMonth))}
         data-selected={dataAttr(selected)}
         data-today={dataAttr(isToday)}

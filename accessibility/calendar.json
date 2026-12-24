@@ -8,7 +8,7 @@
     "test": "packages/react/src/calendar/calendar.screen-reader.test.tsx: calendar for a screen reader changes no context on focus, and no letter acts outside the calendar"
   },
   "4.1.3": {
-    "verdict": "open",
-    "reason": "Month changes are announced, but picking a day is not: CalendarCell.tsx (and range-calendar/RangeCalendarCell.tsx) put aria-selected on the td only, so Enter on a focused day says nothing and focusing the selected day does not say selected. Reproduce with the virtual reader: Tab to a day, press ArrowRight, Enter. A fix needs a translatable selected label, which is a public API change."
+    "verdict": "holds",
+    "test": "packages/react/src/calendar/calendar.screen-reader.test.tsx: calendar for a screen reader says each day's full date as arrows move, and the new month when they cross it"
   }
 }

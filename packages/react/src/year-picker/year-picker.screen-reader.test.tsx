@@ -65,7 +65,7 @@ describe("year picker for a screen reader", () => {
     await user.keyboard("{Enter}");
     expect(await virtual.spokenPhraseLog()).toEqual([
       "dialog, Choose year",
-      "button, 2026, current date",
+      "button, 2026, current date, pressed",
     ]);
     await user.keyboard("{ArrowRight}");
     expect(await virtual.lastSpokenPhrase()).toBe("button, 2027");
@@ -122,5 +122,19 @@ describe("year picker for a screen reader", () => {
     expect(await read(3)).toContain(
       "button, Graduation year 2026, Browse twelve years at a time., 1 control, disabled, not expanded, has popup dialog",
     );
+  });
+
+  it("says the focused selected year is pressed, and only that year", async () => {
+    const { user } = await start();
+    await user.tab();
+    await user.keyboard("{Enter}");
+    expect(await virtual.lastSpokenPhrase()).toBe("button, 2026, current date, pressed");
+    await user.keyboard("{ArrowRight}");
+    expect(await virtual.lastSpokenPhrase()).toBe("button, 2027");
+    await user.keyboard("{Enter}");
+    await user.keyboard("{Enter}");
+    expect(await virtual.lastSpokenPhrase()).toBe("button, 2027, pressed");
+    await user.keyboard("{ArrowLeft}");
+    expect(await virtual.lastSpokenPhrase()).toBe("button, 2026, current date");
   });
 });

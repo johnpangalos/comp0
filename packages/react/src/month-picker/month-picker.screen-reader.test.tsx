@@ -63,7 +63,7 @@ describe("month picker for a screen reader", () => {
     await user.keyboard("{Enter}");
     expect((await virtual.spokenPhraseLog()).slice(-2)).toEqual([
       "dialog, Choose month",
-      "button, July 2026",
+      "button, July 2026, pressed",
     ]);
     await user.keyboard("{ArrowRight}");
     expect(await virtual.lastSpokenPhrase()).toBe("button, August 2026");
@@ -91,5 +91,19 @@ describe("month picker for a screen reader", () => {
     await user.keyboard("{Enter}");
     await user.keyboard("{ArrowRight}{Enter}");
     expect(await virtual.lastSpokenPhrase()).toBe(closed.replace("July", "August"));
+  });
+
+  it("says the focused selected month is pressed, and only that month", async () => {
+    const { user } = await start();
+    await user.tab();
+    await user.keyboard("{Enter}");
+    expect(await virtual.lastSpokenPhrase()).toBe("button, July 2026, pressed");
+    await user.keyboard("{ArrowRight}");
+    expect(await virtual.lastSpokenPhrase()).toBe("button, August 2026");
+    await user.keyboard("{Enter}");
+    await user.keyboard("{Enter}");
+    expect(await virtual.lastSpokenPhrase()).toBe("button, August 2026, pressed");
+    await user.keyboard("{ArrowLeft}");
+    expect(await virtual.lastSpokenPhrase()).toBe("button, July 2026");
   });
 });

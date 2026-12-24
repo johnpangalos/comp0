@@ -65,7 +65,9 @@ export default component({
       prop("placeholder", "ReactNode", "Shown while nothing is selected."),
       prop("value", "ReactNode", "Overrides the displayed text for the selected option."),
     ]),
-    p("FieldError", "feedback", "Explains why the choice was refused.", true, true),
+    p("FieldError", "feedback", "Explains why the choice was refused.", true, true, [
+      prop("forceMount", "boolean", "Keep it rendered while the field is valid."),
+    ]),
     p("SelectPopover", "content", "The listbox surface.", true, false, [
       prop("aria-label", "string", "Names the listbox when there is no visible Label."),
       prop(

@@ -49,7 +49,7 @@ describe("range calendar for a screen reader", () => {
     await user.tab();
     await user.tab();
     await user.tab();
-    expect(await virtual.lastSpokenPhrase()).toBe("button, Saturday, July 18, 2026");
+    expect(await virtual.lastSpokenPhrase()).toBe("button, Saturday, July 18, 2026, pressed");
     await user.keyboard("{ArrowRight}{Enter}");
     expect(await virtual.lastSpokenPhrase()).toBe("button, Sunday, July 19, 2026");
     await act(() => virtual.clearSpokenPhraseLog());
@@ -74,5 +74,21 @@ describe("range calendar for a screen reader", () => {
       "button, Monday, August 10, 2026",
       "polite: August 2026",
     ]);
+  });
+
+  it("says a focused day in the range is pressed, and drops it for a new range", async () => {
+    const { user } = await start();
+    await user.tab();
+    await user.tab();
+    await user.tab();
+    expect(await virtual.lastSpokenPhrase()).toBe("button, Saturday, July 18, 2026, pressed");
+    await user.keyboard("{ArrowRight}");
+    expect(await virtual.lastSpokenPhrase()).toBe("button, Sunday, July 19, 2026");
+    await user.keyboard("{Enter}");
+    await user.tab({ shift: true });
+    await user.tab();
+    expect(await virtual.lastSpokenPhrase()).toBe("button, Sunday, July 19, 2026, pressed");
+    await user.keyboard("{ArrowLeft}");
+    expect(await virtual.lastSpokenPhrase()).toBe("button, Saturday, July 18, 2026");
   });
 });

@@ -60,7 +60,7 @@ describe("calendar for a screen reader", () => {
     await user.tab();
     await user.tab();
     await user.tab();
-    expect(await virtual.lastSpokenPhrase()).toBe("button, Tuesday, July 14, 2026");
+    expect(await virtual.lastSpokenPhrase()).toBe("button, Tuesday, July 14, 2026, pressed");
     await user.keyboard("{ArrowDown}");
     expect(await virtual.lastSpokenPhrase()).toBe("button, Tuesday, July 21, 2026");
     await user.keyboard("{PageDown}");
@@ -105,9 +105,25 @@ describe("calendar for a screen reader", () => {
     expect(await virtual.lastSpokenPhrase()).toBe("button, Previous month");
     await user.tab();
     await user.tab();
-    expect(await virtual.lastSpokenPhrase()).toBe("button, Tuesday, July 14, 2026");
+    expect(await virtual.lastSpokenPhrase()).toBe("button, Tuesday, July 14, 2026, pressed");
     expect(getByRole("grid", { name: "July 2026" })).toBeTruthy();
     expect(onSubmit).not.toHaveBeenCalled();
     document.removeEventListener("submit", onSubmit);
+  });
+
+  it("says the focused selected day is pressed, and only that day", async () => {
+    const { user } = await start();
+    await user.tab();
+    await user.tab();
+    await user.tab();
+    expect(await virtual.lastSpokenPhrase()).toBe("button, Tuesday, July 14, 2026, pressed");
+    await user.keyboard("{ArrowRight}");
+    expect(await virtual.lastSpokenPhrase()).toBe("button, Wednesday, July 15, 2026");
+    await user.keyboard("{Enter}");
+    await user.tab({ shift: true });
+    await user.tab();
+    expect(await virtual.lastSpokenPhrase()).toBe("button, Wednesday, July 15, 2026, pressed");
+    await user.keyboard("{ArrowLeft}");
+    expect(await virtual.lastSpokenPhrase()).toBe("button, Tuesday, July 14, 2026");
   });
 });

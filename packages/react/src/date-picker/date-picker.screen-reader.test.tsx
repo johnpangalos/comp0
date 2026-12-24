@@ -72,7 +72,7 @@ describe("date picker for a screen reader", () => {
     await user.keyboard("{Enter}");
     expect(await virtual.spokenPhraseLog()).toEqual([
       "dialog, Calendar",
-      "button, Tuesday, July 14, 2026",
+      "button, Tuesday, July 14, 2026, pressed",
     ]);
     await user.keyboard("{ArrowRight}");
     expect(await virtual.lastSpokenPhrase()).toBe("button, Wednesday, July 15, 2026");

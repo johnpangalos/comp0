@@ -63,7 +63,7 @@ describe("week picker for a screen reader", () => {
     await user.keyboard("{Enter}");
     expect((await virtual.spokenPhraseLog()).slice(-2)).toEqual([
       "dialog, Choose week",
-      "button, W28 · Jul 6 – 12, 2026",
+      "button, W28 · Jul 6 – 12, 2026, pressed",
     ]);
     await user.keyboard("{ArrowDown}");
     expect(await virtual.lastSpokenPhrase()).toBe("button, W29 · Jul 13 – 19, 2026");
@@ -93,5 +93,19 @@ describe("week picker for a screen reader", () => {
     expect(await virtual.lastSpokenPhrase()).toBe(
       closed.replace("W28 · Jul 6 – 12", "W29 · Jul 13 – 19"),
     );
+  });
+
+  it("says the focused selected week is pressed, and only that week", async () => {
+    const { user } = await start();
+    await user.tab();
+    await user.keyboard("{Enter}");
+    expect(await virtual.lastSpokenPhrase()).toBe("button, W28 · Jul 6 – 12, 2026, pressed");
+    await user.keyboard("{ArrowDown}");
+    expect(await virtual.lastSpokenPhrase()).toBe("button, W29 · Jul 13 – 19, 2026");
+    await user.keyboard("{Enter}");
+    await user.keyboard("{Enter}");
+    expect(await virtual.lastSpokenPhrase()).toBe("button, W29 · Jul 13 – 19, 2026, pressed");
+    await user.keyboard("{ArrowUp}");
+    expect(await virtual.lastSpokenPhrase()).toBe("button, W28 · Jul 6 – 12, 2026");
   });
 });
