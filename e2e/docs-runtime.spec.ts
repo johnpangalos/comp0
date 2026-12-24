@@ -224,3 +224,28 @@ test("the take-apart drawing starts fresh on the next page and follows its examp
   await anatomy.getByRole("button", { name: "Size Medium", exact: true }).click();
   await expect(distance).toHaveValue("100");
 });
+
+test("tabbing back through the parts never leaves focus behind the pinned drawing", async ({
+  page,
+}) => {
+  // A narrow desktop window stacks the drawing over the list. This is not in docs-mobile.spec.ts
+  // because Tab does not move between buttons in WebKit's emulated phone.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/components/table");
+  await page.waitForLoadState("networkidle");
+  const anatomy = page.getByRole("region", { name: "Anatomy", exact: true });
+  const slider = anatomy.getByRole("slider", { name: "Distance between the parts" });
+  const parts = anatomy.getByRole("listitem").getByRole("button");
+  await parts.last().focus();
+  for (let index = (await parts.count()) - 2; index >= 0; index--) {
+    await page.keyboard.press("Shift+Tab");
+    const part = parts.nth(index);
+    await expect(part).toBeFocused();
+    await expect
+      .poll(async () => {
+        const top = await part.evaluate((element) => element.getBoundingClientRect().top);
+        return top - (await slider.evaluate((element) => element.getBoundingClientRect().bottom));
+      })
+      .toBeGreaterThanOrEqual(0);
+  }
+});

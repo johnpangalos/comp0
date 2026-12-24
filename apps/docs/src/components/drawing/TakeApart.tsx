@@ -71,7 +71,7 @@ function Drawing({ scene, apart, active, label }: DrawingProps) {
   return (
     <svg
       aria-label={label}
-      className="block max-h-[38rem] w-full"
+      className="block max-h-[min(38rem,calc(100svh-12rem))] w-full @max-4xl:[@media(min-height:36rem)]:max-h-[30svh]"
       fill="none"
       role="img"
       strokeWidth="2.5"
@@ -177,30 +177,39 @@ export function TakeApart({ title, scene, parts, children }: TakeApartProps) {
 
   return (
     <div className="@container">
-      <div className="grid overflow-hidden rounded-2xl @3xl:grid-cols-[5fr_4fr]">
-        <div className="flex min-w-0 flex-col justify-center bg-teal-400 p-3 text-zinc-950 sm:p-6">
-          <Drawing
-            active={active}
-            apart={distance / 100}
-            label={`${title} drawn as stacked sheets, one for each numbered part`}
-            scene={scene}
-          />
-          <div className="mt-2 flex items-center gap-4 px-2 text-lg/7 font-semibold">
-            <span aria-hidden="true">Together</span>
-            <Slider
-              aria-label="Distance between the parts"
-              className="h-11 min-w-0 flex-1 cursor-pointer accent-zinc-950 outline-none focus-visible:outline-3 focus-visible:outline-zinc-950"
-              onChange={(next) => {
-                cancelAnimationFrame(frame.current);
-                moveTo(next);
-              }}
-              value={distance}
+      {/* The drawing stays in view until the parts list has scrolled past, so choosing a part always
+          shows where it is. Stacked, the whole panel sticks, unless the screen is too short to
+          leave room for the list. Clip, not hidden: a scroll container would hold it in place. */}
+      <div className="isolate flex flex-col overflow-clip rounded-2xl @4xl:grid @4xl:grid-cols-[9fr_8fr]">
+        <div className="z-10 flex min-w-0 flex-col justify-center bg-teal-400 p-3 text-zinc-950 sm:p-6 @max-4xl:[@media(min-height:36rem)]:sticky @max-4xl:[@media(min-height:36rem)]:top-16">
+          <div className="min-w-0 @4xl:sticky @4xl:top-20">
+            <Drawing
+              active={active}
+              apart={distance / 100}
+              label={`${title} drawn as stacked sheets, one for each numbered part`}
+              scene={scene}
             />
-            <span aria-hidden="true">Apart</span>
+            <div className="mt-2 flex items-center gap-4 px-2 text-lg/7 font-semibold">
+              <span aria-hidden="true">Together</span>
+              <Slider
+                aria-label="Distance between the parts"
+                className="h-11 min-w-0 flex-1 cursor-pointer accent-zinc-950 outline-none focus-visible:outline-3 focus-visible:outline-zinc-950"
+                onChange={(next) => {
+                  cancelAnimationFrame(frame.current);
+                  moveTo(next);
+                }}
+                value={distance}
+              />
+              <span aria-hidden="true">Apart</span>
+            </div>
           </div>
         </div>
-        <div className="flex min-w-0 flex-col justify-center gap-6 bg-white p-4 sm:p-6 dark:bg-zinc-800">
-          {children && <div ref={example}>{children}</div>}
+        <div className="flex min-w-0 flex-col justify-center gap-6 bg-white p-4 sm:p-6 dark:bg-zinc-800 @max-4xl:[@media(min-height:36rem)]:[&_:is(a,button,input,select,textarea,[tabindex])]:scroll-mt-[calc(30svh+7rem)]">
+          {children && (
+            <div className="max-sm:-mx-2 [&>.docs-example]:px-3" ref={example}>
+              {children}
+            </div>
+          )}
           <ol className="grid gap-1" role="list">
             {parts.map((part, index) => (
               <li key={part.name}>

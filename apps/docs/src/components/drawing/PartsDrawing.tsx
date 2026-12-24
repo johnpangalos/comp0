@@ -29,12 +29,12 @@ export function PartsDrawing({ doc, children }: PartsDrawingProps) {
   }
   return (
     <div className="@container">
-      <div className="grid overflow-hidden rounded-2xl @3xl:grid-cols-[5fr_4fr]">
+      <div className="grid overflow-hidden rounded-2xl @4xl:grid-cols-[9fr_8fr]">
         <div className="grid place-items-center bg-teal-400 p-6 text-zinc-950 [--drawing-paper:var(--color-white)]">
           <ShapeDrawing className="w-full max-w-md" slug={slug} />
         </div>
         <div className="flex min-w-0 flex-col justify-center gap-6 bg-white p-4 sm:p-6 dark:bg-zinc-800">
-          {children}
+          {children && <div className="max-sm:-mx-2 [&>.docs-example]:px-3">{children}</div>}
           {parts.map((part) => (
             <div className="p-2 text-zinc-950 dark:text-white" key={part.name}>
               <p className="text-lg/6 font-semibold">{part.name}</p>
