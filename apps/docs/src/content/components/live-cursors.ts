@@ -83,6 +83,7 @@ export default component({
   accessibility: [
     "Cursors are hidden from assistive technology, where constant movement is noise. LiveCursorsFollow is the equivalent: it moves focus to where the person is.",
     "Show a name with each cursor. A color alone does not say who it is.",
+    "LiveSelection only paints, so assistive technology hears nothing of it. Write who selected which words next to the text, and describe their LiveCursorsFollow button with that sentence.",
     "If you animate the movement, stop it for prefers-reduced-motion.",
     "Keep LiveCursor outside LiveCursorsText, so names never become part of the text.",
     "Render each person's cursor in a component of its own, so one moving pointer does not render the rest.",

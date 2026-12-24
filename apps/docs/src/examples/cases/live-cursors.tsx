@@ -62,10 +62,15 @@ export function Example() {
         {text}
       </LiveCursorsText>
       <LiveSelection value="maya" anchor={anchor} highlight="example-maya" />
+      {/* A highlight is only color: say who selected what, next to the text. */}
+      <p id="maya-selection" className="text-sm text-zinc-600 dark:text-zinc-400">
+        Maya selected “{anchor.exact}”
+      </p>
       <JonsCursor />
       <div className="flex flex-wrap gap-2">
         <LiveCursorsFollow
           value="maya"
+          aria-describedby="maya-selection"
           className="rounded-lg border border-zinc-950/10 bg-white px-3 py-2 text-sm font-medium text-zinc-900 shadow-xs outline-zinc-500 hover:bg-zinc-50 focus-visible:outline-2 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:outline-zinc-300 dark:hover:bg-zinc-800"
         >
           Go to Maya
