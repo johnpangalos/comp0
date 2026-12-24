@@ -42,7 +42,7 @@ export function Example() {
             Europe
           </div>
           <ComboboxOption
-            className="group flex items-center justify-between cursor-pointer rounded-md px-2 py-2.5 text-sm text-zinc-800 hover:bg-zinc-100 data-active:bg-zinc-100 data-active:text-zinc-950 focus-visible:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-zinc-900 sm:py-1.5 dark:text-zinc-100 dark:hover:bg-zinc-800 dark:data-active:bg-zinc-800 dark:data-active:text-zinc-50 dark:focus-visible:bg-zinc-900 dark:focus-visible:outline-zinc-100"
+            className="group flex items-center justify-between cursor-pointer rounded-md px-2 py-2.5 text-sm text-zinc-800 hover:bg-zinc-100 data-active:outline-2 data-active:-outline-offset-2 data-active:outline-teal-600 dark:data-active:outline-teal-400 data-active:bg-zinc-100 data-active:text-zinc-950 focus-visible:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-zinc-900 sm:py-1.5 dark:text-zinc-100 dark:hover:bg-zinc-800 dark:data-active:bg-zinc-800 dark:data-active:text-zinc-50 dark:focus-visible:bg-zinc-900 dark:focus-visible:outline-zinc-100"
             value="Warsaw"
           >
             Warsaw
@@ -52,7 +52,7 @@ export function Example() {
             />
           </ComboboxOption>
           <ComboboxOption
-            className="group flex items-center justify-between cursor-pointer rounded-md px-2 py-2.5 text-sm text-zinc-800 hover:bg-zinc-100 data-active:bg-zinc-100 data-active:text-zinc-950 focus-visible:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-zinc-900 sm:py-1.5 dark:text-zinc-100 dark:hover:bg-zinc-800 dark:data-active:bg-zinc-800 dark:data-active:text-zinc-50 dark:focus-visible:bg-zinc-900 dark:focus-visible:outline-zinc-100"
+            className="group flex items-center justify-between cursor-pointer rounded-md px-2 py-2.5 text-sm text-zinc-800 hover:bg-zinc-100 data-active:outline-2 data-active:-outline-offset-2 data-active:outline-teal-600 dark:data-active:outline-teal-400 data-active:bg-zinc-100 data-active:text-zinc-950 focus-visible:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-zinc-900 sm:py-1.5 dark:text-zinc-100 dark:hover:bg-zinc-800 dark:data-active:bg-zinc-800 dark:data-active:text-zinc-50 dark:focus-visible:bg-zinc-900 dark:focus-visible:outline-zinc-100"
             value="Lisbon"
           >
             Lisbon
@@ -70,7 +70,7 @@ export function Example() {
             Asia
           </div>
           <ComboboxOption
-            className="group flex items-center justify-between cursor-pointer rounded-md px-2 py-2.5 text-sm text-zinc-800 hover:bg-zinc-100 data-active:bg-zinc-100 data-active:text-zinc-950 focus-visible:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-zinc-900 sm:py-1.5 dark:text-zinc-100 dark:hover:bg-zinc-800 dark:data-active:bg-zinc-800 dark:data-active:text-zinc-50 dark:focus-visible:bg-zinc-900 dark:focus-visible:outline-zinc-100"
+            className="group flex items-center justify-between cursor-pointer rounded-md px-2 py-2.5 text-sm text-zinc-800 hover:bg-zinc-100 data-active:outline-2 data-active:-outline-offset-2 data-active:outline-teal-600 dark:data-active:outline-teal-400 data-active:bg-zinc-100 data-active:text-zinc-950 focus-visible:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-zinc-900 sm:py-1.5 dark:text-zinc-100 dark:hover:bg-zinc-800 dark:data-active:bg-zinc-800 dark:data-active:text-zinc-50 dark:focus-visible:bg-zinc-900 dark:focus-visible:outline-zinc-100"
             value="Tokyo"
           >
             Tokyo

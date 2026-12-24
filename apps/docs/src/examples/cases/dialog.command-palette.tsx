@@ -57,7 +57,7 @@ export function Example() {
                 {commands.map((command) => (
                   <ListBoxOption
                     key={command}
-                    className="cursor-pointer rounded-md px-2 py-2.5 text-base text-zinc-800 data-active:bg-teal-100 data-active:text-teal-950 sm:py-1.5 sm:text-sm dark:text-zinc-100 dark:data-active:bg-teal-950 dark:data-active:text-teal-50"
+                    className="cursor-pointer rounded-md px-2 py-2.5 text-base text-zinc-800 data-active:outline-2 data-active:-outline-offset-2 data-active:outline-teal-600 dark:data-active:outline-teal-400 data-active:bg-teal-100 data-active:text-teal-950 sm:py-1.5 sm:text-sm dark:text-zinc-100 dark:data-active:bg-teal-950 dark:data-active:text-teal-50"
                     onClick={(event) => {
                       event.preventDefault();
                       runCommand(command);

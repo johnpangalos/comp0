@@ -138,13 +138,13 @@ export function CommandPalette({
           >
             {entries.map((entry) => (
               <ComboboxOption
-                className="group flex cursor-default items-center justify-between gap-4 rounded-lg px-3 py-2 text-base/7 text-zinc-700 ring-teal-600/30 select-none data-active:bg-teal-100 data-active:text-teal-950 data-active:ring-1 sm:text-sm/6 dark:text-zinc-300 dark:ring-teal-400/30 dark:data-active:bg-teal-950 dark:data-active:text-teal-50"
+                className="group flex cursor-default items-center justify-between gap-4 rounded-lg px-3 py-2 text-base/7 text-zinc-700 select-none data-active:outline-2 data-active:-outline-offset-2 data-active:outline-teal-600 dark:data-active:outline-teal-400 data-active:bg-teal-100 data-active:text-teal-950 sm:text-sm/6 dark:text-zinc-300 dark:data-active:bg-teal-950 dark:data-active:text-teal-50"
                 key={entry.route}
                 textValue={entry.title}
                 value={entry.route}
               >
                 <span className="truncate">{entry.title}</span>
-                <span className="flex shrink-0 items-center gap-2 text-sm/6 text-zinc-400 sm:text-xs/6 dark:text-zinc-500">
+                <span className="flex shrink-0 items-center gap-2 text-sm/6 text-zinc-500 group-data-active:text-teal-800 sm:text-xs/6 dark:text-zinc-400 dark:group-data-active:text-teal-200">
                   <span className="max-sm:hidden">{entry.group}</span>
                   <span
                     aria-hidden="true"

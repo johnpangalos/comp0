@@ -39,7 +39,7 @@ export function Example() {
           {teammates.map((teammate) => (
             <ListBoxOption
               key={teammate.name}
-              className="cursor-pointer rounded-md px-2 py-2 text-zinc-800 select-none data-active:bg-teal-100 data-active:text-teal-950 dark:text-zinc-100 dark:data-active:bg-teal-950 dark:data-active:text-teal-50"
+              className="cursor-pointer rounded-md px-2 py-2 text-zinc-800 select-none data-active:outline-2 data-active:-outline-offset-2 data-active:outline-teal-600 dark:data-active:outline-teal-400 data-active:bg-teal-100 data-active:text-teal-950 dark:text-zinc-100 dark:data-active:bg-teal-950 dark:data-active:text-teal-50"
               textValue={teammate.name}
               value={teammate.name}
             >
