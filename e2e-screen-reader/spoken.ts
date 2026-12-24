@@ -19,6 +19,8 @@ export type Phrases = {
   unchecked: RegExp;
   tab: RegExp;
   selected: RegExp;
+  notSelected: RegExp;
+  row: RegExp;
   /** A tree item: its role, level, or position. */
   treeItem: RegExp;
   expanded: RegExp;
@@ -29,6 +31,18 @@ export type Phrases = {
    * ("Document, grouping. Rename, 1 of 3"), so its position counts there.
    */
   menuItem: RegExp;
+  /** A menubar item that opens a menu. */
+  subMenu: RegExp;
+  radio: RegExp;
+  switch: RegExp;
+  on: RegExp;
+  off: RegExp;
+  slider: RegExp;
+  spinButton: RegExp;
+  pressed: RegExp;
+  notPressed: RegExp;
+  toolbar: RegExp;
+  invalid: RegExp;
 };
 
 // The lookbehinds rule out NVDA's "not checked" and "not selected".
@@ -48,11 +62,24 @@ export const nvdaPhrases: Phrases = {
   unchecked: /\bnot checked\b/i,
   tab: /\btab\b/i,
   selected,
+  notSelected: /\bnot selected\b/i,
+  row: /\brow\b/i,
   treeItem: /\btree view item\b|\blevel \d+\b|\b\d+ of \d+\b/i,
   expanded,
   collapsed,
   dialog: /\bdialog\b/i,
+  subMenu: /\bsub ?menu\b/i,
   menuItem: /\bmenu\b|\b\d+ of \d+\b/i,
+  radio: /\bradio button\b/i,
+  switch: /\bswitch\b/i,
+  on: /\bon\b/i,
+  off: /\boff\b/i,
+  slider: /\bslider\b/i,
+  spinButton: /\bspin button\b/i,
+  pressed: /(?<!\bnot )\bpressed\b/i,
+  notPressed: /\bnot pressed\b/i,
+  toolbar: /\btool ?bar\b/i,
+  invalid: /\binvalid entry\b/i,
 };
 
 function contains(text: string, term: Term) {

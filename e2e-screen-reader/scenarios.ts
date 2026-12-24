@@ -59,6 +59,24 @@ async function expectSaid(
   await confirmSaid(context, before, captured, terms, when);
 }
 
+/**
+ * Presses `key` and checks the reader says `terms` for a status that appears because of it.
+ * Guidepup stops listening after a second of silence, and a status can take longer than that,
+ * so this keeps it listening.
+ */
+async function expectAnnounced(
+  context: ScenarioContext,
+  key: string,
+  terms: readonly Term[],
+  when: string,
+) {
+  const said = await say(context, async () => {
+    await context.page.keyboard.press(key);
+    await context.page.waitForTimeout(3_000);
+  });
+  expectHeard(said, terms, when);
+}
+
 async function confirmSaid(
   context: ScenarioContext,
   before: number,
@@ -229,6 +247,241 @@ export const scenarios: Scenario[] = [
       await expectSaid(context, "Enter", [phrases.menuItem], "open");
       await expect(page.getByRole("menuitem", { name: "Rename" })).toBeFocused();
       await expectSaid(context, "Escape", ["Actions", phrases.popupButton], "close");
+      await expect(trigger).toBeFocused();
+    },
+  },
+  {
+    slug: "accordion",
+    async run(context) {
+      const { phrases, region } = context;
+      const trigger = region.getByRole("button", { name: "Returns" });
+      await tabTo(
+        context,
+        trigger,
+        ["Returns", phrases.button, phrases.collapsed],
+        "focus on a closed section",
+      );
+      await expectSaid(context, "Enter", [phrases.expanded], "open");
+      await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    },
+  },
+  {
+    slug: "alert-dialog",
+    async run(context) {
+      const { phrases, region } = context;
+      const trigger = region.getByRole("button", { name: "Delete draft" });
+      await tabTo(context, trigger, ["Delete draft", phrases.button], "focus on the trigger");
+      await expectSaid(
+        context,
+        "Enter",
+        ["Delete this draft", phrases.dialog, "cannot be undone"],
+        "open",
+      );
+      await expectSaid(context, "Escape", ["Delete draft", phrases.button], "close");
+      await expect(trigger).toBeFocused();
+    },
+  },
+  {
+    slug: "calendar",
+    async run(context) {
+      const { phrases, region } = context;
+      await tabTo(
+        context,
+        region.getByRole("button", { name: "Tuesday, July 14, 2026" }),
+        ["July 14", phrases.pressed],
+        "focus on the selected day",
+      );
+      await expectSaid(context, "ArrowRight", ["Wednesday, July 15"], "next day");
+      await expectSaid(context, "Enter", [phrases.pressed], "pick a day");
+    },
+  },
+  {
+    slug: "radio",
+    async run(context) {
+      const { phrases, region } = context;
+      await tabTo(
+        context,
+        region.getByRole("radio", { name: "Standard" }),
+        ["Shipping method", "Standard", phrases.radio, phrases.checked],
+        "focus on the group",
+      );
+      await expectSaid(
+        context,
+        "ArrowDown",
+        ["Express", phrases.radio, phrases.checked],
+        "next radio",
+      );
+      await expect(region.getByRole("radio", { name: "Express" })).toBeChecked();
+    },
+  },
+  {
+    slug: "switch",
+    async run(context) {
+      const { phrases, region } = context;
+      const control = region.getByRole("switch", { name: "Enable alerts" });
+      await tabTo(
+        context,
+        control,
+        ["Enable alerts", phrases.switch, phrases.on],
+        "focus on the switch",
+      );
+      await expectSaid(context, "Space", [phrases.off], "turn off");
+      await expect(control).not.toBeChecked();
+    },
+  },
+  {
+    slug: "slider",
+    async run(context) {
+      const { phrases, region } = context;
+      await tabTo(
+        context,
+        region.getByRole("slider", { name: "Volume" }),
+        ["Volume", phrases.slider, "40"],
+        "focus on the thumb",
+      );
+      await expectSaid(context, "ArrowRight", ["41"], "one step up");
+    },
+  },
+  {
+    slug: "number-field",
+    async run(context) {
+      const { phrases, region } = context;
+      await tabTo(
+        context,
+        region.getByRole("spinbutton", { name: "Tickets" }),
+        ["Tickets", phrases.spinButton, "2"],
+        "focus on the field",
+      );
+      await expectSaid(context, "ArrowUp", ["3"], "one more");
+    },
+  },
+  {
+    slug: "toggle-button",
+    async run(context) {
+      const { phrases, region } = context;
+      const bold = region.getByRole("button", { name: "Bold" });
+      await tabTo(context, bold, ["Bold", phrases.pressed], "focus on a pressed button");
+      await expectSaid(context, "Space", [phrases.notPressed], "release");
+      await expect(bold).toHaveAttribute("aria-pressed", "false");
+    },
+  },
+  {
+    slug: "toolbar",
+    async run(context) {
+      const { phrases, region } = context;
+      await tabTo(
+        context,
+        region.getByRole("button", { name: "Bold" }),
+        ["Text formatting", phrases.toolbar],
+        "focus on the toolbar",
+      );
+      await expectSaid(context, "ArrowRight", ["Italic", phrases.notPressed], "next button");
+    },
+  },
+  {
+    slug: "tooltip",
+    async run(context) {
+      await tabTo(
+        context,
+        context.region.getByRole("button", { name: "Hover or focus" }),
+        ["Hover or focus", "Helpful context"],
+        "focus on the trigger",
+      );
+    },
+  },
+  {
+    slug: "grid-list",
+    async run(context) {
+      const { phrases, region } = context;
+      await tabTo(
+        context,
+        region.getByRole("row", { name: /report\.pdf/ }).first(),
+        ["report", phrases.row],
+        "focus on the selected row",
+      );
+      // NVDA leaves "selected" out for a row that takes focus and says it when that changes.
+      await expectSaid(context, "ArrowDown", ["photos", phrases.notSelected], "next row");
+      await expectSaid(context, "Space", [phrases.selected], "select it");
+    },
+  },
+  {
+    slug: "autocomplete",
+    async run(context) {
+      const { region } = context;
+      await tabTo(
+        context,
+        region.getByRole("searchbox", { name: "Destination" }),
+        ["Destination"],
+        "focus on the field",
+      );
+      await expectAnnounced(context, "z", [/\bno (matches|destinations)\b/i], "nothing matches");
+    },
+  },
+  {
+    slug: "toast",
+    async run(context) {
+      const { phrases, region } = context;
+      await tabTo(
+        context,
+        region.getByRole("button", { name: "Save" }),
+        ["Save", phrases.button],
+        "focus on the button",
+      );
+      await expectAnnounced(context, "Enter", ["Saved"], "the notification");
+    },
+  },
+  {
+    slug: "menubar",
+    async run(context) {
+      const { page, phrases, region } = context;
+      await tabTo(
+        context,
+        region.getByRole("menuitem", { name: "File" }),
+        ["File", phrases.subMenu],
+        "focus on the menubar",
+      );
+      await expectSaid(context, "ArrowRight", ["Edit", phrases.subMenu], "next menu");
+      await expectSaid(context, "Enter", ["Undo"], "open");
+      await expect(page.getByRole("menuitem", { name: "Undo" })).toBeFocused();
+    },
+  },
+  {
+    slug: "error-summary",
+    async run(context) {
+      const { phrases, region } = context;
+      const submit = region.getByRole("button", { name: "Continue" });
+      await tabTo(context, submit, ["Continue", phrases.button], "focus on the button");
+      await expectSaid(context, "Enter", ["There is a problem"], "the summary takes focus");
+      const input = region.getByRole("textbox", { name: "Email address" });
+      await tabTo(
+        context,
+        input,
+        ["Email address", phrases.invalid, "Enter a valid email address"],
+        "focus on the invalid field",
+      );
+    },
+  },
+  {
+    slug: "rating",
+    async run(context) {
+      const { phrases, region } = context;
+      await tabTo(
+        context,
+        region.getByRole("radio", { name: "3 of 5 stars" }),
+        ["3 of 5 stars", phrases.checked],
+        "focus on the rating",
+      );
+      await expectSaid(context, "ArrowRight", ["4 of 5 stars", phrases.checked], "one more star");
+    },
+  },
+  {
+    slug: "date-picker",
+    async run(context) {
+      const { phrases, region } = context;
+      const trigger = region.getByRole("button", { name: "Choose date" });
+      await tabTo(context, trigger, ["Choose date", phrases.button], "focus on the trigger");
+      await expectSaid(context, "Enter", ["July 14"], "open on the chosen day");
+      await expectSaid(context, "Escape", ["Choose date", phrases.button], "close");
       await expect(trigger).toBeFocused();
     },
   },
