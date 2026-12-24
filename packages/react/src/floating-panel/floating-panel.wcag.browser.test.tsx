@@ -1,3 +1,5 @@
+import { render as renderInto } from "@testing-library/react";
+import { act } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { cleanupRoots, render } from "../../test/render.js";
@@ -107,5 +109,70 @@ describe("floating panel with a single pointer and no dragging", () => {
     rerender(<Fixture open />);
     await clickArea(300, 200);
     expect(surface().x).toBe(start.x);
+  });
+
+  it("forgets a waiting move on Escape after focus left the panel", async () => {
+    render(
+      <>
+        <button type="button">Elsewhere</button>
+        <Fixture />
+      </>,
+    );
+    const start = surface();
+    await userEvent.click(page.getByRole("button", { name: "Move panel" }));
+    act(() => (page.getByRole("button", { name: "Elsewhere" }).element() as HTMLElement).focus());
+    await userEvent.keyboard("{Escape}");
+    expect(page.getByRole("dialog").query()).not.toBeNull();
+    await clickArea(300, 200);
+    expect(surface().x).toBe(start.x);
+  });
+
+  it("lets a control that is not a button do its own work after a handle click", async () => {
+    render(
+      <FloatingPanelGroup>
+        <FloatingPanel defaultOpen>
+          <FloatingPanelSurface style={{ width: 200, height: 150 }}>
+            <FloatingPanelDragHandle />
+            {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a control without a button element is what is tested */}
+            <FloatingPanelClose as="div" role="button">
+              Close
+            </FloatingPanelClose>
+          </FloatingPanelSurface>
+        </FloatingPanel>
+      </FloatingPanelGroup>,
+    );
+    await userEvent.click(page.getByRole("button", { name: "Move panel" }));
+    await userEvent.click(page.getByRole("button", { name: "Close panel" }));
+    expect(page.getByRole("dialog").query()).toBeNull();
+  });
+
+  it("lets a control in a shadow root do its own work after a handle click", async () => {
+    const host = document.body.appendChild(document.createElement("div"));
+    const root = host.attachShadow({ mode: "open" });
+    const container = root.appendChild(document.createElement("div"));
+    renderInto(<Fixture />, { container });
+    await userEvent.click(page.getByRole("button", { name: "Move panel" }));
+    await userEvent.click(page.getByRole("button", { name: "Close panel" }));
+    expect(page.getByRole("dialog").query()).toBeNull();
+    host.remove();
+  });
+
+  it("drags by a label in the header", async () => {
+    render(
+      <FloatingPanelGroup as="div" data-testid="area" style={{ width: 600, height: 400 }}>
+        <FloatingPanel defaultOpen defaultPosition={{ x: 0, y: 0 }}>
+          <FloatingPanelSurface style={{ width: 200, height: 150 }}>
+            <FloatingPanelHeader>
+              <FloatingPanelTitle as="label">Layers</FloatingPanelTitle>
+            </FloatingPanelHeader>
+          </FloatingPanelSurface>
+        </FloatingPanel>
+      </FloatingPanelGroup>,
+    );
+    const start = surface();
+    await userEvent.dragAndDrop(page.getByText("Layers"), page.getByTestId("area"), {
+      targetPosition: { x: 300, y: 200 },
+    });
+    expect(surface().x).toBeGreaterThan(start.x + 100);
   });
 });

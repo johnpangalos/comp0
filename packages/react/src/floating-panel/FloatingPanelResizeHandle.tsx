@@ -9,7 +9,7 @@ import {
 } from "react";
 import { dataAttr, useComposedRefs } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
-import { DRAG_DISTANCE, useClickToPlace } from "./floating-panel-placement.js";
+import { DRAG_DISTANCE, useClickToPlace } from "../internal/click-to-place.js";
 import { useFloatingPanelContext, type FloatingPanelSize } from "./floating-panel-shared.js";
 
 const RESIZE_STEP = 16;
@@ -125,8 +125,9 @@ export function FloatingPanelResizeHandle({
 
   useClickToPlace({
     placing,
-    open: panel.open,
+    enabled: panel.open && !disabled,
     handle: handleRef,
+    controls: "label, [data-floating-panel-no-drag]",
     place: resizeBy,
     finish() {
       // The size was announced by the resize itself.
@@ -134,6 +135,7 @@ export function FloatingPanelResizeHandle({
       setPlacing(false);
       panel.setResizing(false);
     },
+    cancel: cancelKeyboardResize,
   });
   const composedRef = useComposedRefs(handleRef, ref);
 

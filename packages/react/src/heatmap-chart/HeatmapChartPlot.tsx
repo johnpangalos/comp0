@@ -47,6 +47,24 @@ export function HeatmapChartCell({ cell, ref, ...props }: HeatmapChartCellProps)
   );
 }
 
+/**
+ * Whether gaps leave a row that shares no column, not even through other rows, with the first one.
+ * Up and Down can't reach it, so there Left and Right carry on from one row into the next.
+ */
+function hasUnreachableRow(cells: readonly HeatmapChartCellState[], rowCount: number) {
+  const rows = new Set(cells.slice(0, 1).map((cell) => cell.rowIndex));
+  const columns = new Set<number>();
+  let reached = -1;
+  while (reached < rows.size + columns.size) {
+    reached = rows.size + columns.size;
+    for (const { columnIndex, rowIndex } of cells) {
+      if (rows.has(rowIndex)) columns.add(columnIndex);
+      else if (columns.has(columnIndex)) rows.add(rowIndex);
+    }
+  }
+  return rows.size < rowCount;
+}
+
 export type HeatmapChartPlotProps = Omit<
   ComponentProps<"svg">,
   "children" | "aria-label" | "role" | "viewBox"
@@ -98,10 +116,10 @@ export function HeatmapChartPlot({ children, ref, ...props }: HeatmapChartPlotPr
     if (key === "ArrowUp") return above[currentIndex] ?? currentIndex;
     if (key === "ArrowDown") return below[currentIndex] ?? currentIndex;
     const target = cells[currentIndex + (key === "ArrowLeft" ? -1 : 1)];
-    // With gaps a row may share no column with its neighbours, so Left and Right carry on into
-    // the next row; a full grid keeps them inside their row.
-    const sparse = cells.length < columns.length * rows.length;
-    if (target && (sparse || target.rowIndex === current.rowIndex)) return target.index;
+    if (!target) return currentIndex;
+    if (target.rowIndex === current.rowIndex || hasUnreachableRow(cells, rows.length)) {
+      return target.index;
+    }
     return currentIndex;
   };
   const xTicks = columns.map((label, index) => ({

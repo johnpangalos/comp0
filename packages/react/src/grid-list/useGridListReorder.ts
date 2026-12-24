@@ -9,6 +9,12 @@ import {
 } from "./grid-list-order.js";
 import { type GridListDndContextValue, type GridListDropTarget } from "./grid-list-shared.js";
 
+/** Whether the row is still there and enabled: it can change while a move waits for its place. */
+export function canMoveRow(collection: Collection, value: string | undefined) {
+  const row = value === undefined ? undefined : collection.get(value);
+  return row !== undefined && !row.disabled;
+}
+
 /**
  * Drag, drop, and keyboard reordering for one standalone GridList: the pending
  * drag, its drop target, the live-region announcement, and the context the
@@ -112,7 +118,7 @@ export function useGridListReorder(options: {
         setAnnouncement(gridListMessages.placing(label));
       },
       place: (value) => {
-        if (value === dragValue) {
+        if (value === dragValue || !canMoveRow(collection, dragValue)) {
           cancelWithAnnouncement();
           return;
         }

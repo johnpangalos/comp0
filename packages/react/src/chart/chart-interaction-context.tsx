@@ -20,7 +20,7 @@ const outsideChart = createValueStore(empty);
 
 type Point = { x: number; y: number };
 
-/** How long the pointer rests on another mark, on its way to the tooltip, before that mark wins. */
+/** How long the pointer may rest where it isn't clearly on its way before what is under it wins. */
 const restDelay = 300;
 /** How long the pointer may be off a mark, over nothing, before its tooltip closes. */
 const clearDelay = 150;
@@ -43,6 +43,12 @@ function headingTo(point: Point, from: Point, to: DOMRect) {
   keep(point.y - (from.y - slack), point.y - to.top);
   keep(from.y + slack - point.y, to.bottom - point.y);
   return start <= end;
+}
+
+function distanceTo(box: DOMRect, point: Point) {
+  const dx = Math.max(box.left - point.x, 0, point.x - box.right);
+  const dy = Math.max(box.top - point.y, 0, point.y - box.bottom);
+  return Math.hypot(dx, dy);
 }
 
 type ChartInteractionContextValue = {
@@ -94,8 +100,10 @@ function createInteraction(generatedId: string): ChartInteractionContextValue {
   let pointer: Point | undefined;
   // Where the pointer was at Escape: a mark uncovered by the tooltip is not a new hover.
   let dismissedAt: Point | undefined;
+  // The mark the pointer is on right now; `hovered` outlives it on the way to the tooltip.
+  let under: ActiveChartValue | null = null;
   // Set while the pointer crosses from a mark to the tooltip, over gaps and other marks.
-  let travel: { from: Point; to: DOMRect; over: ActiveChartValue | null } | null = null;
+  let travel: { from: Point; to: DOMRect } | null = null;
   function publish(active: ActiveChartValue | null) {
     state.set({ active, hoveredKey: hovered?.key ?? null, dismissedKey });
     activeKey.set(active?.key ?? null);
@@ -107,19 +115,32 @@ function createInteraction(generatedId: string): ChartInteractionContextValue {
   }
   function stopTravel() {
     clearTimeout(hoverTimer);
-    hoverTimer = undefined;
     travel = null;
+  }
+  /** Settles on what is under the pointer after `delay`, unless something happens before. */
+  function settleAfter(delay: number) {
+    clearTimeout(hoverTimer);
+    hoverTimer = setTimeout(settle, delay);
+  }
+  /**
+   * The pointer is on its way at `point`. It may rest as long as it likes in a gap that took it
+   * closer to the tooltip; over another mark or no closer than it began, resting ends the travel.
+   */
+  function travelAt(point: Point) {
+    if (!travel) return;
+    clearTimeout(hoverTimer);
+    const closer = distanceTo(travel.to, point) < distanceTo(travel.to, travel.from);
+    if (under || !closer) settleAfter(restDelay);
   }
   function hover(value: ActiveChartValue) {
     stopTravel();
     hovered = value;
     activate(value);
   }
-  function endTravel() {
-    const over = travel?.over;
+  function settle() {
     stopTravel();
-    if (over) {
-      hover(over);
+    if (under) {
+      hover(under);
       return;
     }
     hovered = null;
@@ -141,65 +162,50 @@ function createInteraction(generatedId: string): ChartInteractionContextValue {
       const { active } = state.get();
       if (!active) return;
       stopTravel();
-      dismissedKey = active.key;
       dismissedAt = pointer;
-      publish(active);
+      // Only a mark that still has the pointer or the focus stays active without its tooltip.
+      hovered = under;
+      const kept = active.key === focused?.key ? focused : (under ?? focused);
+      dismissedKey = kept?.key ?? null;
+      publish(kept);
     },
-    // Outside the window no further move ends the travel.
     pointerLeft() {
-      if (!travel) return;
-      travel.over = null;
-      clearTimeout(hoverTimer);
-      hoverTimer = setTimeout(endTravel, clearDelay);
+      if (travel) settleAfter(clearDelay);
     },
     pointerMoved(point) {
       pointer = point;
       if (!travel) return;
-      clearTimeout(hoverTimer);
-      if (!headingTo(point, travel.from, travel.to)) {
-        endTravel();
-        return;
-      }
-      if (travel.over) hoverTimer = setTimeout(endTravel, restDelay);
+      if (headingTo(point, travel.from, travel.to)) travelAt(point);
+      else settle();
     },
     scheduleHoverClear(key, point) {
-      if (travel) {
-        if (travel.over?.key !== key) return;
-        travel.over = null;
-        clearTimeout(hoverTimer);
-        return;
-      }
-      clearTimeout(hoverTimer);
-      const { active, hoveredKey } = state.get();
+      if (under?.key === key) under = null;
+      if (travel || hovered?.key !== key) return;
       const to = surface?.getBoundingClientRect();
       const from = pointer ?? point;
-      if (to?.width && from && point && hoveredKey === key && active?.key === key) {
+      if (to?.width && from && point && state.get().active?.key === key) {
         if (headingTo(point, from, to)) {
-          travel = { from, to, over: null };
+          travel = { from, to };
+          travelAt(point);
           return;
         }
       }
-      hoverTimer = setTimeout(() => {
-        if (hovered?.key !== key) return;
-        hovered = null;
-        publish(focused);
-      }, clearDelay);
+      settleAfter(clearDelay);
     },
     setFocused(value) {
-      // The pointer has left the hovered mark, so a later blur must not show it again.
-      if (travel || hoverTimer !== undefined) hovered = travel?.over ?? null;
       stopTravel();
+      // A mark the pointer has left must not come back when this one loses focus.
+      hovered = under;
       focused = value;
       activate(value);
     },
     setHovered(value, point) {
+      under = value;
       if (dismissedAt && point?.x === dismissedAt.x && point.y === dismissedAt.y) return;
       dismissedAt = undefined;
       if (travel && point && hovered?.key !== value.key) {
         if (headingTo(point, travel.from, travel.to)) {
-          travel.over = value;
-          clearTimeout(hoverTimer);
-          hoverTimer = setTimeout(endTravel, restDelay);
+          travelAt(point);
           return;
         }
       }

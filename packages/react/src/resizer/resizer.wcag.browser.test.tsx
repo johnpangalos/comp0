@@ -1,5 +1,5 @@
 import { cleanup } from "@testing-library/react";
-import { useState } from "react";
+import { act, useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "../../test/render.js";
@@ -54,6 +54,15 @@ describe("resizer with a single pointer and no dragging", () => {
     await clickArea(248);
     await userEvent.click(separator());
     await userEvent.click(page.getByRole("button", { name: "Other" }));
+    await clickArea(248);
+    expect(value()).toBe("180");
+  });
+
+  it("is called off by Escape after focus moved elsewhere", async () => {
+    render(<Fixture />);
+    await userEvent.click(separator());
+    act(() => (page.getByRole("button", { name: "Other" }).element() as HTMLElement).focus());
+    await userEvent.keyboard("{Escape}");
     await clickArea(248);
     expect(value()).toBe("180");
   });

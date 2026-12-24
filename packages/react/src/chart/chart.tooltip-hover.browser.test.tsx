@@ -96,4 +96,32 @@ describe("chart tooltip hover", () => {
     await wait(500);
     expect(tooltip().hidden).toBe(true);
   });
+
+  it("closes when the pointer rests just past its mark, no closer to the tooltip", async () => {
+    show();
+    // The plot cuts the lower mark off at its bottom edge.
+    const plot = document.querySelector("svg")!.getBoundingClientRect();
+    const body = document.body.getBoundingClientRect();
+    const at = (y: number) => ({
+      position: { x: plot.x + 50 - body.x, y: plot.bottom + y - body.y },
+    });
+    await act(async () => userEvent.hover(document.body, at(-2)));
+    expect(tooltip().textContent).toBe("Item: Lower, Count: 1");
+    await act(async () => userEvent.hover(document.body, at(4)));
+    await wait(500);
+    expect(tooltip().hidden).toBe(true);
+  });
+
+  it("leaves no mark active after Escape on the way to the tooltip", async () => {
+    show();
+    await hover(mark("Lower"));
+    const upper = mark("Upper").getBoundingClientRect();
+    const body = document.body.getBoundingClientRect();
+    const gap = { x: upper.x + 50 - body.x, y: upper.y - 20 - body.y };
+    await act(async () => userEvent.hover(document.body, { position: gap }));
+    await act(async () => userEvent.keyboard("{Escape}"));
+    expect(tooltip().hidden).toBe(true);
+    await wait(500);
+    expect(mark("Lower").hasAttribute("data-active")).toBe(false);
+  });
 });

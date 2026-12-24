@@ -1,8 +1,18 @@
 import { type ComponentProps, type PointerEvent } from "react";
 import { dataAttr } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
-import { ownsPointerGesture } from "./floating-panel-placement.js";
 import { useFloatingPanelContext } from "./floating-panel-shared.js";
+
+function ownsPointerGesture(target: EventTarget | null) {
+  return (
+    target instanceof Element &&
+    Boolean(
+      target.closest(
+        "button, a, input, select, textarea, [contenteditable], [data-floating-panel-no-drag]",
+      ),
+    )
+  );
+}
 
 export type FloatingPanelHeaderProps = ComponentProps<"div"> & AsProp;
 

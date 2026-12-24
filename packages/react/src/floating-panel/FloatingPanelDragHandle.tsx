@@ -9,7 +9,7 @@ import {
 } from "react";
 import { dataAttr, useComposedRefs } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
-import { DRAG_DISTANCE, useClickToPlace } from "./floating-panel-placement.js";
+import { DRAG_DISTANCE, useClickToPlace } from "../internal/click-to-place.js";
 import { useFloatingPanelContext, type FloatingPanelPosition } from "./floating-panel-shared.js";
 
 const MOVE_STEP = 16;
@@ -73,8 +73,9 @@ export function FloatingPanelDragHandle({
 
   useClickToPlace({
     placing,
-    open: panel.open,
+    enabled: panel.open && !disabled,
     handle: handleRef,
+    controls: "label, [data-floating-panel-no-drag]",
     place: panel.moveBy,
     finish() {
       // The place was announced by the move itself.
@@ -82,6 +83,7 @@ export function FloatingPanelDragHandle({
       setPlacing(false);
       panel.setMoving(false);
     },
+    cancel: cancelKeyboardMove,
   });
   const composedRef = useComposedRefs(handleRef, ref);
 

@@ -154,20 +154,22 @@ function GridListItemPart({
         }}
         onClick={(event: MouseEvent<HTMLDivElement>) => {
           const dnd = drag?.store.session();
-          if (resolvedDisabled && !dnd?.placing) {
+          const ownerWindow = event.currentTarget.ownerDocument.defaultView;
+          const target =
+            ownerWindow && event.target instanceof ownerWindow.Element ? event.target : null;
+          const onControl =
+            target !== null &&
+            focusableWithin(event.currentTarget).some((el) => el.contains(target));
+          if (resolvedDisabled) {
             event.preventDefault();
+            // A disabled row does nothing itself but still is a place for another one.
+            if (dnd?.placing && !onControl) dnd.place(value);
             return;
           }
           onClick?.(event);
-          if (event.defaultPrevented) return;
           // Clicking an interactive child performs its action without
           // changing the selection.
-          const ownerWindow = event.currentTarget.ownerDocument.defaultView;
-          const target =
-            ownerWindow && event.target instanceof ownerWindow.HTMLElement ? event.target : null;
-          if (target && focusableWithin(event.currentTarget).some((el) => el.contains(target))) {
-            return;
-          }
+          if (event.defaultPrevented || onControl) return;
           if (dnd?.placing) {
             dnd.place(value);
             return;

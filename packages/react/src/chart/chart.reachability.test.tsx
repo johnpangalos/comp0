@@ -69,6 +69,33 @@ describe("chart keyboard reachability", () => {
     expect(document.activeElement).toBe(cells[1]);
   });
 
+  it("keeps Left and Right in their row when Up and Down reach every row", async () => {
+    const { container, user } = setup(
+      <HeatmapChart
+        xLabel="Time"
+        yLabel="Day"
+        valueLabel="Count"
+        values={[
+          { x: "A", y: "1", value: 1 },
+          { x: "B", y: "1", value: 2 },
+          { x: "A", y: "2", value: 3 },
+        ]}
+      >
+        <HeatmapChartPlot aria-label="Cells">
+          {(cell) => (
+            <HeatmapChartCell key={cell.index} cell={cell}>
+              <rect />
+            </HeatmapChartCell>
+          )}
+        </HeatmapChartPlot>
+      </HeatmapChart>,
+    );
+    const cells = [...container.querySelectorAll<SVGGElement>("[data-comp0='heatmap-chart-cell']")];
+    act(() => cells[1]!.focus());
+    await user.keyboard("{ArrowRight}");
+    expect(document.activeElement).toBe(cells[1]);
+  });
+
   it("reaches a sankey stage that a link also skips", async () => {
     const { container, user } = setup(
       <SankeyChart

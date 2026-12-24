@@ -54,6 +54,7 @@ export function GridListReorderGroup({
   });
   useGridListPlacing({
     placing: Boolean(session.source?.placing),
+    movable: session.canPlace,
     lists: registry.listElements,
     cancel: session.cancelKeyboardMove,
   });

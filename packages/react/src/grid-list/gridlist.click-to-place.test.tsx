@@ -1,6 +1,7 @@
 import { act } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { setup } from "../../test/render.js";
+import { GridList, GridListDragHandle, GridListItem } from "./index.js";
 import { GroupedLists, ReorderableList } from "../../test/grid-list-fixtures.js";
 
 describe("grid list click-to-place reordering", () => {
@@ -103,5 +104,70 @@ describe("grid list click-to-place reordering", () => {
       { todo: ["b", "a"], done: ["c"] },
       expect.objectContaining({ value: "a", to: { list: "todo", index: 1 } }),
     );
+  });
+
+  it("calls the move off when its row is removed or disabled", async () => {
+    const onReorder = vi.fn();
+    const files = (names: string[], locked = false) => (
+      <GridList aria-label="Files" onReorder={onReorder}>
+        {names.map((name) => (
+          <GridListItem key={name} value={name} textValue={name} disabled={locked && name === "b"}>
+            <GridListDragHandle>Move</GridListDragHandle>
+            {name}
+          </GridListItem>
+        ))}
+      </GridList>
+    );
+    const { container, user, rerender } = setup(files(["a", "b", "c"]));
+    const row = (value: string) => container.querySelector<HTMLElement>(`[data-value='${value}']`)!;
+
+    await user.click(row("a").querySelector("button")!);
+    rerender(files(["b", "c"]));
+    expect(container.querySelector("[aria-live]")?.textContent).toBe("Cancelled moving a.");
+    await user.click(row("c"));
+    await user.click(row("b").querySelector("button")!);
+    rerender(files(["b", "c"], true));
+    expect(container.querySelector("[aria-live]")?.textContent).toBe("Cancelled moving b.");
+    await user.click(row("c"));
+    expect(onReorder).not.toHaveBeenCalled();
+  });
+
+  it("places on a disabled row without running that row's onClick", async () => {
+    const onClick = vi.fn();
+    const onReorder = vi.fn();
+    const { container, user } = setup(
+      <GridList aria-label="Files" onReorder={onReorder}>
+        <GridListItem value="a">
+          <GridListDragHandle>Move</GridListDragHandle>a
+        </GridListItem>
+        <GridListItem value="b" disabled onClick={onClick}>
+          b
+        </GridListItem>
+      </GridList>,
+    );
+    await user.click(container.querySelector("button")!);
+    await user.click(container.querySelector("[data-value='b']")!);
+    expect(onReorder).toHaveBeenLastCalledWith(["b", "a"]);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("does not place on a row whose icon handle is clicked", async () => {
+    const onReorder = vi.fn();
+    const { container, user } = setup(
+      <GridList aria-label="Files" onReorder={onReorder}>
+        {["a", "b"].map((name) => (
+          <GridListItem key={name} value={name} textValue={name}>
+            <GridListDragHandle>
+              <svg />
+            </GridListDragHandle>
+            {name}
+          </GridListItem>
+        ))}
+      </GridList>,
+    );
+    await user.click(container.querySelector("[data-value='a'] svg")!);
+    await user.click(container.querySelector("[data-value='b'] svg")!);
+    expect(onReorder).not.toHaveBeenCalled();
+    expect(container.querySelector("[data-value='b']")!.hasAttribute("data-dragging")).toBe(true);
   });
 });

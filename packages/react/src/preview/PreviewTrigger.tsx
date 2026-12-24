@@ -40,22 +40,22 @@ export function PreviewTrigger({
       data-open={dataAttr(preview.open)}
       onFocus={(event: FocusEvent<HTMLAnchorElement>) => {
         onFocus?.(event);
-        if (event.defaultPrevented) return;
-        // Focus from a click must not keep the card once the pointer moves away.
-        if (event.currentTarget.matches(":focus-visible")) preview.hold("trigger-focus");
-        preview.setOpen(true);
+        if (!event.defaultPrevented) preview.setOpen(true);
       }}
       onBlur={(event: FocusEvent<HTMLAnchorElement>) => {
         onBlur?.(event);
-        if (!event.defaultPrevented) preview.release("trigger-focus");
+        if (!event.defaultPrevented) preview.scheduleClose();
       }}
       onPointerEnter={(event: PointerEvent<HTMLAnchorElement>) => {
         onPointerEnter?.(event);
-        if (!event.defaultPrevented) preview.scheduleOpen();
+        if (event.defaultPrevented) return;
+        preview.setPointerOn(event.currentTarget);
+        preview.scheduleOpen();
       }}
       onPointerLeave={(event: PointerEvent<HTMLAnchorElement>) => {
         onPointerLeave?.(event);
-        if (!event.defaultPrevented) preview.release("trigger-pointer");
+        preview.setPointerOn(null);
+        if (!event.defaultPrevented) preview.scheduleClose();
       }}
     />
   );

@@ -1,3 +1,4 @@
+import { useComposedRefs } from "@comp0/core";
 import { type ComponentProps, type FocusEvent, type PointerEvent } from "react";
 import { useOverlaySurface, type PopoverPlacementProps } from "../internal/overlay/index.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
@@ -30,7 +31,7 @@ export function PreviewContent({
     offset,
     onToggle,
     placement,
-    ref,
+    ref: useComposedRefs(preview.setCardElement, ref),
     style,
   });
   const Part = partElement(as, "div");
@@ -42,23 +43,26 @@ export function PreviewContent({
       // Hover or focus on the card keeps the preview open (WCAG 1.4.13).
       onPointerEnter={(event: PointerEvent<HTMLDivElement>) => {
         onPointerEnter?.(event);
-        if (!event.defaultPrevented) preview.hold("card-pointer");
+        if (event.defaultPrevented) return;
+        preview.setPointerOn(event.currentTarget);
+        preview.cancelClose();
       }}
       onPointerLeave={(event: PointerEvent<HTMLDivElement>) => {
         onPointerLeave?.(event);
-        if (!event.defaultPrevented) preview.release("card-pointer");
+        preview.setPointerOn(null);
+        if (!event.defaultPrevented) preview.scheduleClose();
       }}
       onFocus={(event: FocusEvent<HTMLDivElement>) => {
         onFocus?.(event);
-        if (!event.defaultPrevented) preview.hold("card-focus");
+        if (!event.defaultPrevented) preview.cancelClose();
       }}
       onBlur={(event: FocusEvent<HTMLDivElement>) => {
         onBlur?.(event);
         if (event.defaultPrevented) return;
         // Focus moving between elements inside the card keeps it open; only
-        // focus leaving the card releases it.
+        // focus leaving the card schedules the close.
         if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
-        preview.release("card-focus");
+        preview.scheduleClose();
       }}
     />
   );

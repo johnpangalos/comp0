@@ -73,8 +73,15 @@ export function useGridListGroupSession(options: {
     );
   };
 
+  /** Whether the picked-up row is still in its list and enabled. */
+  const canPlace = () => {
+    if (!source || !order[source.list]?.includes(source.value)) return false;
+    return !registry.row(source.value)?.disabled;
+  };
+
   return {
     source,
+    canPlace,
     target,
     startDrag(list: string, rowValue: string, label: string) {
       if (transaction.locked()) return;
@@ -164,7 +171,7 @@ export function useGridListGroupSession(options: {
     },
     place(list: string, rowValue: string | null) {
       if (!source) return;
-      if (rowValue === source.value) {
+      if (rowValue === source.value || !canPlace()) {
         announce(gridListMessages.cancelled(source.label));
         clear();
         return;

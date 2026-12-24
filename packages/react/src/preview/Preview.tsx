@@ -3,7 +3,7 @@ import { dataAttr, useControllableState } from "@comp0/core";
 import { useWarnOnce } from "../internal/dev.js";
 import { useEscapeDismiss } from "../internal/overlay/index.js";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
-import { PreviewContext, type PreviewHold } from "./preview-shared.js";
+import { PreviewContext } from "./preview-shared.js";
 
 export type PreviewProps = RootProps<{
   /** Base for the generated trigger and content ids; also the wrapper id when `as` is set. */
@@ -42,12 +42,23 @@ export function Preview({
   const generatedId = useId();
   const triggerRef = useRef<HTMLElement | null>(null);
   const intentTimer = useRef<number | undefined>(undefined);
-  const holds = useRef(new Set<PreviewHold>());
+  const cardRef = useRef<HTMLElement | null>(null);
+  const pointerOn = useRef<HTMLElement | null>(null);
   const [open, setOpen] = useControllableState({
     value: openProp,
     defaultValue: defaultOpen,
     onChange: onOpenChange,
   });
+  // Asked when the card is about to close rather than tracked: an element that is removed or
+  // hidden reports neither a blur nor a leave. Focus from a click doesn't keep the card.
+  const inUse = () => {
+    if (pointerOn.current?.isConnected) return true;
+    if (triggerRef.current?.matches(":focus-visible")) return true;
+    const card = cardRef.current;
+    return Boolean(
+      card && (card.matches(":focus-visible") || card.querySelector(":focus-visible")),
+    );
+  };
   const context = {
     open,
     setOpen(next: boolean) {
@@ -58,32 +69,34 @@ export function Preview({
     // does not flash the card; closing waits so the pointer can travel from
     // the trigger onto the card (WCAG 1.4.13).
     scheduleOpen() {
-      holds.current.add("trigger-pointer");
       window.clearTimeout(intentTimer.current);
       intentTimer.current = window.setTimeout(() => setOpen(true), openDelayMs);
     },
-    hold(hold: PreviewHold) {
-      holds.current.add(hold);
+    scheduleClose() {
       window.clearTimeout(intentTimer.current);
+      intentTimer.current = window.setTimeout(() => {
+        if (!inUse()) setOpen(false);
+      }, closeDelayMs);
     },
-    release(hold: PreviewHold) {
-      holds.current.delete(hold);
+    cancelClose() {
       window.clearTimeout(intentTimer.current);
-      if (holds.current.size > 0) return;
-      intentTimer.current = window.setTimeout(() => setOpen(false), closeDelayMs);
     },
     triggerId: `${id ?? generatedId}-trigger`,
     contentId: `${id ?? generatedId}-content`,
     setTriggerElement(element: HTMLElement | null) {
       triggerRef.current = element;
     },
+    setCardElement(element: HTMLElement | null) {
+      cardRef.current = element;
+    },
+    setPointerOn(element: HTMLElement | null) {
+      pointerOn.current = element;
+    },
   };
   useEffect(() => () => window.clearTimeout(intentTimer.current), []);
-  // A card that hides under the pointer or with focus inside reports no leave.
+  // A card that hides under the pointer reports no leave.
   useEffect(() => {
-    if (open) return;
-    holds.current.delete("card-pointer");
-    holds.current.delete("card-focus");
+    if (!open && pointerOn.current === cardRef.current) pointerOn.current = null;
   }, [open]);
   useEscapeDismiss(open, triggerRef, setOpen);
   const Root = rootElement(as);

@@ -1,23 +1,19 @@
 import {
-  useEffect,
-  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
   type ComponentProps,
   type KeyboardEvent,
-  type MouseEvent as ReactMouseEvent,
+  type MouseEvent,
   type PointerEvent,
   type RefObject,
 } from "react";
 import { dataAttr, useComposedRefs } from "@comp0/core";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { useOptionalTableColumnContext } from "../table/table-shared.js";
-import { isInteractiveTarget } from "../internal/interactive-target.js";
+import { DRAG_DISTANCE, useClickToPlace } from "../internal/click-to-place.js";
 
 const RESIZE_STEP = 16;
-/** A press that travels less than this many pixels is a click rather than a drag. */
-const DRAG_DISTANCE = 4;
 
 export type ResizerProps = Omit<ComponentProps<"span">, "onResize"> &
   AsProp & {
@@ -82,38 +78,17 @@ export function Resizer({
   };
   const inColumn = column !== null && !target;
 
-  const onPlacingClick = useEffectEvent((event: MouseEvent) => {
-    const element = selfRef.current;
-    if (!element || event.detail === 0 || element.contains(event.target as Node)) return;
-    // A click on a control does what the control does and leaves the size alone.
-    const startSize = size ?? measure();
-    if (!isInteractiveTarget(event.target) && startSize !== undefined) {
-      event.preventDefault();
-      const rect = element.getBoundingClientRect();
-      let distance = event.clientY - rect.top - rect.height / 2;
-      if (orientation === "vertical") distance = event.clientX - rect.left - rect.width / 2;
-      emit(Math.round(startSize + distance));
-    }
-    setPlacing(false);
+  useClickToPlace({
+    placing,
+    handle: selfRef,
+    place(x, y) {
+      const startSize = size ?? measure();
+      if (startSize !== undefined)
+        emit(Math.round(startSize + (orientation === "vertical" ? x : y)));
+    },
+    finish: () => setPlacing(false),
+    cancel: () => setPlacing(false),
   });
-  useEffect(() => {
-    if (!placing) return;
-    const ownerDocument = selfRef.current?.ownerDocument;
-    if (!ownerDocument) return;
-    const onClick = (event: MouseEvent) => onPlacingClick(event);
-    const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      // Consumed so the same press does not also dismiss an enclosing layer.
-      event.preventDefault();
-      setPlacing(false);
-    };
-    ownerDocument.addEventListener("click", onClick, true);
-    ownerDocument.addEventListener("keydown", onKey, true);
-    return () => {
-      ownerDocument.removeEventListener("click", onClick, true);
-      ownerDocument.removeEventListener("keydown", onKey, true);
-    };
-  }, [placing]);
   // A focusable separator must expose aria-valuenow; measure the target when
   // the consumer does not track the size themselves.
   const [measured, setMeasured] = useState<number | undefined>(undefined);
@@ -232,7 +207,7 @@ export function Resizer({
         press.current = null;
         setDragging(false);
       }}
-      onClick={(event: ReactMouseEvent<HTMLSpanElement>) => {
+      onClick={(event: MouseEvent<HTMLSpanElement>) => {
         onClick?.(event);
         const pressed = press.current;
         press.current = null;

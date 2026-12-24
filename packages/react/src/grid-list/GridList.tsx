@@ -23,7 +23,7 @@ import {
 } from "./grid-list-shared.js";
 import { useGridListKeyboard } from "./useGridListKeyboard.js";
 import { useGridListPlacing } from "./useGridListPlacing.js";
-import { useGridListReorder } from "./useGridListReorder.js";
+import { canMoveRow, useGridListReorder } from "./useGridListReorder.js";
 import { useGridListRows } from "./useGridListRows.js";
 
 type SingleGridListProps<T extends string> = {
@@ -120,6 +120,7 @@ export function GridList<T extends string = string>({
   const local = useGridListReorder({ collection, onReorder, canReorder, refocusAfterReorder });
   useGridListPlacing({
     placing: Boolean(local.dnd?.placing),
+    movable: () => canMoveRow(collection, local.dnd?.dragValue),
     lists: () => [element.current],
     cancel: () => local.dnd?.cancelKeyboardMove(),
   });
