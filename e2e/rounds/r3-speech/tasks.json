@@ -1,0 +1,8 @@
+[
+  {
+    "id": "user-info-autocomplete",
+    "title": "Identify the purpose of fields that ask for the user's own email and name",
+    "goal": "People with cognitive, memory or motor disabilities rely on the browser, or a tool that reads autocomplete tokens, to fill in or label fields that ask about themselves. Several docs examples collect the user's email or name without saying so: /components/text-field (the Email field \"We only use this for receipts\", and the \"Work email\" field of the native validation example further down), /components/error-summary (\"Email address\") and /components/modal (\"Display name\" in the Edit profile dialog). None has an autocomplete attribute; type=\"email\" alone does not identify the purpose. This fails WCAG 2.2 1.3.5 Identify Input Purpose (AA): email, name and nickname are in the Input Purposes list, and no exception applies. See it by inspecting the inputs on those pages; the examples are in apps/docs/src/examples/cases, which is also the code people copy. In the end every one of these fields carries a valid autocomplete token that matches its purpose (email; name or nickname for the display name), in every state of the field, including after a failed submit, and fields that already have a token, such as the sign-in password, keep it.",
+    "tests": ["text-field", "error-summary", "dialog", "password-field"]
+  }
+]

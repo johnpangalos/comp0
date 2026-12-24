@@ -1,0 +1,31 @@
+# Speech, round 3: where this planner looked
+
+- /components/text-field, 1.3.5: inspected both email inputs: no autocomplete token (task).
+- /components/error-summary, 1.3.5: inspected the email input: no autocomplete token (task).
+- /components/modal, 1.3.5: inspected "Display name" in the profile dialog: no autocomplete token (task).
+- /components/password-field, 1.3.5: inspected the password input: current-password, fine.
+- /components/date-range-picker, 3.3.1: typed a check-out before check-in: both inputs invalid, described by an alert, fine.
+- /components/character-count, 4.1.3: read the part: a polite atomic output tells the remaining count, fine.
+- /components/backpack example on /genui, 4.1.3: ticked extras: the remaining weight changes inside the conversation log, a live region, fine.
+- /genui/examples/night-train, 4.1.3: switched the rail line: focus returns to the select with its value, table inside the log, fine.
+- /genui/examples/record-crates, 4.1.3: switched the crate: same, fine.
+- /genui/examples/encore, screening-ballot, print-proof, soundcheck, repair-desk, 4.1.2: sent the prompt and read the form, figure and tabs: named, fine.
+- /labs/genui-edits, 4.1.3: saved, revised, tried an invalid revision: each said in an output, fine.
+- /labs/genui-edits, 2.4.3: after "Revise the answer" focus was on the body: not this area, left to operate.
+- /genui/catalog, 1.3.1: prop tables have column and row headers and names, fine.
+- /genui/overview, /learn/installation, /learn/styling, 1.3.1: headings and landmarks read, fine.
+- /, /components/select, 4.1.2: take-apart part buttons expose pressed state, the distance slider is named, fine.
+- /components, 2.4.4: card links carry name and description, fine.
+- docs sidebar, header and "On this page", 1.3.1: the styled current item has aria-current, fine.
+- every component page, 2.5.3: compared aria-label and label names with visible text, popups opened: no mismatch found.
+- every component page, 4.1.2: looked for unnamed controls and popups: none found.
+- every component page, 4.1.3: pressed up to ten buttons each and listed silent text changes: only state the focused control or selection already tells, fine.
+- /components/meter, progress-bar, range-slider, resizer, table, video-review, 4.1.2: read slider, meter and separator names and values, fine.
+- /components/comparison, 1.3.1: "Not included" and "Recommended" are in text, fine.
+- /components/run, tool-call, timeline, presence, 1.3.1: statuses are told in text, fine.
+- /components/tree, tree-grid, 4.1.2: levels, expanded and selected told, fine.
+- /components/stacked-column-chart, line-chart, pie-chart, candlestick-chart, dumbbell-chart, 1.1.1: named marks and data tables, fine.
+- /components/inventory, floating-panel, 4.1.2: move, resize and close buttons are named, fine.
+- /components/citation, carousel, radio, tag-group, slider, 1.3.1: names, states and order read, fine.
+- /components/file-trigger, drop-zone, code-editor, 4.1.2: controls are named and empty states printed, fine.
+- packages/genui TextField, 1.3.5: it has no autocomplete prop, but no docs page collects user data with it: left alone.

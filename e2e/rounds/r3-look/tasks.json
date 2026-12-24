@@ -1,0 +1,8 @@
+[
+  {
+    "id": "faint-active-option",
+    "title": "Highlighted option in popup lists is almost invisible",
+    "goal": "Keyboard users with low vision can't see which option Enter will choose. In lists where focus stays in the text field (aria-activedescendant), the only mark of the highlighted option is a very pale fill (zinc-100 or teal-100 on white, about 1.1:1; zinc-800 or teal-950 in dark). See it: open the list and press ArrowDown. Places in apps/docs/src/examples/cases: combobox.tsx, autocomplete.tsx, autocomplete.menu.tsx, autocomplete.recipients.tsx, mention-field.tsx, tag-picker.tsx, dialog.command-palette.tsx (data-active:bg-* classes); also the site search in apps/docs/src/components/shell/CommandPalette.tsx, whose pale ring and small gray return glyph are under 3:1 too. Check other data-active:bg-* uses (select.tsx, select.required.tsx). Fails WCAG 2.2 SC 1.4.11: the visual information needed to identify a component's state (here the keyboard highlight, its only focus indicator) must have 3:1 against adjacent colors; these are enabled controls, so nothing exempts them. In the end the highlighted option must differ clearly from how it looks unhighlighted, by at least 3:1, in light and dark mode, for example with an outline or a bar in a strong color, with text still at 4.5:1. A selected-but-not-highlighted option must stay distinguishable from the highlighted one.",
+    "tests": ["autocomplete", "combobox", "select", "mention-field", "tag-picker", "dialog"]
+  }
+]

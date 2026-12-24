@@ -1,0 +1,37 @@
+# Operate, round 3: where this planner looked
+
+- every /components page, 2.5.8: opened up to three popups per example and measured targets inside with the spacing exception: none small and crowded
+- every /components page, 2.1.1: looked for buttons and links with tabindex -1 outside composite widgets: inventory handles, number field steppers (the input's arrows do the same), split button (roving)
+- every /components page, 2.4.7: looked for buttons and links in the live example at under 0.1 opacity: none
+- /, 2.4.11: Tab and Shift+Tab (up to 60 each) at 1280x500 and 320x256 with smooth scrolling off: no focused element wholly covered
+- /components, 2.4.11: Tab and Shift+Tab (up to 60 each) at 1280x500 and 320x256 with smooth scrolling off: no focused element wholly covered
+- /components/table, 2.4.11: Tab and Shift+Tab (up to 60 each) at 1280x500 and 320x256 with smooth scrolling off: no focused element wholly covered
+- /components/select, 2.4.11: Tab and Shift+Tab (up to 60 each) at 1280x500 and 320x256 with smooth scrolling off: no focused element wholly covered
+- /components/toast, 2.4.11: Tab and Shift+Tab (up to 60 each) at 1280x500 and 320x256 with smooth scrolling off: no focused element wholly covered
+- /learn/installation, 2.4.11: Tab and Shift+Tab (up to 60 each) at 1280x500 and 320x256 with smooth scrolling off: no focused element wholly covered
+- /genui, 2.4.11: Tab and Shift+Tab (up to 60 each) at 1280x500 and 320x256 with smooth scrolling off: no focused element wholly covered
+- /genui/playground, 2.4.11: Tab and Shift+Tab (up to 60 each) at 1280x500 and 320x256 with smooth scrolling off: no focused element wholly covered
+- /genui/examples, 2.4.11: Tab and Shift+Tab (up to 60 each) at 1280x500 and 320x256 with smooth scrolling off: no focused element wholly covered
+- /genui/catalog, 2.4.11: Tab and Shift+Tab (up to 60 each) at 1280x500 and 320x256 with smooth scrolling off: no focused element wholly covered
+- /genui/server, 2.4.11: Tab and Shift+Tab (up to 60 each) at 1280x500 and 320x256 with smooth scrolling off: no focused element wholly covered
+- /labs/genui-edits, 2.4.11: Tab and Shift+Tab (up to 60 each) at 1280x500 and 320x256 with smooth scrolling off: no focused element wholly covered
+- /labs/genui-rsc, 2.4.11: the probe's 4s page load timed out: not checked
+- /components/number-field, 2.4.3: pressed a stepper until it disabled: focus falls to body, but the steppers are not Tab stops: left out
+- /components/steps, 2.4.3: pressed Continue to the last step: it disables itself and focus is on body, the next Tab goes on from there, as with a native disabled button: left out
+- /components/pagination, 2.4.3: pressed next, previous, add, remove and similar buttons by keyboard up to 14 times: no focus loss seen
+- /components/carousel, 2.4.3: pressed next, previous, add, remove and similar buttons by keyboard up to 14 times: no focus loss seen
+- /components/calendar, 2.4.3: pressed next, previous, add, remove and similar buttons by keyboard up to 14 times: no focus loss seen
+- /components/range-calendar, 2.4.3: pressed next, previous, add, remove and similar buttons by keyboard up to 14 times: no focus loss seen
+- /components/animation-viewer, 2.4.3: pressed next, previous, add, remove and similar buttons by keyboard up to 14 times: no focus loss seen
+- /components/month-picker, 2.4.3: pressed next, previous, add, remove and similar buttons by keyboard up to 14 times: no focus loss seen
+- /components/tour, 2.4.3: pressed next, previous, add, remove and similar buttons by keyboard up to 14 times: no focus loss seen
+- /components/map, 2.4.3: pressed next, previous, add, remove and similar buttons by keyboard up to 14 times: no focus loss seen
+- /components/tree-grid, 2.4.3: pressed next, previous, add, remove and similar buttons by keyboard up to 14 times: no focus loss seen
+- /components/composer, 2.4.3: pressed next, previous, add, remove and similar buttons by keyboard up to 14 times: no focus loss seen
+- /components/toast, 2.4.3: pressed next, previous, add, remove and similar buttons by keyboard up to 14 times: no focus loss seen
+- /components/tag-picker, 2.4.3: pressed next, previous, add, remove and similar buttons by keyboard up to 14 times: no focus loss seen
+- /components/animation-viewer, 2.2.2: read the example: playback starts paused and has a pause button
+- /components/model-review, 2.5.7: read orbit.tsx: rotate, tilt and zoom buttons stand in for dragging
+- /components/image-review, 2.5.7: read ImageReviewSurface: a region can be placed with two clicks, without dragging
+- accessibility/*.json, 2.1.1: looked for open verdicts: none
+- docs examples and routes, 2.2.2: searched for infinite CSS animation, setInterval and autoPlay: no endless decorative motion found
