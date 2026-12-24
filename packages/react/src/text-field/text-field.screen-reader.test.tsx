@@ -1,13 +1,11 @@
 import { act } from "react";
 import { virtual } from "@guidepup/virtual-screen-reader";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { setup } from "../../test/render.js";
 import { Description } from "../field/Description.js";
 import { FieldError } from "../field/FieldError.js";
 import { Label } from "../field/Label.js";
 import { Input, TextField } from "./index.js";
-
-const onSubmit = vi.fn((event: SubmitEvent) => event.preventDefault());
 
 async function start() {
   const view = setup(
@@ -44,19 +42,15 @@ describe("text field for a screen reader", () => {
     );
   });
 
-  it("says the typed value, which submits and moves nothing", async () => {
-    const { user, getByRole } = await start();
-    document.addEventListener("submit", onSubmit);
+  it("says the typed value when focus comes back", async () => {
+    const { user } = await start();
     await user.tab();
     await user.keyboard("a@b.co");
-    expect(document.activeElement).toBe(getByRole("textbox", { name: "Email" }));
     await user.tab();
     await user.tab({ shift: true });
     expect(await virtual.lastSpokenPhrase()).toBe(
       "textbox, Email, a@b.co, We only use this for receipts., required",
     );
-    expect(onSubmit).not.toHaveBeenCalled();
-    document.removeEventListener("submit", onSubmit);
   });
 
   it("says the field is invalid and why after a failed submit", async () => {

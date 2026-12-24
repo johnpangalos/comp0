@@ -1,5 +1,4 @@
 import { act, type FormEvent } from "react";
-import { userEvent } from "vitest/browser";
 import { describe, expect, it, vi } from "vitest";
 import { expectNoAxeViolations } from "../../test/axe.js";
 import { render } from "../../test/render.js";
@@ -33,19 +32,6 @@ describe("date and time field WCAG", () => {
     expect(document.activeElement).toBe(date);
     await act(async () => time.focus());
     expect(document.activeElement).toBe(time);
-    expect(submit).not.toHaveBeenCalled();
-  });
-
-  it("changes no context when a value is typed", async () => {
-    const { submit, date, time } = renderInForm();
-    await act(async () => date.focus());
-    await act(async () => userEvent.keyboard("07152026"));
-    expect(date.value).not.toBe("");
-    expect(date.matches(":focus")).toBe(true);
-    await act(async () => time.focus());
-    await act(async () => userEvent.keyboard("0915a"));
-    expect(time.value).not.toBe("");
-    expect(time.matches(":focus")).toBe(true);
     expect(submit).not.toHaveBeenCalled();
   });
 

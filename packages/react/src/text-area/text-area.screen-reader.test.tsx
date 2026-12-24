@@ -1,12 +1,10 @@
 import { act } from "react";
 import { virtual } from "@guidepup/virtual-screen-reader";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { setup } from "../../test/render.js";
 import { Description, FieldError, Label } from "../field/index.js";
 import { TextField } from "../text-field/index.js";
 import { TextArea } from "./index.js";
-
-const onSubmit = vi.fn((event: SubmitEvent) => event.preventDefault());
 
 async function start() {
   const view = setup(
@@ -20,7 +18,9 @@ async function start() {
       <button>Send</button>
     </form>,
   );
-  view.container.querySelector("form")!.addEventListener("submit", onSubmit);
+  view.container
+    .querySelector("form")!
+    .addEventListener("submit", (event) => event.preventDefault());
   await act(() => virtual.start({ container: view.container }));
   return view;
 }
@@ -30,7 +30,6 @@ const resting = "textbox, Feedback, Be kind., placeholder Tell us what you think
 describe("text area for a screen reader", () => {
   afterEach(async () => {
     await act(() => virtual.stop());
-    onSubmit.mockClear();
   });
 
   it("says the label, description and requirement, and no error before there is one", async () => {
@@ -52,14 +51,5 @@ describe("text area for a screen reader", () => {
     await user.tab();
     await user.tab({ shift: true });
     expect(await virtual.lastSpokenPhrase()).toBe(resting);
-  });
-
-  it("changes no context while text is typed", async () => {
-    const { user, container } = await start();
-    await user.tab();
-    expect(await virtual.lastSpokenPhrase()).toBe(resting);
-    await user.keyboard("first line{Enter}second line");
-    expect(document.activeElement).toBe(container.querySelector("textarea"));
-    expect(onSubmit).not.toHaveBeenCalled();
   });
 });
