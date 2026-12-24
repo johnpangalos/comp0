@@ -6,7 +6,7 @@ export function Example() {
   return (
     <Toolbar
       aria-label="Text formatting"
-      className="flex flex-col items-center gap-1 sm:flex-row sm:gap-2 rounded-lg border border-zinc-950/10 p-1.5 dark:border-white/10"
+      className="flex flex-wrap items-center justify-center gap-1 sm:gap-2 rounded-lg border border-zinc-950/10 p-1.5 dark:border-white/10"
     >
       <ToggleButtonGroup
         type="multiple"

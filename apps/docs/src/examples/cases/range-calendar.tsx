@@ -12,7 +12,7 @@ export function Example() {
   return (
     <RangeCalendar
       as="div"
-      className="rounded-xl border border-zinc-950/10 bg-white p-3 shadow-xs dark:border-white/10 dark:bg-zinc-900"
+      className="rounded-xl border border-zinc-950/10 bg-white p-2 shadow-xs sm:p-3 dark:border-white/10 dark:bg-zinc-900"
       defaultValue={["2026-07-14", "2026-07-18"]}
     >
       <div className="mb-2 flex items-center justify-between">

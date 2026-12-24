@@ -49,7 +49,7 @@ export function Example() {
             </Button>
           </TourTrigger>
         </div>
-        <div className="grid sm:grid-cols-3 gap-2 rounded-xl border border-zinc-950/10 bg-zinc-50 p-3 dark:border-white/10 dark:bg-zinc-900/60">
+        <div className="grid sm:grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-2 rounded-xl border border-zinc-950/10 bg-zinc-50 p-3 dark:border-white/10 dark:bg-zinc-900/60">
           <Button
             data-tour-target="project-search"
             className="relative select-none rounded-lg border border-zinc-950/10 bg-white px-3 py-3 sm:py-5 text-sm font-medium text-zinc-700 outline-zinc-500 hover:border-teal-500/50 focus-visible:outline-2 data-tour-active:z-10 data-tour-active:border-teal-500 data-tour-active:text-teal-800 data-tour-active:shadow-[0_0_0_4px_var(--color-teal-500),0_0_0_9999px_rgb(0_0_0/0.55)] dark:border-white/10 dark:bg-zinc-950 dark:text-zinc-200 dark:outline-zinc-300 dark:data-tour-active:text-teal-200 hover:bg-zinc-50 dark:hover:bg-zinc-800"
