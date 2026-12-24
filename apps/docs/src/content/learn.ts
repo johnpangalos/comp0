@@ -48,7 +48,7 @@ export const learnDocs: LearnDoc[] = [
         title: "Some roots are invisible helpers",
         explanation:
           "A root such as Dialog or TextField can hold state and connect its children without adding an extra HTML box. By default, its children become the visible DOM. This keeps your HTML clean and lets each child own the element it really is.",
-        code: '<TextField>\n  <Label>Email</Label>\n  <Input name="email" />\n</TextField>;',
+        code: '<TextField>\n  <Label>Email</Label>\n  <Input name="email" autoComplete="email" />\n</TextField>;',
         language: "tsx",
         note: "Imagine the root as a backpack: it carries shared information, but it is not another piece of furniture in the room.",
       },
@@ -124,7 +124,7 @@ export const learnDocs: LearnDoc[] = [
         title: "Name values that a form should send",
         explanation:
           "A form only sends a control when it has a name. Put name on native inputs, checkboxes, and form-enabled picker roots. For example, Select uses its name to create a visually hidden native select proxy for submission.",
-        code: '<form>\n  <Input name="email" type="email" />\n  <Select name="size" defaultValue="small">\n    <Label>Size</Label>\n    <SelectTrigger>\n      <SelectValue />\n    </SelectTrigger>\n    <SelectPopover>...</SelectPopover>\n  </Select>\n</form>;',
+        code: '<form>\n  <Input name="email" type="email" autoComplete="email" />\n  <Select name="size" defaultValue="small">\n    <Label>Size</Label>\n    <SelectTrigger>\n      <SelectValue />\n    </SelectTrigger>\n    <SelectPopover>...</SelectPopover>\n  </Select>\n</form>;',
         language: "tsx",
         note: "A label tells a person what a control means; a name tells the browser what key to send.",
       },
@@ -166,7 +166,7 @@ export const learnDocs: LearnDoc[] = [
         title: "Let the browser check a field",
         explanation:
           'Attributes such as required and type="email" already describe the rules. Add validate="native" to the field and an empty FieldError shows the browser\'s own message, in the reader\'s language, after a failed submit. It clears once the value is right.',
-        code: '<TextField required validate="native">\n  <Label>Email</Label>\n  <Input name="email" type="email" />\n  <FieldError />\n</TextField>;',
+        code: '<TextField required validate="native">\n  <Label>Email</Label>\n  <Input name="email" type="email" autoComplete="email" />\n  <FieldError />\n</TextField>;',
         language: "tsx",
       },
       {
@@ -190,7 +190,7 @@ export const learnDocs: LearnDoc[] = [
         title: "Give controls a name",
         explanation:
           "Visible text is usually the best name because everyone can see it. Use Label with fields, and use aria-label for an icon-only button or an unnamed list. A screen reader should be able to say what the focused thing does.",
-        code: '<>\n  <TextField>\n    <Label>Email</Label>\n    <Input name="email" />\n  </TextField>\n\n  <Button aria-label="Close">×</Button>\n</>;',
+        code: '<>\n  <TextField>\n    <Label>Email</Label>\n    <Input name="email" autoComplete="email" />\n  </TextField>\n\n  <Button aria-label="Close">×</Button>\n</>;',
         language: "tsx",
         note: "A tooltip is extra help, not a replacement for a button or input name.",
       },
@@ -207,7 +207,7 @@ export const learnDocs: LearnDoc[] = [
         title: "Protect focus and explain errors",
         explanation:
           "When a dialog closes, focus should return to the trigger that opened it. Keep a visible focus ring so people can follow that movement. Put Description and FieldError next to a field so help and validation feedback are connected to the input.",
-        code: '<TextField invalid>\n  <Label>Email</Label>\n  <Input name="email" />\n  <FieldError>Enter a valid email.</FieldError>\n</TextField>;',
+        code: '<TextField invalid>\n  <Label>Email</Label>\n  <Input name="email" autoComplete="email" />\n  <FieldError>Enter a valid email.</FieldError>\n</TextField>;',
         language: "tsx",
       },
     ],
@@ -282,7 +282,7 @@ export const learnDocs: LearnDoc[] = [
         title: "Keep component order stable",
         explanation:
           "Field and overlay parts make matching IDs so labels, descriptions, triggers, and content can find each other. React can make those IDs match on server and client when the component tree has the same order. Avoid conditionally inserting a different first child only in the browser.",
-        code: '// Keep this shape on server and client\n<TextField>\n  <Label>Name</Label>\n  <Input name="name" />\n</TextField>;',
+        code: '// Keep this shape on server and client\n<TextField>\n  <Label>Name</Label>\n  <Input name="name" autoComplete="name" />\n</TextField>;',
         language: "tsx",
       },
       {

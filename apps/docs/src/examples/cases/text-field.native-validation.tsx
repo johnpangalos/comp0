@@ -17,6 +17,7 @@ export function Example() {
           className="w-full rounded-lg border border-zinc-500 bg-white px-3 py-2.5 text-base text-zinc-950 outline-zinc-500 focus-visible:outline-2 data-invalid:border-red-600 sm:py-2 sm:text-sm dark:border-zinc-500 dark:bg-zinc-900 dark:text-zinc-50 dark:outline-zinc-300 dark:data-invalid:border-red-400 shadow-xs"
           name="email"
           type="email"
+          autoComplete="email"
         />
         <FieldError className="text-sm text-red-700 dark:text-red-300" />
       </TextField>

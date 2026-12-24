@@ -31,6 +31,7 @@ export function Example() {
               className="rounded-lg border border-zinc-950/10 bg-white px-3 py-2.5 font-normal outline-zinc-500 focus-visible:outline-2 sm:py-2 dark:border-white/10 dark:bg-zinc-950 dark:outline-zinc-300 shadow-xs"
               defaultValue="Ada Lovelace"
               name="displayName"
+              autoComplete="name"
             />
           </label>
           <div className="flex justify-end gap-2 pt-1">

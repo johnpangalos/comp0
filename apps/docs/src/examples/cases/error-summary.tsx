@@ -40,6 +40,7 @@ export function Example() {
         <Input
           name="email"
           type="email"
+          autoComplete="email"
           className="min-h-10 w-full rounded-lg border border-zinc-500 bg-white px-3 py-2 outline-zinc-500 focus-visible:outline-2 dark:border-zinc-500 dark:bg-zinc-900 dark:outline-zinc-300 shadow-xs"
         />
         <FieldError className="mt-1 text-red-700 dark:text-red-300">
