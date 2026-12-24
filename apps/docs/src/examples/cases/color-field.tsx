@@ -7,7 +7,7 @@ export function Example() {
       <Label className="text-sm font-medium text-zinc-900 dark:text-zinc-100">Accent color</Label>
       <ColorField
         name="accent"
-        className="h-11 w-20 rounded-lg border border-zinc-950/10 bg-white p-1 outline-zinc-500 focus-visible:outline-2 sm:h-9 dark:border-white/10 dark:bg-zinc-900 dark:outline-zinc-300 shadow-xs"
+        className="h-11 w-20 rounded-lg border border-zinc-500 bg-white p-1 outline-zinc-500 focus-visible:outline-2 sm:h-9 dark:border-zinc-500 dark:bg-zinc-900 dark:outline-zinc-300 shadow-xs"
       />
       <Description className="text-sm text-zinc-600 dark:text-zinc-400">
         Hex sRGB only; the browser picker cannot store transparency.

@@ -25,7 +25,7 @@ export function Example() {
       <label className="grid w-full gap-1 text-sm font-medium">
         Delivery speed
         <select
-          className="min-h-11 w-full rounded border border-zinc-400 bg-white px-3 py-2 text-base text-zinc-950 outline-teal-600 focus-visible:outline-2 dark:border-white/30 dark:bg-zinc-900 dark:text-zinc-50 dark:outline-teal-400 [&::picker(select)]:rounded-lg [&::picker(select)]:border [&::picker(select)]:border-zinc-400 [&::picker(select)]:bg-white [&::picker(select)]:text-zinc-950 [&::picker(select)]:[appearance:base-select] dark:[&::picker(select)]:border-white/30 dark:[&::picker(select)]:bg-zinc-900 dark:[&::picker(select)]:text-zinc-50 [&_option]:px-3 [&_option]:py-2 [appearance:base-select]"
+          className="min-h-11 w-full rounded border border-zinc-500 bg-white px-3 py-2 text-base text-zinc-950 outline-teal-600 focus-visible:outline-2 dark:border-zinc-500 dark:bg-zinc-900 dark:text-zinc-50 dark:outline-teal-400 [&::picker(select)]:rounded-lg [&::picker(select)]:border [&::picker(select)]:border-zinc-400 [&::picker(select)]:bg-white [&::picker(select)]:text-zinc-950 [&::picker(select)]:[appearance:base-select] dark:[&::picker(select)]:border-white/30 dark:[&::picker(select)]:bg-zinc-900 dark:[&::picker(select)]:text-zinc-50 [&_option]:px-3 [&_option]:py-2 [appearance:base-select]"
           defaultValue=""
           name="delivery"
           required

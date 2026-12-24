@@ -162,7 +162,7 @@ export function Example() {
                   </span>
                   <Resizer
                     aria-label={`Resize ${column} column`}
-                    className="absolute inset-y-0 right-0 grid w-6 place-items-center after:h-4 after:w-px after:bg-zinc-300 hover:after:bg-zinc-700 data-dragging:after:bg-teal-600 dark:after:bg-zinc-600 dark:hover:after:bg-zinc-200"
+                    className="absolute inset-y-0 right-0 grid w-6 place-items-center after:h-4 after:w-px after:bg-zinc-500 hover:after:bg-zinc-900 data-dragging:after:bg-teal-600 dark:hover:after:bg-zinc-100 dark:data-dragging:after:bg-teal-400"
                     min={100}
                     max={280}
                     size={widths[column]}
@@ -189,7 +189,7 @@ export function Example() {
                   checked={selected.includes(person.id)}
                   onChange={(on) => toggle(person.id, on)}
                 >
-                  <span className="grid size-4 place-items-center rounded-sm border border-zinc-400 bg-white shadow-xs group-data-focus-visible:ring-2 group-data-focus-visible:ring-zinc-500 group-data-focus-visible:ring-offset-2 group-data-checked:border-zinc-900 group-data-checked:bg-zinc-900 dark:border-zinc-600 dark:bg-zinc-900 dark:group-data-checked:border-zinc-50 dark:group-data-checked:bg-zinc-50">
+                  <span className="grid size-4 place-items-center rounded-sm border border-zinc-500 bg-white shadow-xs group-data-focus-visible:ring-2 group-data-focus-visible:ring-zinc-500 group-data-focus-visible:ring-offset-2 group-data-checked:border-zinc-900 group-data-checked:bg-zinc-900 dark:border-zinc-500 dark:bg-zinc-900 dark:group-data-checked:border-zinc-50 dark:group-data-checked:bg-zinc-50">
                     <CheckIcon
                       aria-hidden="true"
                       className="invisible size-3.5 text-white group-data-checked:visible dark:text-zinc-950"

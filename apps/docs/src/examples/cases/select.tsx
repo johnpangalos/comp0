@@ -18,9 +18,12 @@ export function Example() {
       name="size"
     >
       <Label className="text-sm font-medium text-zinc-900 dark:text-zinc-100">Size</Label>
-      <SelectTrigger className="flex w-full items-center justify-between gap-2 rounded-lg border border-zinc-950/10 bg-white px-3 py-2.5 text-left text-sm text-zinc-950 outline-zinc-900 focus-visible:outline-2 sm:py-2 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-50 dark:outline-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 font-medium shadow-xs">
+      <SelectTrigger className="flex w-full items-center justify-between gap-2 rounded-lg border border-zinc-500 bg-white px-3 py-2.5 text-left text-sm text-zinc-950 outline-zinc-900 focus-visible:outline-2 sm:py-2 dark:border-zinc-500 dark:bg-zinc-900 dark:text-zinc-50 dark:outline-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 font-medium shadow-xs">
         <SelectValue />
-        <ChevronDownIcon className="size-4 shrink-0 text-zinc-400" aria-hidden="true" />
+        <ChevronDownIcon
+          className="size-4 shrink-0 text-zinc-500 dark:text-zinc-400"
+          aria-hidden="true"
+        />
       </SelectTrigger>
       <SelectPopover
         placement="bottom"
@@ -35,7 +38,7 @@ export function Example() {
             Standard sizes
           </div>
           <SelectOption
-            className="group flex items-center justify-between cursor-pointer rounded-md px-2 py-2.5 text-sm text-zinc-800 hover:bg-zinc-100 data-active:bg-zinc-100 data-active:text-zinc-950 focus-visible:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-zinc-900 sm:py-1.5 dark:text-zinc-100 dark:hover:bg-zinc-800 dark:data-active:bg-zinc-800 dark:data-active:text-zinc-50 dark:focus-visible:bg-zinc-900 dark:focus-visible:outline-zinc-100"
+            className="group flex items-center justify-between cursor-pointer rounded-md px-2 py-2.5 text-sm text-zinc-800 hover:bg-zinc-100 data-active:outline-2 data-active:-outline-offset-2 data-active:outline-teal-600 dark:data-active:outline-teal-400 data-active:bg-zinc-100 data-active:text-zinc-950 focus-visible:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-zinc-900 sm:py-1.5 dark:text-zinc-100 dark:hover:bg-zinc-800 dark:data-active:bg-zinc-800 dark:data-active:text-zinc-50 dark:focus-visible:bg-zinc-900 dark:focus-visible:outline-zinc-100"
             value="small"
           >
             Small
@@ -45,7 +48,7 @@ export function Example() {
             />
           </SelectOption>
           <SelectOption
-            className="group flex items-center justify-between cursor-pointer rounded-md px-2 py-2.5 text-sm text-zinc-800 hover:bg-zinc-100 data-active:bg-zinc-100 data-active:text-zinc-950 focus-visible:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-zinc-900 sm:py-1.5 dark:text-zinc-100 dark:hover:bg-zinc-800 dark:data-active:bg-zinc-800 dark:data-active:text-zinc-50 dark:focus-visible:bg-zinc-900 dark:focus-visible:outline-zinc-100"
+            className="group flex items-center justify-between cursor-pointer rounded-md px-2 py-2.5 text-sm text-zinc-800 hover:bg-zinc-100 data-active:outline-2 data-active:-outline-offset-2 data-active:outline-teal-600 dark:data-active:outline-teal-400 data-active:bg-zinc-100 data-active:text-zinc-950 focus-visible:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-zinc-900 sm:py-1.5 dark:text-zinc-100 dark:hover:bg-zinc-800 dark:data-active:bg-zinc-800 dark:data-active:text-zinc-50 dark:focus-visible:bg-zinc-900 dark:focus-visible:outline-zinc-100"
             value="medium"
           >
             Medium
@@ -63,7 +66,7 @@ export function Example() {
             Extended sizes
           </div>
           <SelectOption
-            className="group flex items-center justify-between cursor-pointer rounded-md px-2 py-2.5 text-sm text-zinc-800 hover:bg-zinc-100 data-active:bg-zinc-100 data-active:text-zinc-950 focus-visible:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-zinc-900 sm:py-1.5 dark:text-zinc-100 dark:hover:bg-zinc-800 dark:data-active:bg-zinc-800 dark:data-active:text-zinc-50 dark:focus-visible:bg-zinc-900 dark:focus-visible:outline-zinc-100"
+            className="group flex items-center justify-between cursor-pointer rounded-md px-2 py-2.5 text-sm text-zinc-800 hover:bg-zinc-100 data-active:outline-2 data-active:-outline-offset-2 data-active:outline-teal-600 dark:data-active:outline-teal-400 data-active:bg-zinc-100 data-active:text-zinc-950 focus-visible:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-zinc-900 sm:py-1.5 dark:text-zinc-100 dark:hover:bg-zinc-800 dark:data-active:bg-zinc-800 dark:data-active:text-zinc-50 dark:focus-visible:bg-zinc-900 dark:focus-visible:outline-zinc-100"
             value="large"
           >
             Large

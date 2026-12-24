@@ -105,8 +105,12 @@ export default component({
       action: "Enters the map at its current region and leaves with one more Tab.",
     },
     {
-      keys: ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"],
-      action: "Moves to the nearest region in the requested direction.",
+      keys: ["ArrowLeft", "ArrowRight"],
+      action: "Steps through every region from left to right.",
+    },
+    {
+      keys: ["ArrowUp", "ArrowDown"],
+      action: "Moves to the nearest region above or below.",
     },
     { keys: ["Home"], action: "Moves to the first region." },
     { keys: ["End"], action: "Moves to the last region." },
@@ -128,7 +132,7 @@ export default component({
   form: "Charts are descriptive content and do not create form values.",
   accessibility: [
     "Treat the caller-owned paths as visual context, not as the text alternative; keep a native table with every region and value.",
-    "Give every region a unique id, path, and center point in the plot so directional arrows can choose the nearest spatial region.",
+    "Give every region a unique id, path, and center point in the plot so the arrow keys can move by position.",
     "Wrap every custom path in MapChartRegion so it receives a formatted region-and-value name and one roving tab stop.",
     "Pair party or category colors with visible labels, patterns, or text inside the regions; never rely on color alone.",
     "Use ChartTooltip as an enhancement while retaining the visible table and description.",

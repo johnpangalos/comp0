@@ -104,8 +104,12 @@ export default component({
       action: "Enters the plot at its current point and leaves with one more Tab.",
     },
     {
-      keys: ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"],
-      action: "Moves to the nearest point in the requested visual direction.",
+      keys: ["ArrowLeft", "ArrowRight"],
+      action: "Steps through every point from left to right.",
+    },
+    {
+      keys: ["ArrowUp", "ArrowDown"],
+      action: "Moves to the nearest point above or below.",
     },
     { keys: ["Home"], action: "Moves to the first point." },
     { keys: ["End"], action: "Moves to the last point." },
@@ -123,7 +127,7 @@ export default component({
   accessibility: [
     "Keep both numeric axis labels visible and use the same formatters in the table.",
     "Wrap every custom mark in ScatterChartPoint so it receives a formatted accessible name.",
-    "Arrow keys move to the nearest point in the requested visual direction.",
+    "Left and Right step through every point in horizontal order; Up and Down move to the nearest point above or below.",
     "Do not use point color as the only series or category distinction.",
     "Use ChartTooltip as an enhancement while retaining the native exact-value table.",
   ],

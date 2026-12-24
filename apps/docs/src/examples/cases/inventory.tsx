@@ -10,9 +10,9 @@ import {
 
 const initialLayout: InventoryLayout = [
   { value: "revenue", column: 1, row: 1, columnSpan: 3, rowSpan: 2 },
-  { value: "conversion", column: 4, row: 1, columnSpan: 3, rowSpan: 1 },
-  { value: "orders", column: 4, row: 2, columnSpan: 2, rowSpan: 2 },
-  { value: "alerts", column: 6, row: 2, columnSpan: 1, rowSpan: 2 },
+  { value: "conversion", column: 4, row: 1, columnSpan: 3, rowSpan: 2 },
+  { value: "orders", column: 4, row: 3, columnSpan: 2, rowSpan: 2 },
+  { value: "alerts", column: 6, row: 3, columnSpan: 1, rowSpan: 2 },
   { value: "activity", column: 1, row: 3, columnSpan: 3, rowSpan: 2 },
 ];
 
@@ -72,7 +72,7 @@ export function Example() {
           rows={6}
           value={layout}
           onChange={setLayout}
-          className="relative h-[30rem] min-w-[38rem] list-none gap-2 rounded-xl border border-zinc-950/10 bg-zinc-100/70 p-2 dark:border-white/10 dark:bg-zinc-950"
+          className="relative min-h-[30rem] min-w-[40rem] list-none gap-2 rounded-xl border border-zinc-950/10 bg-zinc-100/70 p-2 dark:border-white/10 dark:bg-zinc-950"
         >
           <li
             aria-hidden="true"
@@ -93,25 +93,23 @@ export function Example() {
                 key={entry.value}
                 value={entry.value}
                 textValue={card.title}
-                className="relative z-10 min-w-0 scroll-mx-2 overflow-hidden rounded-lg border border-zinc-950/10 bg-white p-3 shadow-sm outline-zinc-500 focus-visible:outline-2 data-dragging:border-dashed data-dragging:border-orange-500 data-resizing:border-dashed data-resizing:border-orange-500 dark:border-white/10 dark:bg-zinc-900 dark:outline-zinc-300"
+                className="relative z-10 min-w-0 scroll-mx-2 rounded-lg border border-zinc-950/10 bg-white p-3 shadow-sm outline-zinc-500 focus-visible:outline-2 data-dragging:border-dashed data-dragging:border-orange-500 data-resizing:border-dashed data-resizing:border-orange-500 dark:border-white/10 dark:bg-zinc-900 dark:outline-zinc-300"
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <h3 className="truncate text-sm font-medium text-zinc-700 dark:text-zinc-200">
-                      {card.title}
-                    </h3>
-                    <p className="mt-1 truncate text-xs text-zinc-500 dark:text-zinc-400">
-                      {card.summary}
-                    </p>
-                  </div>
-                  <InventoryMoveHandle className="shrink-0 cursor-grab touch-none rounded-md p-1 text-zinc-400 outline-zinc-500 hover:bg-zinc-100 hover:text-zinc-700 active:cursor-grabbing focus-visible:outline-2 data-dragging:cursor-grabbing dark:outline-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <h3 className="min-w-0 text-sm font-medium wrap-anywhere text-zinc-700 dark:text-zinc-200">
+                    {card.title}
+                  </h3>
+                  <InventoryMoveHandle className="shrink-0 cursor-grab touch-none rounded-md p-1 text-zinc-500 dark:text-zinc-400 outline-zinc-500 hover:bg-zinc-100 hover:text-zinc-700 active:cursor-grabbing focus-visible:outline-2 data-dragging:cursor-grabbing dark:outline-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100">
                     <MoveGrip />
                   </InventoryMoveHandle>
                 </div>
+                <p className="mt-1 text-xs wrap-anywhere text-zinc-500 dark:text-zinc-400">
+                  {card.summary}
+                </p>
                 <p className="mt-3 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white">
                   {card.metric}
                 </p>
-                <InventoryResizeHandle className="absolute right-1 bottom-1 size-7 cursor-nwse-resize touch-none rounded-md text-zinc-400 outline-zinc-500 hover:bg-zinc-100 hover:text-zinc-700 focus-visible:outline-2 dark:outline-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100">
+                <InventoryResizeHandle className="absolute right-1 bottom-1 size-7 cursor-nwse-resize touch-none rounded-md text-zinc-500 dark:text-zinc-400 outline-zinc-500 hover:bg-zinc-100 hover:text-zinc-700 focus-visible:outline-2 dark:outline-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100">
                   <ResizeGrip />
                 </InventoryResizeHandle>
               </InventoryItem>

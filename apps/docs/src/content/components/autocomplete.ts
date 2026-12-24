@@ -31,6 +31,8 @@ export default component({
     "TextArea",
     "TextField",
     "containsText",
+    "AutocompleteEmpty",
+    "Status",
   ],
   snippet:
     '<Autocomplete filter={containsText}>\n  <SearchField>\n    <Label>Destination</Label>\n    <SearchFieldInput name="destination" />\n    <ListBox aria-label="Destinations">\n      <ListBoxOption value="paris">Paris</ListBoxOption>\n    </ListBox>\n  </SearchField>\n</Autocomplete>;',
@@ -145,6 +147,14 @@ export default component({
         "Matching and typeahead text when rich children do not provide a plain label.",
       ),
     ]),
+    p(
+      "AutocompleteEmpty",
+      "feedback",
+      "Status that shows its children only while the typed text matches nothing; keep it mounted, outside any popover, so the message is announced.",
+      false,
+      true,
+      [prop("children", "ReactNode", "The message, such as “No matches”.")],
+    ),
   ],
   keyboard: [
     { keys: ["ArrowDown"], action: "Moves virtual focus to the next matching result." },

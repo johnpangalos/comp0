@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   Autocomplete,
+  AutocompleteEmpty,
   Label,
   Menu,
   MenuItem,
@@ -9,6 +10,7 @@ import {
   MenuTrigger,
   SearchField,
   SearchFieldInput,
+  Status,
   containsText,
 } from "@comp0/react";
 
@@ -43,7 +45,7 @@ export function Example() {
               </Label>
               <SearchFieldInput
                 autoComplete="off"
-                className="w-full rounded-lg border border-zinc-950/10 bg-white px-3 py-2.5 text-base text-zinc-950 outline-zinc-900 focus-visible:outline-2 sm:py-2 sm:text-sm dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-50 dark:outline-zinc-100 shadow-xs"
+                className="w-full rounded-lg border border-zinc-500 bg-white px-3 py-2.5 text-base text-zinc-950 outline-zinc-900 focus-visible:outline-2 sm:py-2 sm:text-sm dark:border-zinc-500 dark:bg-zinc-900 dark:text-zinc-50 dark:outline-zinc-100 shadow-xs"
                 placeholder="Type to filter"
               />
             </SearchField>
@@ -51,7 +53,7 @@ export function Example() {
               {commands.map((command) => (
                 <MenuItem
                   key={command}
-                  className="w-full rounded-md px-2 py-2.5 text-left text-sm text-zinc-800 select-none hover:bg-zinc-100 data-active:bg-zinc-100 data-active:text-zinc-800 sm:py-1.5 dark:text-zinc-100 dark:hover:bg-zinc-800 dark:data-active:bg-zinc-800 dark:data-active:text-zinc-100"
+                  className="w-full rounded-md px-2 py-2.5 text-left text-sm text-zinc-800 select-none hover:bg-zinc-100 data-active:outline-2 data-active:-outline-offset-2 data-active:outline-teal-600 dark:data-active:outline-teal-400 data-active:bg-zinc-100 data-active:text-zinc-800 sm:py-1.5 dark:text-zinc-100 dark:hover:bg-zinc-800 dark:data-active:bg-zinc-800 dark:data-active:text-zinc-100"
                   onClick={() => setLastCommand(command)}
                   value={command}
                 >
@@ -59,11 +61,17 @@ export function Example() {
                 </MenuItem>
               ))}
             </MenuList>
+            <AutocompleteEmpty className="px-1 text-sm text-zinc-600 empty:sr-only dark:text-zinc-400">
+              No commands found
+            </AutocompleteEmpty>
           </MenuPopover>
         </Menu>
-        {lastCommand && (
-          <p className="text-base text-zinc-600 sm:text-sm dark:text-zinc-400">Ran {lastCommand}</p>
-        )}
+        <Status
+          as="p"
+          className="text-base text-zinc-600 empty:sr-only sm:text-sm dark:text-zinc-400"
+        >
+          {lastCommand && `Ran ${lastCommand}`}
+        </Status>
       </div>
     </Autocomplete>
   );

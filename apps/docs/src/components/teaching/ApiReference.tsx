@@ -1,4 +1,5 @@
 import type { ComponentPart, PartProp } from "../../content/types.js";
+import { ScrollRegion } from "./ScrollRegion.js";
 import { cn } from "./cn.js";
 import { CodeBlock } from "./CodeBlock.js";
 
@@ -58,7 +59,7 @@ export function ApiReference({ imports, parts, className }: ApiReferenceProps) {
               {part.description}
             </p>
             {part.props && (
-              <div className="mt-4 overflow-x-auto rounded-lg border border-zinc-950/10 dark:border-white/10">
+              <ScrollRegion aria-label={`${part.name} props`} className="mt-4">
                 <table className="w-full min-w-2xl border-collapse text-left">
                   <thead className="bg-zinc-50 dark:bg-white/5">
                     <tr className="border-b border-zinc-950/10 dark:border-white/10">
@@ -91,7 +92,7 @@ export function ApiReference({ imports, parts, className }: ApiReferenceProps) {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </ScrollRegion>
             )}
           </section>
         ))}

@@ -19,7 +19,7 @@ export function Example() {
           <AccordionTrigger className="group flex w-full items-center justify-between py-4 text-left text-sm font-medium text-zinc-900 select-none hover:underline underline-offset-4 dark:text-zinc-100">
             Shipping{" "}
             <ChevronDownIcon
-              className="size-4 text-zinc-400 transition-transform duration-150 ease-out group-data-open:rotate-180 motion-reduce:transition-none"
+              className="size-4 text-zinc-500 transition-transform duration-150 ease-out group-data-open:rotate-180 motion-reduce:transition-none dark:text-zinc-400"
               aria-hidden="true"
             />
           </AccordionTrigger>
@@ -39,7 +39,7 @@ export function Example() {
           <AccordionTrigger className="group flex w-full items-center justify-between py-4 text-left text-sm font-medium text-zinc-900 select-none hover:underline underline-offset-4 dark:text-zinc-100">
             Returns{" "}
             <ChevronDownIcon
-              className="size-4 text-zinc-400 transition-transform duration-150 ease-out group-data-open:rotate-180 motion-reduce:transition-none"
+              className="size-4 text-zinc-500 transition-transform duration-150 ease-out group-data-open:rotate-180 motion-reduce:transition-none dark:text-zinc-400"
               aria-hidden="true"
             />
           </AccordionTrigger>

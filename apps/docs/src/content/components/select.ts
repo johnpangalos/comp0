@@ -23,6 +23,8 @@ export default component({
     "SelectOption",
     "SelectTrigger",
     "SelectValue",
+    "FieldError",
+    "Button",
   ],
   snippet:
     '<Select name="size" defaultValue="small"><Label>Size</Label><SelectTrigger><SelectValue /></SelectTrigger><SelectPopover><SelectOptGroup label="Standard sizes"><SelectOption value="small">Small</SelectOption></SelectOptGroup></SelectPopover></Select>',
@@ -44,6 +46,11 @@ export default component({
         prop("onChange", "(value: string) => void", "Receives the next choice."),
         prop("open / defaultOpen", "boolean", "Controlled or initial open state of the listbox."),
         prop("onOpenChange", "(open: boolean) => void", "Receives the next open state."),
+        prop(
+          "validate",
+          '"native"',
+          "Shows the browser's own constraint messages in FieldError instead of its bubble; a failed submit marks the field invalid and choosing an option clears it.",
+        ),
         prop("name", "string", "Submission name for the hidden native select."),
         prop("form", "string", "Associates the native select with a form by id."),
         prop("disabled / invalid / required", "boolean", "Field-wide states."),
@@ -57,6 +64,9 @@ export default component({
     p("SelectValue", "value", "Selected option text.", true, false, [
       prop("placeholder", "ReactNode", "Shown while nothing is selected."),
       prop("value", "ReactNode", "Overrides the displayed text for the selected option."),
+    ]),
+    p("FieldError", "feedback", "Explains why the choice was refused.", true, true, [
+      prop("forceMount", "boolean", "Keep it rendered while the field is valid."),
     ]),
     p("SelectPopover", "content", "The listbox surface.", true, false, [
       prop("aria-label", "string", "Names the listbox when there is no visible Label."),
@@ -115,6 +125,12 @@ export default component({
   ],
   related: ["combobox", "list-box"],
   moreExamples: [
+    {
+      id: "required",
+      title: "Required choice",
+      description:
+        'validate="native" shows why an empty required Select was refused, in FieldError.',
+    },
     {
       id: "native-style",
       title: "Native customizable select",

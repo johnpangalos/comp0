@@ -111,7 +111,7 @@ export default component({
     p(
       "GridListDragHandle",
       "trigger",
-      "Optional labelled button that gives a row an explicit drag affordance; pointer drags can also start on non-interactive parts of the row body.",
+      "Optional labelled button that gives a row an explicit drag affordance; pointer drags can also start on non-interactive parts of the row body. Clicking it, then another row, moves without dragging.",
       true,
       true,
       [
@@ -241,6 +241,7 @@ export default component({
     "Keep row focus and row selection visibly distinct.",
     "Reach row controls with the inline-forward arrow: ArrowRight in LTR and ArrowLeft in RTL. Do not add extra tab stops.",
     "Reordering never requires a pointer: Alt+Arrow moves the focused row and a live region announces its new position.",
+    "Clicking the drag handle and then a row moves the row to that position without dragging; in a group the destination can be in another list, and clicking a list past its rows appends. Clicking the handle again or pressing Escape cancels.",
     "Enter on the drag handle starts a keyboard move: arrows choose a position — across lists in a group — with the same drop preview pointer drags show, Enter drops, Escape cancels, and every step is announced.",
     "For cross-list moves, render GridListMoveButton controls so the same operation works with a click, tap, Enter, or Space without dragging.",
   ],
@@ -250,13 +251,13 @@ export default component({
       id: "reorder",
       title: "Reorder a list",
       description:
-        "onReorder makes rows movable; drag any non-interactive part of a row, use the labelled grip as an explicit affordance, or press Alt+Arrow. draggable={false} excludes pinned notes.txt from reordering, while canReorder keeps other rows from displacing it.",
+        "onReorder makes rows movable; drag any non-interactive part of a row, use the labelled grip as an explicit affordance, click the grip and then another row, or press Alt+Arrow. draggable={false} excludes pinned notes.txt from reordering, while canReorder keeps other rows from displacing it.",
     },
     {
       id: "kanban",
       title: "Kanban board",
       description:
-        "GridListReorderGroup owns one controlled order for all columns. Drag cards for precise placement, use Alt+Arrow within a column, or activate the arrow buttons to move without dragging.",
+        "GridListReorderGroup owns one controlled order for all columns. Drag cards, or click a grip and then the destination, for precise placement, use Alt+Arrow within a column, or activate the arrow buttons to move without dragging.",
     },
     {
       id: "transfer-list",

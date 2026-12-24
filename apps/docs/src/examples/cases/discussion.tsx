@@ -66,7 +66,7 @@ function ThreadCard({ quote, comments }: Thread) {
           <ComposerInput
             aria-label={`Reply on “${quote}”`}
             placeholder="Reply"
-            className="min-w-0 flex-1 resize-none rounded-lg border border-zinc-950/15 bg-transparent px-3 py-2 text-base text-zinc-950 outline-zinc-500 field-sizing-content placeholder:text-zinc-500 focus-visible:outline-2 sm:text-sm dark:border-white/20 dark:text-white dark:placeholder:text-zinc-400"
+            className="min-w-0 flex-1 resize-none rounded-lg border border-zinc-500 bg-transparent px-3 py-2 text-base text-zinc-950 outline-zinc-500 field-sizing-content placeholder:text-zinc-500 focus-visible:outline-2 sm:text-sm dark:border-zinc-500 dark:text-white dark:placeholder:text-zinc-400"
           />
           <ComposerSend className="rounded-lg bg-zinc-900 px-3 py-2 text-sm font-medium text-white shadow-xs outline-offset-2 outline-zinc-500 hover:bg-zinc-800 focus-visible:outline-2 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 disabled:opacity-50">
             Send

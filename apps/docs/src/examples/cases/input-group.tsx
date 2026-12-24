@@ -10,7 +10,7 @@ export function Example() {
     <div className="grid w-full max-w-sm grid-cols-1 gap-5 text-sm text-zinc-950 dark:text-zinc-50">
       <TextField as="div" className="grid grid-cols-1 gap-1.5">
         <Label className="font-medium">Amount in US dollars</Label>
-        <InputGroup className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 shadow-xs focus-within:border-zinc-500 focus-within:ring-3 focus-within:ring-zinc-400/30 dark:border-zinc-700 dark:bg-zinc-900 dark:focus-within:border-zinc-400">
+        <InputGroup className="flex items-center gap-2 rounded-lg border border-zinc-500 bg-white px-3 shadow-xs focus-within:border-zinc-500 focus-within:ring-3 focus-within:ring-zinc-400/30 dark:border-zinc-500 dark:bg-zinc-900 dark:focus-within:border-zinc-400">
           <InputAdornment
             aria-hidden="true"
             className="cursor-text text-zinc-500 dark:text-zinc-400"
@@ -38,7 +38,7 @@ export function Example() {
         onChange={setReference}
       >
         <Label className="font-medium">Invoice reference</Label>
-        <InputGroup className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white pr-1 pl-3 shadow-xs focus-within:border-zinc-500 focus-within:ring-3 focus-within:ring-zinc-400/30 dark:border-zinc-700 dark:bg-zinc-900 dark:focus-within:border-zinc-400">
+        <InputGroup className="flex items-center gap-2 rounded-lg border border-zinc-500 bg-white pr-1 pl-3 shadow-xs focus-within:border-zinc-500 focus-within:ring-3 focus-within:ring-zinc-400/30 dark:border-zinc-500 dark:bg-zinc-900 dark:focus-within:border-zinc-400">
           <InputAdornment
             aria-hidden="true"
             className="cursor-text text-zinc-500 dark:text-zinc-400"

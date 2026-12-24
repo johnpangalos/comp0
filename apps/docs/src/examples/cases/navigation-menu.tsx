@@ -19,7 +19,7 @@ export function Example() {
           <NavigationMenuTrigger className="group flex items-center gap-1 rounded-md px-3 py-2.5 text-base text-zinc-800 select-none hover:bg-zinc-100 data-open:bg-zinc-100 sm:py-2 sm:text-sm dark:text-zinc-100 dark:hover:bg-zinc-800 dark:data-open:bg-zinc-800">
             Products
             <ChevronDownIcon
-              className="size-4 text-zinc-400 transition-transform duration-150 ease-out group-data-open:rotate-180 motion-reduce:transition-none"
+              className="size-4 text-zinc-500 transition-transform duration-150 ease-out group-data-open:rotate-180 motion-reduce:transition-none dark:text-zinc-400"
               aria-hidden="true"
             />
           </NavigationMenuTrigger>
@@ -42,7 +42,7 @@ export function Example() {
           <NavigationMenuTrigger className="group flex items-center gap-1 rounded-md px-3 py-2.5 text-base text-zinc-800 select-none hover:bg-zinc-100 data-open:bg-zinc-100 sm:py-2 sm:text-sm dark:text-zinc-100 dark:hover:bg-zinc-800 dark:data-open:bg-zinc-800">
             Resources
             <ChevronDownIcon
-              className="size-4 text-zinc-400 transition-transform duration-150 ease-out group-data-open:rotate-180 motion-reduce:transition-none"
+              className="size-4 text-zinc-500 transition-transform duration-150 ease-out group-data-open:rotate-180 motion-reduce:transition-none dark:text-zinc-400"
               aria-hidden="true"
             />
           </NavigationMenuTrigger>

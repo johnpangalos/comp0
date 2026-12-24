@@ -11,11 +11,11 @@ export default component({
     main: "Start TextField with Label and Input.",
     supporting: "Add Description for a useful hint and FieldError for validation feedback.",
     behavior: "Give Input a native name so a form can send its value.",
-    code: '<TextField>\n  <Label>Email</Label>\n  <Input name="email" />\n</TextField>;',
+    code: '<TextField>\n  <Label>Email</Label>\n  <Input name="email" type="email" autoComplete="email" />\n</TextField>;',
   },
   imports: ["Description", "FieldError", "Input", "Label", "TextField", "useField"],
   snippet:
-    '<TextField required><Label>Email</Label><Input name="email" type="email" /><Description>For receipts.</Description><FieldError>Enter an email.</FieldError></TextField>',
+    '<TextField required><Label>Email</Label><Input name="email" type="email" autoComplete="email" /><Description>For receipts.</Description><FieldError>Enter an email.</FieldError></TextField>',
   parts: [
     p("TextField", "root", "Field provider; it owns no DOM unless as is supplied.", false, false, [
       prop("as", "ElementType", "Renders a wrapper element; there is no DOM without it."),

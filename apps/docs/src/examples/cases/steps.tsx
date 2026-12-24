@@ -32,6 +32,7 @@ export function Example() {
                 <span className="group-data-completed:hidden">{index + 1}</span>
               </span>
               {entry.title}
+              {index < position && <span className="sr-only">, completed</span>}
             </StepsTrigger>
           </StepsItem>
         ))}

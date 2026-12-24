@@ -51,16 +51,16 @@ export function Example() {
           </FloatingPanelTrigger>
           <FloatingPanelSurface
             placement="bottom start"
-            className="w-72 max-w-full min-w-56 min-h-44 overflow-auto rounded-xl border border-zinc-950/10 bg-white shadow-xl outline-zinc-500 data-active:outline-2 data-active:outline-teal-500 data-moving:outline-dashed data-resizing:outline-dashed dark:border-white/10 dark:bg-zinc-900 dark:outline-zinc-300"
+            className="w-72 max-w-full min-w-56 min-h-44 overflow-auto rounded-xl border border-zinc-950/10 bg-white shadow-xl outline-zinc-500 data-active:outline-2 data-active:outline-teal-600 data-moving:outline-dashed data-resizing:outline-dashed dark:border-white/10 dark:bg-zinc-900 dark:outline-zinc-300"
           >
             <FloatingPanelHeader className="flex cursor-grab items-center gap-2 border-b border-zinc-950/10 px-3 py-2 data-moving:cursor-grabbing dark:border-white/10">
-              <FloatingPanelDragHandle className="cursor-grab touch-none rounded-md p-1 text-zinc-400 outline-zinc-500 hover:bg-zinc-100 active:cursor-grabbing focus-visible:outline-2 data-moving:cursor-grabbing dark:outline-zinc-300 dark:hover:bg-zinc-800">
+              <FloatingPanelDragHandle className="cursor-grab touch-none rounded-md p-1 text-zinc-500 dark:text-zinc-400 outline-zinc-500 hover:bg-zinc-100 active:cursor-grabbing focus-visible:outline-2 data-moving:cursor-grabbing dark:outline-zinc-300 dark:hover:bg-zinc-800">
                 <MoveGrip />
               </FloatingPanelDragHandle>
               <FloatingPanelTitle className="flex-1 text-sm font-semibold text-zinc-950 dark:text-white">
                 Layers
               </FloatingPanelTitle>
-              <FloatingPanelClose className="rounded-md px-1.5 py-0.5 text-zinc-500 outline-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-2 dark:outline-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white">
+              <FloatingPanelClose className="rounded-md px-1.5 py-0.5 text-zinc-600 dark:text-zinc-400 outline-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-2 dark:outline-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white">
                 ×
               </FloatingPanelClose>
             </FloatingPanelHeader>
@@ -75,7 +75,7 @@ export function Example() {
                 Footer
               </button>
             </div>
-            <FloatingPanelResizeHandle className="absolute right-1 bottom-1 size-7 cursor-nwse-resize rounded-md text-zinc-400 outline-zinc-500 hover:bg-zinc-100 hover:text-zinc-700 focus-visible:outline-2 dark:outline-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100">
+            <FloatingPanelResizeHandle className="absolute right-1 bottom-1 size-7 cursor-nwse-resize rounded-md text-zinc-500 dark:text-zinc-400 outline-zinc-500 hover:bg-zinc-100 hover:text-zinc-700 focus-visible:outline-2 dark:outline-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100">
               <ResizeGrip />
             </FloatingPanelResizeHandle>
           </FloatingPanelSurface>
@@ -87,16 +87,16 @@ export function Example() {
           </FloatingPanelTrigger>
           <FloatingPanelSurface
             placement="bottom end"
-            className="w-72 max-w-full min-w-56 min-h-44 overflow-auto rounded-xl border border-zinc-950/10 bg-white shadow-xl outline-zinc-500 data-active:outline-2 data-active:outline-teal-500 data-moving:outline-dashed data-resizing:outline-dashed dark:border-white/10 dark:bg-zinc-900 dark:outline-zinc-300"
+            className="w-72 max-w-full min-w-56 min-h-44 overflow-auto rounded-xl border border-zinc-950/10 bg-white shadow-xl outline-zinc-500 data-active:outline-2 data-active:outline-teal-600 data-moving:outline-dashed data-resizing:outline-dashed dark:border-white/10 dark:bg-zinc-900 dark:outline-zinc-300"
           >
             <FloatingPanelHeader className="flex cursor-grab items-center gap-2 border-b border-zinc-950/10 px-3 py-2 data-moving:cursor-grabbing dark:border-white/10">
-              <FloatingPanelDragHandle className="cursor-grab touch-none rounded-md p-1 text-zinc-400 outline-zinc-500 hover:bg-zinc-100 active:cursor-grabbing focus-visible:outline-2 data-moving:cursor-grabbing dark:outline-zinc-300 dark:hover:bg-zinc-800">
+              <FloatingPanelDragHandle className="cursor-grab touch-none rounded-md p-1 text-zinc-500 dark:text-zinc-400 outline-zinc-500 hover:bg-zinc-100 active:cursor-grabbing focus-visible:outline-2 data-moving:cursor-grabbing dark:outline-zinc-300 dark:hover:bg-zinc-800">
                 <MoveGrip />
               </FloatingPanelDragHandle>
               <FloatingPanelTitle className="flex-1 text-sm font-semibold text-zinc-950 dark:text-white">
                 Properties
               </FloatingPanelTitle>
-              <FloatingPanelClose className="rounded-md px-1.5 py-0.5 text-zinc-500 outline-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-2 dark:outline-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white">
+              <FloatingPanelClose className="rounded-md px-1.5 py-0.5 text-zinc-600 dark:text-zinc-400 outline-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-2 dark:outline-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white">
                 ×
               </FloatingPanelClose>
             </FloatingPanelHeader>
@@ -106,11 +106,11 @@ export function Example() {
               <label htmlFor="panel-name">Name</label>
               <input
                 id="panel-name"
-                className="min-w-0 rounded-lg border border-zinc-950/10 px-2 py-1 outline-zinc-500 focus-visible:outline-2 dark:border-white/10 dark:outline-zinc-300 shadow-xs"
+                className="min-w-0 rounded-lg border border-zinc-500 px-2 py-1 outline-zinc-500 focus-visible:outline-2 dark:border-zinc-500 dark:outline-zinc-300 shadow-xs"
                 defaultValue="Header"
               />
             </div>
-            <FloatingPanelResizeHandle className="absolute right-1 bottom-1 size-7 cursor-nwse-resize rounded-md text-zinc-400 outline-zinc-500 hover:bg-zinc-100 hover:text-zinc-700 focus-visible:outline-2 dark:outline-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100">
+            <FloatingPanelResizeHandle className="absolute right-1 bottom-1 size-7 cursor-nwse-resize rounded-md text-zinc-500 dark:text-zinc-400 outline-zinc-500 hover:bg-zinc-100 hover:text-zinc-700 focus-visible:outline-2 dark:outline-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100">
               <ResizeGrip />
             </FloatingPanelResizeHandle>
           </FloatingPanelSurface>

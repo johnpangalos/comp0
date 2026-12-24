@@ -18,14 +18,14 @@ export function Example() {
       <SplitButton aria-label="Save" className="inline-flex items-stretch rounded-md shadow-sm">
         <Button
           onClick={() => setMessage("Saved")}
-          className="rounded-l-md px-4 py-2.5 text-sm bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 data-focus-visible:outline data-focus-visible:-outline-offset-2 data-focus-visible:outline-2 data-focus-visible:outline-white sm:py-2 font-medium"
+          className="rounded-l-md px-4 py-2.5 text-sm bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 data-focus-visible:outline data-focus-visible:-outline-offset-2 data-focus-visible:outline-2 data-focus-visible:outline-white dark:data-focus-visible:outline-zinc-900 sm:py-2 font-medium"
         >
           Save
         </Button>
         <Menu>
           <MenuTrigger
             aria-label="More save options"
-            className="flex items-center rounded-r-md border-l border-white/30 px-2 bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-white dark:border-zinc-800/20 font-medium"
+            className="flex items-center rounded-r-md border-l border-white/30 px-2 bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-white dark:border-zinc-800/20 dark:focus-visible:outline-zinc-900 font-medium"
           >
             <ChevronDownIcon className="size-4" aria-hidden="true" />
           </MenuTrigger>

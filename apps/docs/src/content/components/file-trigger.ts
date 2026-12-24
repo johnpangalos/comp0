@@ -14,7 +14,7 @@ export default component({
       "The native input stays visually hidden but focusable by default, so keyboard users can reach it.",
     code: '<FileTrigger name="photo">Upload photo</FileTrigger>;',
   },
-  imports: ["FileTrigger"],
+  imports: ["FileTrigger", "Status"],
   snippet: '<FileTrigger name="photo">Upload photo</FileTrigger>;',
   parts: [
     p("FileTrigger", "trigger", "Native label that owns the visible trigger words.", true, false, [

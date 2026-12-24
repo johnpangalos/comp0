@@ -247,7 +247,7 @@ export function Example() {
             type="text"
             required
             value={draft?.text ?? ""}
-            className="w-full sm:w-auto min-h-10 min-w-0 flex-auto rounded-lg border border-zinc-200 dark:border-zinc-700 px-3 text-base outline-teal-700 sm:text-sm dark:outline-teal-300 shadow-xs"
+            className="w-full sm:w-auto min-h-10 min-w-0 flex-auto rounded-lg border border-zinc-500 dark:border-zinc-500 px-3 text-base outline-teal-700 sm:text-sm dark:outline-teal-300 shadow-xs"
             aria-describedby={`${id}-hint`}
             placeholder="What do you hear?"
             onChange={(event) => {

@@ -16,7 +16,7 @@ export function Example() {
         <Resizer
           aria-controls="resizable-sidebar"
           aria-labelledby="sidebar-title"
-          className="absolute inset-y-0 right-0 w-1.5 bg-zinc-950/10 outline-zinc-500 focus-visible:outline-2 data-dragging:bg-teal-600 dark:bg-white/10 dark:outline-zinc-300 dark:data-dragging:bg-teal-400"
+          className="absolute inset-y-0 right-0 w-1.5 bg-zinc-500 outline-zinc-950 hover:bg-zinc-700 focus-visible:outline-2 data-dragging:bg-teal-600 dark:outline-zinc-50 dark:hover:bg-zinc-300 dark:data-dragging:bg-teal-400"
           min={120}
           max={320}
           size={width}

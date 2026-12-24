@@ -9,7 +9,6 @@ export function ExampleCards({ links }: ExampleCardsProps) {
         <li key={link.to} className="min-w-0">
           <Link
             to={link.to}
-            aria-label={link.label}
             className="group block h-full overflow-hidden rounded-xl border border-zinc-300 outline-offset-4 hover:border-teal-600 focus-visible:outline-2 focus-visible:outline-teal-700 dark:border-zinc-700 dark:hover:border-teal-300"
           >
             <div className="aspect-[2.5] overflow-hidden border-b border-zinc-200 bg-zinc-50 dark:border-zinc-700">

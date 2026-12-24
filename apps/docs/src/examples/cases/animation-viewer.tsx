@@ -128,7 +128,7 @@ export function Example() {
         <label className="flex items-center gap-2 font-medium">
           Clip
           <select
-            className="min-h-9 rounded-lg border border-zinc-200 bg-white px-2 shadow-xs dark:border-zinc-700 dark:bg-zinc-900"
+            className="min-h-9 rounded-lg border border-zinc-500 bg-white px-2 shadow-xs dark:border-zinc-500 dark:bg-zinc-900"
             value={clip}
             onChange={(event) => {
               setClip(event.target.value as Clip);
@@ -233,7 +233,7 @@ export function Example() {
               aria-label="Playback speed"
               value={speed}
               onChange={(event) => setSpeed(Number(event.target.value))}
-              className="min-h-9 rounded-lg border border-zinc-200 bg-white px-2 dark:border-zinc-700 dark:bg-zinc-900"
+              className="min-h-9 rounded-lg border border-zinc-500 bg-white px-2 dark:border-zinc-500 dark:bg-zinc-900"
             >
               {[0.25, 0.5, 1, 1.5, 2].map((rate) => (
                 <option key={rate} value={rate}>
@@ -268,7 +268,7 @@ export function Example() {
             id={id + "-note"}
             placeholder="What should change?"
             required
-            className="min-h-10 min-w-0 flex-auto rounded-lg border border-zinc-200 px-3 text-base shadow-xs sm:text-sm dark:border-zinc-700"
+            className="min-h-10 min-w-0 flex-auto rounded-lg border border-zinc-500 px-3 text-base shadow-xs sm:text-sm dark:border-zinc-500"
             value={draft?.text ?? ""}
             onChange={(event) => {
               const text = event.target.value;

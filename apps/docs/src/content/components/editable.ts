@@ -85,6 +85,7 @@ export default component({
   accessibility: [
     "EditableView is a real button, so keyboard users reach it with Tab and press Enter to start editing.",
     "Give EditableInput an aria-label that names the value, such as Document title; the view's text is hidden while editing.",
+    "The view is named by what it shows, so add visually hidden text such as edit title; a pencil icon alone says nothing to a screen reader.",
     "Show the edit affordance, such as a pencil icon, without relying on hover alone.",
     "Style [data-empty] on EditableView so an empty value still leaves something visible to click.",
   ],

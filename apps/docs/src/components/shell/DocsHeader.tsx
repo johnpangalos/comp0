@@ -27,7 +27,7 @@ export function DocsHeader({ className, navigation, onOpenSearch }: DocsHeaderPr
       <div className="mx-auto flex h-16 max-w-360 items-center gap-4 px-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 flex-1 items-center">
           <Link
-            aria-label="Homepage"
+            aria-label="comp0 homepage"
             as={RouterLink}
             className="flex min-h-11 min-w-0 items-center gap-2.5 rounded-md text-2xl/none font-semibold text-zinc-950 outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-600 dark:text-white dark:focus-visible:outline-teal-400"
             to="/"
@@ -59,14 +59,14 @@ export function DocsHeader({ className, navigation, onOpenSearch }: DocsHeaderPr
         </nav>
         <div className="flex flex-1 items-center justify-end gap-2">
           <Button
-            className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border-2 border-zinc-950 px-3 py-1.5 text-base/6 font-medium text-zinc-950 outline-none hover:bg-zinc-950/5 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 dark:border-white dark:text-white dark:hover:bg-white/10 dark:focus-visible:outline-teal-400"
+            className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border-2 border-zinc-950 px-3 py-1.5 text-base/6 font-medium text-zinc-950 outline-none hover:bg-zinc-950/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 dark:border-white dark:text-white dark:hover:bg-white/10 dark:focus-visible:outline-teal-400"
             onClick={onOpenSearch}
           >
             <MagnifyingGlassIcon aria-hidden="true" className="size-4 shrink-0" />
             <span className="max-sm:sr-only">Search docs</span>
             <kbd
               aria-hidden="true"
-              className="rounded border border-zinc-950/10 bg-zinc-950/5 px-1.5 font-sans text-xs/5 text-zinc-500 max-sm:hidden dark:border-white/10 dark:bg-white/5 dark:text-zinc-400"
+              className="rounded border border-zinc-950/10 bg-zinc-950/5 px-1.5 font-sans text-xs/5 text-zinc-600 max-sm:hidden dark:border-white/10 dark:bg-white/5 dark:text-zinc-300"
             >
               ⌘K
             </kbd>

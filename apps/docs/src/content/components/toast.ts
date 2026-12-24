@@ -123,7 +123,7 @@ export default component({
   accessibility: [
     "Keep messages short and self-contained; role=status announces politely and role=alert interrupts, so reserve alert for urgent problems.",
     "Auto-dismiss timers pause while the region is hovered or contains focus, and sticky toasts (timeout null) stay for anything people must act on.",
-    "The toast renders its live-region role and content in the same commit, which browsers announce for items appended one at a time; use update only for the outcome of the same task, since its new content is announced in place of the old, and send unrelated news as a new toast.",
+    "Render ToastRegion from the start, not with the first toast: it keeps a live region in the page, because NVDA says nothing for a status that arrives with its text. Use update only for the outcome of the same task, since its new content is announced in place of the old, and send unrelated news as a new toast.",
   ],
   related: ["tooltip", "popover"],
 });

@@ -39,7 +39,11 @@ export function Example() {
           <MenuSeparator className="my-1 h-px bg-zinc-950/10 dark:bg-white/10" />
           <Menu>
             <MenuTrigger className="flex w-full items-center justify-between rounded-md px-2 py-2.5 text-left text-base text-zinc-800 select-none hover:bg-zinc-100 sm:py-1.5 sm:text-sm dark:text-zinc-100 dark:hover:bg-zinc-800">
-              Share to <ChevronRightIcon className="size-4 text-zinc-400" aria-hidden="true" />
+              Share to{" "}
+              <ChevronRightIcon
+                className="size-4 text-zinc-500 dark:text-zinc-400"
+                aria-hidden="true"
+              />
             </MenuTrigger>
             <MenuPopover
               placement="right top"

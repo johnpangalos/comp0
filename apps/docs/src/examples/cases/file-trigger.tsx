@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FileTrigger } from "@comp0/react";
+import { FileTrigger, Status } from "@comp0/react";
 
 export function Example() {
   const [name, setName] = useState("No file selected");
@@ -14,7 +14,9 @@ export function Example() {
       >
         Choose a file
       </FileTrigger>
-      <p className="text-base text-zinc-600 sm:text-sm dark:text-zinc-400">{name}</p>
+      <Status as="p" className="text-base text-zinc-600 sm:text-sm dark:text-zinc-400">
+        {name}
+      </Status>
     </div>
   );
 }

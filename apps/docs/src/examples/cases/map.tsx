@@ -79,9 +79,9 @@ export function Example() {
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <strong className="font-semibold">Harbour guide</strong>
-        <span className="font-mono text-xs text-zinc-600 dark:text-zinc-300">
+        <Status as="span" className="font-mono text-xs text-zinc-600 dark:text-zinc-300">
           Zoom {Math.round(view.zoom * 100)}%
-        </span>
+        </Status>
       </div>
       <MapViewport
         aria-label="Harbour map"

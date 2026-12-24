@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PinInput, PinInputField } from "@comp0/react";
+import { PinInput, PinInputField, Status } from "@comp0/react";
 
 export function Example() {
   const [code, setCode] = useState("");
@@ -25,11 +25,13 @@ export function Example() {
           <PinInputField
             key={digit}
             aria-label={`Digit ${digit}`}
-            className="h-11 w-full min-w-0 rounded-lg border border-zinc-950/10 bg-white text-center text-lg text-zinc-950 outline-zinc-500 focus-visible:outline-2 sm:text-base dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-50 dark:outline-zinc-300 shadow-xs"
+            className="h-11 w-full min-w-0 rounded-lg border border-zinc-500 bg-white text-center text-lg text-zinc-950 outline-zinc-500 focus-visible:outline-2 sm:text-base dark:border-zinc-500 dark:bg-zinc-900 dark:text-zinc-50 dark:outline-zinc-300 shadow-xs"
           />
         ))}
       </PinInput>
-      <p className="text-base text-zinc-600 sm:text-sm dark:text-zinc-400">{status}</p>
+      <Status as="p" className="text-base text-zinc-600 sm:text-sm dark:text-zinc-400">
+        {status}
+      </Status>
     </div>
   );
 }

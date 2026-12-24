@@ -174,7 +174,7 @@ const DiagnosticsEditor = memo(function DiagnosticsEditor() {
       </Description>
       <div
         ref={editorContainerRef}
-        className="relative h-64 overflow-visible rounded-lg border border-zinc-950/10 bg-zinc-950 shadow-sm dark:border-white/10"
+        className="relative h-64 overflow-visible rounded-lg border border-zinc-950/10 bg-zinc-950 shadow-sm dark:border-zinc-500"
       >
         <pre
           ref={gutterRef}
@@ -367,7 +367,11 @@ const DiagnosticsEditor = memo(function DiagnosticsEditor() {
                   }}
                 >
                   <span
-                    className={diagnostic.severity === "error" ? "text-red-600" : "text-amber-600"}
+                    className={
+                      diagnostic.severity === "error"
+                        ? "text-red-600 dark:text-red-400"
+                        : "text-amber-600 dark:text-amber-400"
+                    }
                     aria-hidden="true"
                   >
                     ●
@@ -400,7 +404,7 @@ const DiagnosticsEditor = memo(function DiagnosticsEditor() {
                 }}
               >
                 <code className="text-sky-700 dark:text-sky-300">{symbol.name}</code>
-                <span className="text-zinc-500 dark:text-zinc-400"> {symbol.detail}</span>
+                <span className="text-zinc-600 dark:text-zinc-400"> {symbol.detail}</span>
               </Button>
             ))}
           </div>

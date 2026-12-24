@@ -100,7 +100,7 @@ export function Example() {
                     style={{ paddingInlineStart: `${8 + file.level * 20}px` }}
                   >
                     <span className="flex items-center gap-1.5 px-2 py-1.5">
-                      <span className="w-3 text-zinc-400 dark:text-zinc-500" aria-hidden="true">
+                      <span className="w-3 text-zinc-500 dark:text-zinc-400" aria-hidden="true">
                         {chevron}
                       </span>
                       <span aria-hidden="true">{isFolder ? "📁" : "📄"}</span>
