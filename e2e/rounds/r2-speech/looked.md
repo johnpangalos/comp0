@@ -1,0 +1,40 @@
+# Speech, round 2: where this planner looked
+
+- site header "Search docs", 4.1.3: typed "zzz": "No results for" is printed in the listbox, nothing is said (task).
+- /components/search-field, 4.1.3: searched: "Searching for" appears in a plain paragraph, nothing is said (task).
+- /components/editable, 2.4.6: focused the resting title: only "button, Untitled document", the pencil is hidden (task).
+- /components/calendar, range-calendar, date-picker, date-range-picker, 4.1.2: focused the selected day: not told as selected (task).
+- /components/month-picker, year-picker, week-picker, 4.1.2: opened onto the selected cell: not told as selected (task).
+- /components/drop-zone, 3.3.1: dropped a text file by script: nothing shown; a real drag is refused by the cursor, not sure it fails: left alone.
+- /components/meter, 4.1.2: read with the virtual reader: name and value are told, fine.
+- /components/editable, 4.1.2: edited and saved: input is named, focus returns to the view, fine.
+- /components/feedback, 4.1.3: rated both ways: announced, pressed state told, fine.
+- /components/connect, 4.1.3: picked and cancelled a connection, opened "Source": announced and named, fine.
+- /components/inventory, 4.1.3: moved a card by keyboard: start and new place announced, fine.
+- /components/table, 1.3.1: sorted, resized, opened the edit dialog and saved: sort, values and dialog names told, fine.
+- /components/composer, 4.1.3: sent a message: "Writing a reply" announced, fine.
+- /components/split-button, 4.1.3: saved: "Saved" announced, fine.
+- /components/number-field, 4.1.3: stepped up: the value is announced, fine.
+- /components/button and link, 4.1.3: the focused control's own label changes to "Saved" or "Thanks": not sure it fails: left alone.
+- /components/audio-review and animation-viewer, 4.1.3: added a note: announced, fine.
+- /components/video-review, 4.1.3: added a comment: it joins the list with no printed message, left alone.
+- /components/image-review, model-review, live-cursors, 4.1.2: comment, pin and follow buttons are named, fine.
+- /components/color-picker, 3.3.1: typed a bad hex color: marked invalid with a text message, fine.
+- /components/year-picker annual reports, 3.3.1: opened the report with no year: alert read with the trigger, fine.
+- /components/grid-list kanban and transfer list, 4.1.3: moved items with their buttons: announced, fine.
+- /components/link property cards, 4.1.2: saved a house: pressed state told, fine.
+- /components/steps generated UI, 4.1.3: generated: start and end announced, fine.
+- /components/messages streaming, 4.1.3: generated a response: announced (the reader ignores aria-busy), fine.
+- /components/status approval request, 4.1.3: approved: "Applying decision" and "Approved" announced, fine.
+- /components/tour, 4.1.3: pressed Next: the new step is announced, fine.
+- /components/dialog, alert-dialog, drawer, time-picker, context-menu, 4.1.2: opened: names, descriptions and first focus told, fine.
+- /components/menu submenu, menubar, navigation-menu, 4.1.2: opened: expanded state and menu names told, fine.
+- /components/color-swatch-picker, range-slider, pagination, password-field, tag-group, tree-grid, 1.3.1: read through: names and states told, fine.
+- /components/code-editor diagnostics, 1.3.1: problems are listed in text with their lines, fine.
+- /components/character-count, progress-bar, output, description-list, timeline, feed, busy-region, 1.3.1: read through, fine.
+- /components/citation, avatar, keybinding-hint, rating, input-group, 1.1.1: names hold what is shown, fine.
+- /components/select, 4.1.3: copied code with clipboard allowed: the toast region arrives with its text, a gap of the reader: left alone.
+- /components/password-field, 4.1.3: "Signed in." is an inserted output: a gap of the reader: left alone.
+- /genui/examples/*, 4.1.3: sent each prompt: the answer is announced as it streams, fine.
+- /learn/interaction-hooks, 4.1.2: pressed the demo buttons: pressed states told, fine.
+- site header at 375px, 4.1.2: navigation and search buttons are named, fine.

@@ -1,0 +1,28 @@
+# Where the look planner looked, round 2
+
+- all /components pages, 1.4.3: computed placeholder contrast in both schemes: all 4.5 or more
+- all /components pages, 1.4.3: computed svg text contrast in both schemes: all 4.5 or more
+- all /components pages, 1.4.3: hovered up to 50 rows, buttons and links in each example, light and dark: muted text below 4.5 in two places (task)
+- /components/calendar family, 1.4.3: opened date pickers and hovered days: outside-month days at 4.40 in light (task)
+- /components/code-editor, 1.4.3: hovered the symbol buttons: detail text at 4.40 in light (task)
+- /, /components, /learn/getting-started, /genui/overview, 1.4.3: hovered header and page controls: Search docs unreadable in dark (task)
+- /components/floating-panel, 1.4.11: hovered the close glyph in dark: 3.08, fine as an icon
+- /components/tree-grid, 1.4.11: measured the chevron: 2.56 in light (task), 4.1 in dark
+- /components/breadcrumbs, 1.4.11: pale separators are decoration, names and links carry the meaning: fine
+- /components/search-field, 1.4.11: pale magnifier beside a labelled field: decoration, fine
+- /components/comparison, 1.4.11: the minus mark is the only sign of "not included": pale (task)
+- all /components pages, 2.4.7: tabbed 14 stops per example in both schemes, outline contrast against the backdrop: all but the flagged ones 3 or more
+- /components/color-swatch-picker, 2.4.7: focused a swatch and took a picture: ring clearly visible, fine
+- /components/range-calendar, 2.4.7: focused the range end: double ring visible, fine
+- /components/drop-zone, 2.4.7: focused the file button in dark: ring visible, fine
+- /components/date-field, 2.4.7: focused a date segment: ring and segment highlight, fine
+- chart pages, 2.4.7: focused a mark: heavier stroke and tooltip, fine
+- /components/map-chart, 1.4.1: parties are told apart by diagonal lines or dots as well as color: fine
+- /components/heatmap-chart, 1.4.1: values are in the table and in each tooltip: fine
+- all /components pages, 1.4.12: whole page at 320px with spacing overrides: some pages scroll sideways, nothing lost or clipped: left alone
+- home, learn and genui pages, 1.4.12: spacing overrides at 320px: nothing clipped
+- all docs pages, 1.4.4: whole page at 32px default font, clipped text outside examples: none
+- all docs pages, 1.4.10: 320x256 viewport, page overflow and clipped text: none
+- /genui/examples/repair-desk, 2.4.7: tabbed 30 stops in both schemes: outlines visible
+- /genui/overview, 2.4.7: tabbed 30 stops in both schemes: outlines visible
+- /labs/genui-rsc and /labs/genui-edits, 1.4.10: 320px: no page overflow

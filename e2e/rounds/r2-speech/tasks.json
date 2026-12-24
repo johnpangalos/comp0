@@ -1,0 +1,33 @@
+[
+  {
+    "id": "site-search-no-results",
+    "title": "Say when the docs' site search finds nothing",
+    "goal": "A screen reader user of the docs' own search is told nothing when a query matches no page. See it on any page: press 'Search docs' in the header and type 'zzzz' with a virtual reader listening. The list shows the text 'No results for “zzzz”', but it is a plain div inside the listbox, not a live region, so nothing is announced and focus stays in the input. Fails WCAG 4.1.3: the empty result of a search is a status message, and nothing exempts it. An earlier round fixed this in the component examples, not in the site search. In the end the empty result is announced without moving focus (no/nothing/0 followed by results, matches or pages found), from a live region that is in the page before the message goes into it, every time a search comes up empty again (also after closing and reopening the search), and never while pages match. The visible message stays. Code: apps/docs/src/components/shell/CommandPalette.tsx; packages/react/src/combobox has ComboboxEmpty.",
+    "tests": ["combobox"]
+  },
+  {
+    "id": "search-field-status",
+    "title": "Announce the search the SearchField example starts",
+    "goal": "On /components/search-field, typing a query and pressing Enter prints 'Searching for “<query>”' under the field. It is a plain paragraph that appears with its text, so a screen reader user, whose focus stays in the input, hears nothing and does not learn that the search started. Fails WCAG 4.1.3: a message about the waiting state or result of an action is a status message, and nothing exempts it. In the end the text, with the query, is announced politely without moving focus, for every new search (also after clearing the field and searching again), and not while the person is only typing. The live region (role=status, <output> or comp0's Status) has to be in the page before the text is put in it. Keep the visible text and the example's behavior. Code: apps/docs/src/examples/cases/search-field.tsx.",
+    "tests": ["search-field"]
+  },
+  {
+    "id": "editable-view-purpose",
+    "title": "Tell that the Editable title can be edited",
+    "goal": "On /components/editable the resting view is a button whose whole name is its value: 'Untitled document'. Only a pencil icon, hidden from assistive technology, shows that pressing it renames the document; the label 'Document title' exists only on the input that appears afterwards. A screen reader user who reaches the button hears 'button, Untitled document' and cannot tell what it does or that it can be edited. Fails WCAG 1.1.1 (the pencil conveys the control's purpose and has no text alternative) and 2.4.6 (the button's label does not describe its purpose). In the end the focused button tells both its current value and that it edits or renames it (words such as 'edit title' or 'rename', in its name or description), also after the value was changed, after editing was cancelled, and when the value is empty. The visible text stays and must remain part of the accessible name (2.5.3); the input keeps its name. Code: apps/docs/src/examples/cases/editable.tsx, packages/react/src/editable/EditableView.tsx.",
+    "tests": ["editable"]
+  },
+  {
+    "id": "calendar-selected-day",
+    "title": "Tell which day, week, month or year is selected",
+    "goal": "A screen reader user cannot tell which date is selected in any calendar: the cells set aria-selected on the <td> only, while focus is on the button inside it, so focusing the selected day says just its date, and picking another leaves no trace (accessibility/calendar.json, open). Same on /components/calendar, range-calendar, and in the popups of date-picker, date-range-picker, month-picker, year-picker and week-picker. Fails WCAG 4.1.2: the selected state of a control must be programmatically determinable from the control the user is on. In the end the focused selected day/week/month/year is announced as selected or pressed, others are not, and after picking another the new one is and the old one is not. A smaller way than the translatable 'selected' label tried before is allowed and needs no new API: a state on the button itself that screen readers speak, such as aria-pressed on the selectable buttons (absent or false where not selected), in one shared cause across the cells. Keep the buttons' accessible names, which existing tests query by. Update the verdict in accessibility/calendar.json. Code: calendar/CalendarCell.tsx, range-calendar/RangeCalendarCell.tsx and the month, year and week picker grids.",
+    "tests": [
+      "calendar",
+      "range-calendar",
+      "date-picker",
+      "month-picker",
+      "week-picker",
+      "year-picker"
+    ]
+  }
+]

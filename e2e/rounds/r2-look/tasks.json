@@ -1,0 +1,20 @@
+[
+  {
+    "id": "search-docs-hover",
+    "title": "The header's Search docs button becomes unreadable under the pointer",
+    "goal": "Low-vision users cannot read the docs header's search button while pointing at it. In dark mode its label \"Search docs\" turns near-black on the dark header (contrast about 1.3:1) on every page: the light scheme's hover text colour wins over the dark scheme's text colour. Under the pointer the shortcut hint (the ⌘K key cap) is also below 4.5:1, about 4.1:1 in light mode and 4.4:1 in dark. See it at /components with the OS in dark mode by hovering the button at 1280px. WCAG 1.4.3 Contrast (Minimum) requires 4.5:1 for this normal-size text in every state; it is an active control, not disabled or a logo. In the end the label and the key cap must be at least 4.5:1 against what is behind them, hovered or not, in both colour schemes, on every page. The button is in apps/docs/src/components/shell/DocsHeader.tsx.",
+    "tests": ["button", "dialog"]
+  },
+  {
+    "id": "faint-hover-text",
+    "title": "Muted day numbers and symbol details drop below 4.5:1 on hover",
+    "goal": "Low-vision users lose muted text when they point at it: it is a mid grey that passes on white but falls to about 4.4:1 on the grey hover fill. Seen in light mode on the outside-month days (first and last week) of /components/calendar, /components/range-calendar, and the opened calendars of /components/date-picker and /components/date-range-picker (those days are active, clickable buttons, not disabled), and on the type text of the \"Symbol information\" buttons under the diagnostics editor on /components/code-editor (e.g. \"const message: string\"). WCAG 1.4.3 requires 4.5:1 for text of this size in all states of an active control. In the end each of these texts must be at least 4.5:1 both at rest and hovered, in light and dark mode, while outside-month days still look different from days of the month. The styles are in apps/docs/src/examples/cases/.",
+    "tests": ["calendar", "range-calendar", "date-picker", "date-range-picker", "code-editor"]
+  },
+  {
+    "id": "faint-state-icons",
+    "title": "Chevrons and marks that carry state or meaning are too faint in light mode",
+    "goal": "Icons that are the only visual sign of something are drawn in a pale grey (about 2.6:1 on white). In the live examples: the tree grid's expand/collapse chevron (/components/tree-grid), the minus sign that means \"not included\" in /components/comparison (also check it on the recommended column's tint), the arrow that marks \"Share to\" as opening a submenu (/components/menu, open the menu), the open/closed chevrons of /components/accordion, /components/disclosure and /components/navigation-menu, the dropdown chevron of the select examples (/components/select), and the folder icons that show open or closed in /components/tree. WCAG 1.4.11 Non-text Contrast requires 3:1 for graphics needed to understand the content or a control's state; these are not decoration, not logos and not disabled. In the end each must reach at least 3:1 against what is behind it in light mode and stay at 3:1 or more in dark mode. Decorative icons (breadcrumb separators, a search field's magnifier) need not change. Styles are in apps/docs/src/examples/cases/.",
+    "tests": ["tree-grid", "tree", "comparison", "menu", "disclosure", "select"]
+  }
+]
