@@ -69,6 +69,9 @@ describe("toast for a screen reader", () => {
     expect(live?.childNodes).toHaveLength(0);
     await user.click(getByRole("button", { name: "Upload" }));
     expect(live?.contains(getByRole("status"))).toBe(true);
+    await user.click(getByRole("button", { name: "Go offline" }));
+    // An alert announces itself, so the region around it would say it twice.
+    expect(live?.getAttribute("aria-live")).toBe("off");
   });
 
   it("announces a toast's change of text without moving focus", async () => {
