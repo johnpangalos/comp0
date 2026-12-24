@@ -124,6 +124,7 @@ export default {
         need(await button.count(), "no required select that can be submitted empty (Add to bag)");
         const message = page
           .getByText(/(choose|select|pick)[^.]*shirt size/i)
+          .and(page.locator(":not(pre, pre *)")) // not the example's source code
           .filter({ visible: true });
         need((await message.count()) === 0, "the error shows before anything was submitted");
         const say = await reader(page.locator("body"));
