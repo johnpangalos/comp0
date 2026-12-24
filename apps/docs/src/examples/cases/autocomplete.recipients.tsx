@@ -8,6 +8,7 @@ import {
   ListBoxOption,
   SearchField,
   SearchFieldInput,
+  Status,
   containsText,
 } from "@comp0/react";
 
@@ -20,14 +21,24 @@ const contacts = [
 export function Example() {
   const [query, setQuery] = useState("");
   const [recipients, setRecipients] = useState<string[]>(["mina@example.com"]);
+  const [announcement, setAnnouncement] = useState("");
+
+  function changeQuery(next: string) {
+    setQuery(next);
+    setAnnouncement("");
+  }
 
   function addRecipient(email: string) {
-    setRecipients((current) => (current.includes(email) ? current : [...current, email]));
+    const name = contacts.find((contact) => contact.email === email)?.name;
+    let message = `${name} added to recipients`;
+    if (recipients.includes(email)) message = `${name} is already a recipient`;
+    else setRecipients([...recipients, email]);
     setQuery("");
+    setAnnouncement(message);
   }
 
   return (
-    <Autocomplete filter={containsText} inputValue={query} onInputChange={setQuery}>
+    <Autocomplete filter={containsText} inputValue={query} onInputChange={changeQuery}>
       <SearchField as="div" className="flex w-full max-w-xs flex-col gap-1.5">
         <Label className="text-sm font-medium text-zinc-900 dark:text-zinc-100">Recipients</Label>
         <div className="flex flex-wrap gap-1 rounded-lg border border-zinc-500 bg-white p-1.5 dark:border-zinc-500 dark:bg-zinc-900">
@@ -41,7 +52,6 @@ export function Example() {
             </span>
           ))}
           <SearchFieldInput
-            aria-label="Add recipient"
             autoComplete="off"
             className="min-w-28 flex-1 bg-transparent px-1 py-1 text-base text-zinc-950 outline-none sm:text-sm dark:text-zinc-50"
             placeholder="Add a person"
@@ -72,6 +82,7 @@ export function Example() {
         <AutocompleteEmpty className="px-1 text-sm text-zinc-600 empty:sr-only dark:text-zinc-400">
           No contacts found
         </AutocompleteEmpty>
+        <Status className="sr-only">{announcement}</Status>
       </SearchField>
     </Autocomplete>
   );

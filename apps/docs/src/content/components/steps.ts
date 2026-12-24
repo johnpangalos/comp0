@@ -75,7 +75,7 @@ export default component({
     'StepsTrigger marks the current step with aria-current="step"; do not duplicate that state manually.',
     "Each panel is labelled by its step item, so keep the visible step names meaningful.",
     "Only render StepsTrigger for steps that are safe to return to; use plain text for locked steps.",
-    "Show completed and current states with more than color; the numbered circles or a checkmark carry the order.",
+    "Show completed and current states with more than color; the numbered circles or a checkmark carry the order, and say it in text too, such as a visually hidden “completed” after the title.",
   ],
   related: ["tabs", "accordion", "progress-bar"],
   moreExamples: [
