@@ -28,7 +28,10 @@ export function Example() {
         <Label className="text-sm font-medium text-zinc-900 dark:text-zinc-100">Shirt size</Label>
         <SelectTrigger className="flex w-full items-center justify-between gap-2 rounded-lg border border-zinc-500 bg-white px-3 py-2.5 text-left text-sm text-zinc-950 outline-zinc-900 focus-visible:outline-2 data-open:bg-zinc-50 aria-invalid:border-red-700 sm:py-2 dark:bg-zinc-900 dark:text-zinc-50 dark:outline-zinc-100 dark:data-open:bg-zinc-800 dark:aria-invalid:border-red-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 font-medium shadow-xs">
           <SelectValue placeholder="None yet" />
-          <ChevronDownIcon className="size-4 shrink-0 text-zinc-400" aria-hidden="true" />
+          <ChevronDownIcon
+            className="size-4 shrink-0 text-zinc-500 dark:text-zinc-400"
+            aria-hidden="true"
+          />
         </SelectTrigger>
         <FieldError className="text-sm text-red-700 dark:text-red-400">
           Choose a shirt size

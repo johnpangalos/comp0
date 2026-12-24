@@ -11,7 +11,7 @@ export function Example() {
         <span className="truncate">{title || "Untitled document"}</span>
         <span className="sr-only">, edit title</span>
         <PencilIcon
-          className="size-4 shrink-0 text-zinc-400 group-hover:text-zinc-600 dark:group-hover:text-zinc-300"
+          className="size-4 shrink-0 text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-600 dark:group-hover:text-zinc-300"
           aria-hidden="true"
         />
       </EditableView>

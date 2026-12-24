@@ -47,7 +47,7 @@ export function Example() {
                 <Portraits names={[teammate.name]} size={30} />
               </span>
               <span className="block text-sm font-medium">@{teammate.name}</span>
-              <span className="block text-xs text-zinc-500 dark:text-zinc-400">
+              <span className="block text-xs text-zinc-600 dark:text-zinc-400">
                 {teammate.role}
               </span>
             </ListBoxOption>

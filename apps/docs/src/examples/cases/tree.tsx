@@ -31,7 +31,7 @@ function FileItem({ node, expanded }: { node: FileNode; expanded: string[] }) {
   return (
     <TreeItem value={node.name} textValue={node.name} className="grid gap-0.5 outline-none">
       <span className="flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1.5 text-base text-zinc-800 sm:py-1 sm:text-sm dark:text-zinc-100 [[data-selected]>&]:bg-zinc-100 [[data-selected]>&]:text-zinc-800 dark:[[data-selected]>&]:bg-zinc-800 dark:[[data-selected]>&]:text-zinc-100 [[role=treeitem]:focus-visible>&]:outline-2 [[role=treeitem]:focus-visible>&]:outline-zinc-900 dark:[[role=treeitem]:focus-visible>&]:outline-zinc-100">
-        <Glyph className="size-4 shrink-0 text-zinc-400 dark:text-zinc-500" aria-hidden="true" />
+        <Glyph className="size-4 shrink-0 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
         {node.name}
       </span>
       {node.children && (

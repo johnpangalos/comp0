@@ -63,7 +63,7 @@ export function Example() {
                 <Portraits names={[contact.name]} size={30} />
               </span>
               <span className="block">{contact.name}</span>
-              <span className="block text-sm text-zinc-500 dark:text-zinc-400">
+              <span className="block text-sm text-zinc-600 dark:text-zinc-400">
                 {contact.email}
               </span>
             </ListBoxOption>

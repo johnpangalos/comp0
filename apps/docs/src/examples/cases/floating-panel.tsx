@@ -60,7 +60,7 @@ export function Example() {
               <FloatingPanelTitle className="flex-1 text-sm font-semibold text-zinc-950 dark:text-white">
                 Layers
               </FloatingPanelTitle>
-              <FloatingPanelClose className="rounded-md px-1.5 py-0.5 text-zinc-500 outline-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-2 dark:outline-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white">
+              <FloatingPanelClose className="rounded-md px-1.5 py-0.5 text-zinc-600 dark:text-zinc-400 outline-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-2 dark:outline-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white">
                 ×
               </FloatingPanelClose>
             </FloatingPanelHeader>
@@ -96,7 +96,7 @@ export function Example() {
               <FloatingPanelTitle className="flex-1 text-sm font-semibold text-zinc-950 dark:text-white">
                 Properties
               </FloatingPanelTitle>
-              <FloatingPanelClose className="rounded-md px-1.5 py-0.5 text-zinc-500 outline-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-2 dark:outline-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white">
+              <FloatingPanelClose className="rounded-md px-1.5 py-0.5 text-zinc-600 dark:text-zinc-400 outline-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-2 dark:outline-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white">
                 ×
               </FloatingPanelClose>
             </FloatingPanelHeader>

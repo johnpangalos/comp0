@@ -27,7 +27,7 @@ const features: readonly Feature[] = [
 
 function Cell({ value }: { value: string | boolean }) {
   if (typeof value === "string") return value;
-  if (!value) return <MinusIcon className="mx-auto size-5 text-zinc-400 dark:text-zinc-500" />;
+  if (!value) return <MinusIcon className="mx-auto size-5 text-zinc-500 dark:text-zinc-400" />;
   return (
     <CheckIcon className="mx-auto size-5 rounded-full bg-teal-700 p-0.5 text-white dark:bg-teal-400 dark:text-zinc-950" />
   );
