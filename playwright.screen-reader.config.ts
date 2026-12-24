@@ -41,7 +41,7 @@ export default defineConfig(
       trace: "retain-on-failure",
       video: "retain-on-failure",
     },
-    projects: [{ name: "nvda", testMatch: "nvda.spec.ts", use: { ...devices["Desktop Chrome"] } }],
+    projects: [{ name: "nvda", testMatch: ["nvda.spec.ts", "probe.spec.ts"], use: { ...devices["Desktop Chrome"] } }],
     ...server,
   }),
 );
