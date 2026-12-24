@@ -5,6 +5,7 @@ import { useNavigate } from "react-router";
 import {
   Button,
   Combobox,
+  ComboboxEmpty,
   ComboboxInput,
   ComboboxOption,
   ComboboxPopover,
@@ -125,6 +126,10 @@ export function CommandPalette({
               Close
             </Button>
           </div>
+          {/* Outside the popover, so the status is in the page before its message. */}
+          <ComboboxEmpty className="sr-only">
+            {results.length === 0 ? `No results for “${query}”` : null}
+          </ComboboxEmpty>
           <ComboboxPopover
             aria-label="Search results"
             className="max-h-[min(20rem,45dvh)] w-[min(38rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-zinc-950/10 bg-white p-2 shadow-2xl dark:border-white/10 dark:bg-zinc-900"
@@ -151,7 +156,10 @@ export function CommandPalette({
               </ComboboxOption>
             ))}
             {results.length === 0 && (
-              <div className="px-3 py-2 text-base/7 text-zinc-500 sm:text-sm/6 dark:text-zinc-400">
+              <div
+                aria-hidden="true"
+                className="px-3 py-2 text-base/7 text-zinc-500 sm:text-sm/6 dark:text-zinc-400"
+              >
                 No results for “{query}”
               </div>
             )}

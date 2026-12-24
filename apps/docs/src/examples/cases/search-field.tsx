@@ -3,10 +3,15 @@ import { Label, SearchField, SearchFieldClear, SearchFieldInput } from "@comp0/r
 import { MagnifyingGlassIcon, XMarkIcon } from "@heroicons/react/16/solid";
 
 export function Example() {
-  const [submitted, setSubmitted] = useState("");
+  // The count makes a repeated search new content, so it is announced again.
+  const [search, setSearch] = useState({ query: "", count: 0 });
 
   return (
-    <SearchField as="div" className="flex w-full max-w-xs flex-col gap-2" onSubmit={setSubmitted}>
+    <SearchField
+      as="div"
+      className="flex w-full max-w-xs flex-col gap-2"
+      onSubmit={(query) => setSearch(({ count }) => ({ query, count: count + 1 }))}
+    >
       <Label className="text-sm font-medium text-zinc-900 dark:text-zinc-100">Search</Label>
       <div className="relative">
         <MagnifyingGlassIcon
@@ -25,11 +30,9 @@ export function Example() {
           <XMarkIcon className="size-4" aria-hidden="true" />
         </SearchFieldClear>
       </div>
-      {submitted && (
-        <p className="text-base text-zinc-600 sm:text-sm dark:text-zinc-400">
-          Searching for “{submitted}”
-        </p>
-      )}
+      <output className="text-base text-zinc-600 empty:absolute sm:text-sm dark:text-zinc-400">
+        {search.query && <span key={search.count}>Searching for “{search.query}”</span>}
+      </output>
     </SearchField>
   );
 }

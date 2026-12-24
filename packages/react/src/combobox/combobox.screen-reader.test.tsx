@@ -7,6 +7,7 @@ import { FieldError } from "../field/FieldError.js";
 import { Label } from "../field/Label.js";
 import {
   Combobox,
+  ComboboxEmpty,
   ComboboxInput,
   ComboboxOptGroup,
   ComboboxOption,
@@ -128,5 +129,20 @@ describe("combobox for a screen reader", () => {
     expect(document.activeElement).toBe(getByRole("combobox"));
     expect(onSubmit).not.toHaveBeenCalled();
     document.removeEventListener("submit", onSubmit);
+  });
+
+  it("says politely that nothing matched the typed text", async () => {
+    const view = setup(
+      <Combobox>
+        <ComboboxInput aria-label="City" />
+        <ComboboxEmpty>No cities found</ComboboxEmpty>
+        <ComboboxPopover>
+          <ComboboxOption value="Tokyo">Tokyo</ComboboxOption>
+        </ComboboxPopover>
+      </Combobox>,
+    );
+    await act(() => virtual.start({ container: view.container }));
+    await view.user.type(view.getByRole("combobox"), "zz");
+    expect(await virtual.spokenPhraseLog()).toContain("polite: No cities found");
   });
 });
