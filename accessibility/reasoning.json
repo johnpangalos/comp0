@@ -1,6 +1,0 @@
-{
-  "2.2.2": {
-    "verdict": "not-applicable",
-    "reason": "Reasoning renders nothing that moves or updates by itself; its summary and content change only when the host changes them."
-  }
-}

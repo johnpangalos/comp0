@@ -1,6 +1,0 @@
-{
-  "4.1.3": {
-    "verdict": "fixed",
-    "test": "packages/react/src/presence/presence.screen-reader.test.tsx: presence for a screen reader stays quiet while muted, and does not repeat old news when turned back on"
-  }
-}

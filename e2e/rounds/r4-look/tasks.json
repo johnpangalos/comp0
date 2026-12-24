@@ -1,8 +1,0 @@
-[
-  {
-    "id": "faint-resize-handles",
-    "title": "Resize handles in the Resizer and Table examples are too faint to see",
-    "goal": "A person with low vision can't find the handle that resizes a panel or a column. On /components/resizer the divider is a 6px bar of zinc-950/10 (white/10 in dark), about 1.25:1 against the panels beside it. On /components/table each column's resize handle is a 1px line of zinc-300 (1.5:1; zinc-600 in dark, under 3:1). The bar or line is the only thing that shows where the control is: it has no icon or text, is not disabled and is not decoration, so WCAG 1.4.11 Non-text Contrast requires 3:1. At rest (not hovered, focused or dragged), in light and in dark mode, something visible of every one of these handles must reach at least 3:1 against what is behind it, also after it has been used. Hover, focus and dragging must stay visibly different. The code is apps/docs/src/examples/cases/resizer.tsx and table.tsx (the Resizer elements).",
-    "tests": ["resizer", "table"]
-  }
-]

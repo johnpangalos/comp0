@@ -1,6 +1,0 @@
-{
-  "4.1.3": {
-    "verdict": "holds",
-    "test": "packages/react/src/output/output.screen-reader.test.tsx: output for a screen reader announces a new result without taking focus"
-  }
-}

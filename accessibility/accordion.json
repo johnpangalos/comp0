@@ -1,6 +1,0 @@
-{
-  "2.1.4": {
-    "verdict": "holds",
-    "test": "packages/react/src/accordion/accordion.screen-reader.test.tsx: accordion for a screen reader acts on no letter, whether focus is outside it or on a trigger"
-  }
-}

@@ -1,6 +1,0 @@
-{
-  "4.1.3": {
-    "verdict": "holds",
-    "test": "packages/react/src/messages/messages.screen-reader.test.tsx: messages for a screen reader says a new message politely while focus stays where it is"
-  }
-}
