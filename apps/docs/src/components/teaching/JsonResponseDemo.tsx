@@ -158,11 +158,13 @@ export function JsonResponseDemo({ className }: JsonResponseDemoProps) {
         {stage}
       </div>
 
-      {sent !== undefined && (
-        <output className="mt-4 block text-base/7 text-zinc-600 sm:text-sm/6 dark:text-zinc-300">
-          Sent to the assistant: <q>{sent}</q>
-        </output>
-      )}
+      <output className="mt-4 block text-base/7 text-zinc-600 empty:sr-only sm:text-sm/6 dark:text-zinc-300">
+        {sent !== undefined && (
+          <>
+            Sent to the assistant: <q>{sent}</q>
+          </>
+        )}
+      </output>
 
       <details className="mt-4">
         <summary className="min-h-11 cursor-pointer py-2 text-base/7 font-medium text-zinc-950 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 sm:text-sm/6 dark:text-white dark:focus-visible:outline-teal-400">

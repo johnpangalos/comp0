@@ -66,9 +66,9 @@ export function Example() {
       >
         Sign in
       </button>
-      {signedIn && (
-        <output className="text-sm text-emerald-700 dark:text-emerald-400">Signed in.</output>
-      )}
+      <output className="text-sm text-emerald-700 empty:sr-only dark:text-emerald-400">
+        {signedIn && "Signed in."}
+      </output>
     </form>
   );
 }

@@ -63,6 +63,14 @@ describe("toast for a screen reader", () => {
     expect(spoken.join()).not.toContain("Notifications");
   });
 
+  it("keeps a live region in the page before the first toast, which arrives inside it", async () => {
+    const { container, user, getByRole } = await start();
+    const live = container.querySelector("[aria-live=polite]");
+    expect(live?.childNodes).toHaveLength(0);
+    await user.click(getByRole("button", { name: "Upload" }));
+    expect(live?.contains(getByRole("status"))).toBe(true);
+  });
+
   it("announces a toast's change of text without moving focus", async () => {
     const { user, getByRole } = await start();
     await user.click(getByRole("button", { name: "Upload" }));

@@ -59,6 +59,24 @@ async function expectSaid(
   await confirmSaid(context, before, captured, terms, when);
 }
 
+/**
+ * Presses `key` and checks the reader says `terms` for a status that appears because of it.
+ * Guidepup stops listening after a second of silence, and a status can take longer than that,
+ * so this keeps it listening.
+ */
+async function expectAnnounced(
+  context: ScenarioContext,
+  key: string,
+  terms: readonly Term[],
+  when: string,
+) {
+  const said = await say(context, async () => {
+    await context.page.keyboard.press(key);
+    await context.page.waitForTimeout(3_000);
+  });
+  expectHeard(said, terms, when);
+}
+
 async function confirmSaid(
   context: ScenarioContext,
   before: number,
@@ -378,10 +396,12 @@ export const scenarios: Scenario[] = [
       await tabTo(
         context,
         region.getByRole("row", { name: /report\.pdf/ }).first(),
-        ["report", phrases.selected],
+        ["report", phrases.row],
         "focus on the selected row",
       );
-      await expectSaid(context, "ArrowDown", ["photos"], "next row");
+      // NVDA leaves "selected" out for a row that takes focus and says it when that changes.
+      await expectSaid(context, "ArrowDown", ["photos", phrases.notSelected], "next row");
+      await expectSaid(context, "Space", [phrases.selected], "select it");
     },
   },
   {
@@ -394,8 +414,7 @@ export const scenarios: Scenario[] = [
         ["Destination"],
         "focus on the field",
       );
-      await context.page.keyboard.press("z");
-      await expectSaid(context, "z", [/\bno (matches|destinations)\b/i], "nothing matches");
+      await expectAnnounced(context, "z", [/\bno (matches|destinations)\b/i], "nothing matches");
     },
   },
   {
@@ -408,7 +427,7 @@ export const scenarios: Scenario[] = [
         ["Save", phrases.button],
         "focus on the button",
       );
-      await expectSaid(context, "Enter", ["Saved"], "the notification");
+      await expectAnnounced(context, "Enter", ["Saved"], "the notification");
     },
   },
   {
@@ -418,10 +437,10 @@ export const scenarios: Scenario[] = [
       await tabTo(
         context,
         region.getByRole("menuitem", { name: "File" }),
-        ["File", phrases.popupClosed],
+        ["File", phrases.subMenu],
         "focus on the menubar",
       );
-      await expectSaid(context, "ArrowRight", ["Edit", phrases.popupClosed], "next menu");
+      await expectSaid(context, "ArrowRight", ["Edit", phrases.subMenu], "next menu");
       await expectSaid(context, "Enter", ["Undo"], "open");
       await expect(page.getByRole("menuitem", { name: "Undo" })).toBeFocused();
     },
