@@ -15,13 +15,15 @@ import {
   ColorSwatch,
 } from "./index.js";
 
-async function start({ invalid, onChange }: { invalid?: boolean; onChange?: Mock } = {}) {
+type Options = { id?: string; invalid?: boolean; onChange?: Mock };
+
+async function start({ id, invalid, onChange }: Options = {}) {
   const view = setup(
     <form>
       <ColorPicker as="div" defaultValue="#0d9488" invalid={invalid} onChange={onChange}>
         <Label>Accent color</Label>
         <Description>Used for links.</Description>
-        <ColorPickerTrigger>
+        <ColorPickerTrigger id={id}>
           <ColorSwatch />
           <ColorPickerValue />
         </ColorPickerTrigger>
@@ -57,6 +59,12 @@ describe("color picker for a screen reader", () => {
     expect(spoken).toContain("#0d9488");
     expect(spoken).not.toContain("slider");
     expect(spoken).not.toContain("Hex color");
+  });
+
+  it("keeps the color in the name of a trigger with its own id", async () => {
+    const { user } = await start({ id: "accent" });
+    await user.tab();
+    expect(await virtual.lastSpokenPhrase()).toBe(closed);
   });
 
   it("says the dialog and each control in it as Tab moves", async () => {

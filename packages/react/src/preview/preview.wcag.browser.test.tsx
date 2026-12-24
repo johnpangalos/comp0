@@ -68,3 +68,13 @@ it("is dismissed by Escape while focus is inside the card", async () => {
   await pause();
   expect(card().hidden).toBe(true);
 });
+
+it("closes when the pointer leaves after a click on the trigger", async () => {
+  render(ui);
+  await userEvent.click(trigger());
+  await pause();
+  expect(card().hidden).toBe(false);
+  await userEvent.hover(page.getByText("Elsewhere"));
+  await pause();
+  expect(card().hidden).toBe(true);
+});

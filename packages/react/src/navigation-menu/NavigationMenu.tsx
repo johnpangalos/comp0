@@ -133,12 +133,24 @@ export function NavigationMenu<T extends string = string>({
     clearTimers();
     setValue("");
   });
+  // Safari focuses no button on a tap, so an outside tap may blur nothing. Lifting the finger
+  // rather than pressing it leaves the panel open while the page scrolls.
+  const dismissOnTap = useEffectEvent((event: globalThis.PointerEvent) => {
+    if (!isDirectPointer(event) || !navRef.current) return;
+    if (event.composedPath().includes(navRef.current)) return;
+    clearTimers();
+    setValue("");
+  });
   const isOpen = value !== "";
   useEffect(() => {
     const ownerDocument = navRef.current?.ownerDocument;
     if (!isOpen || !ownerDocument) return;
     ownerDocument.addEventListener("keydown", dismiss);
-    return () => ownerDocument.removeEventListener("keydown", dismiss);
+    ownerDocument.addEventListener("pointerup", dismissOnTap);
+    return () => {
+      ownerDocument.removeEventListener("keydown", dismiss);
+      ownerDocument.removeEventListener("pointerup", dismissOnTap);
+    };
   }, [isOpen]);
 
   // Reads the open value from the store, so opening an item leaves this context alone.

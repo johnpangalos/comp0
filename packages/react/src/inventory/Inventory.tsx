@@ -22,7 +22,11 @@ import { useInventoryPointer } from "./use-inventory-pointer.js";
 import { useInventorySession } from "./use-inventory-session.js";
 import { visuallyHiddenStyle } from "../visually-hidden/visually-hidden-shared.js";
 
-const CONTROL_SELECTOR = "a[href], button, input, label, select, summary, textarea";
+const CONTROL_SELECTOR = [
+  "a[href], button, input, label, select, summary, textarea",
+  // The handles render another element with `as`.
+  "[data-comp0='inventory-move-handle'], [data-comp0='inventory-resize-handle']",
+].join();
 
 export type InventoryProps = Omit<ComponentProps<"ol">, "defaultValue" | "onChange"> &
   AsProp & {

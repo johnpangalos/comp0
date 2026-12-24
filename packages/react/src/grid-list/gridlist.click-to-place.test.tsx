@@ -1,3 +1,4 @@
+import { act } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { setup } from "../../test/render.js";
 import { GroupedLists, ReorderableList } from "../../test/grid-list-fixtures.js";
@@ -34,6 +35,48 @@ describe("grid list click-to-place reordering", () => {
     await user.click(handle("report.pdf"));
     await user.keyboard("{Escape}");
     await user.click(row("photos.zip"));
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it("calls the move off on a click or Escape outside the list", async () => {
+    const spy = vi.fn();
+    const { container, getByRole, user } = setup(
+      <>
+        <input aria-label="Search" />
+        <ReorderableList spy={spy} withHandle />
+      </>,
+    );
+    const row = (value: string) => container.querySelector<HTMLElement>(`[data-value='${value}']`)!;
+    const handle = () =>
+      row("report.pdf").querySelector<HTMLElement>("[data-comp0='grid-list-drag-handle']")!;
+
+    await user.click(handle());
+    await user.click(getByRole("textbox"));
+    expect(row("report.pdf").hasAttribute("data-dragging")).toBe(false);
+
+    await user.click(handle());
+    await act(() => getByRole("textbox").focus());
+    await user.keyboard("{Escape}");
+    expect(container.querySelector("[aria-live]")?.textContent).toBe(
+      "Cancelled moving report.pdf.",
+    );
+    await user.click(row("photos.zip"));
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it("calls the move off on a click outside every list of a group", async () => {
+    const spy = vi.fn();
+    const { container, getByRole, user } = setup(
+      <>
+        <button type="button">Elsewhere</button>
+        <GroupedLists initial={{ todo: ["a", "b"], done: ["c"] }} spy={spy} />
+      </>,
+    );
+    await user.click(
+      container.querySelector("[data-value='a'] [data-comp0='grid-list-drag-handle']")!,
+    );
+    await user.click(getByRole("button", { name: "Elsewhere" }));
+    await user.click(container.querySelector("[data-value='c']")!);
     expect(spy).not.toHaveBeenCalled();
   });
 

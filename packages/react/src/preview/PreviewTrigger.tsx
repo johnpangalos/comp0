@@ -41,7 +41,8 @@ export function PreviewTrigger({
       onFocus={(event: FocusEvent<HTMLAnchorElement>) => {
         onFocus?.(event);
         if (event.defaultPrevented) return;
-        preview.hold("trigger-focus");
+        // Focus from a click must not keep the card once the pointer moves away.
+        if (event.currentTarget.matches(":focus-visible")) preview.hold("trigger-focus");
         preview.setOpen(true);
       }}
       onBlur={(event: FocusEvent<HTMLAnchorElement>) => {

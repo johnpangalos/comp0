@@ -124,7 +124,8 @@ export function FloatingPanelResizeHandle({
   };
 
   useClickToPlace({
-    placing: placing && panel.open,
+    placing,
+    open: panel.open,
     handle: handleRef,
     place: resizeBy,
     finish() {

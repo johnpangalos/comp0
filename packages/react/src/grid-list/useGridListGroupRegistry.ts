@@ -40,6 +40,7 @@ export function useGridListGroupRegistry(order: GridListOrder, children: ReactNo
     () => ({
       /** The list's name read from the DOM now, rather than from the last rendered snapshot. */
       liveListLabel: (name: string) => resolveListLabel(name, lists.get(name)?.element),
+      listElements: () => lists.items().map((list) => list.element),
       row: (value: string) => rows.get(value),
       rowLabel: (value: string) => rows.get(value)?.textValue ?? value,
       registerList(name: string, element: HTMLElement) {

@@ -14,7 +14,7 @@ const layout: InventoryLayout = [
   { value: "revenue", column: 1, row: 1, columnSpan: 2, rowSpan: 1 },
 ];
 
-function mount() {
+function mount(as?: "span") {
   const onChange = vi.fn();
   const view = render(
     <Inventory
@@ -26,7 +26,9 @@ function mount() {
       style={{ width: 400, height: 300, gap: 0, margin: 0, padding: 0 }}
     >
       <InventoryItem value="revenue" textValue="Revenue">
-        <InventoryMoveHandle>move</InventoryMoveHandle>
+        <InventoryMoveHandle as={as} role={as && "button"}>
+          move
+        </InventoryMoveHandle>
         <InventoryResizeHandle>size</InventoryResizeHandle>
       </InventoryItem>
     </Inventory>,
@@ -72,6 +74,15 @@ describe("inventory with a single pointer", () => {
     await click(list, 250, 250);
     expect(card().dataset["column"]).toBe("1");
     expect(onChange).not.toHaveBeenCalled();
+    unmount();
+  });
+
+  it("waits for the next click after a click on a handle that is not a button element", async () => {
+    const { handle, card, list, click, unmount } = mount("span");
+    await click(handle("Move Revenue"));
+    expect(card().hasAttribute("data-dragging")).toBe(true);
+    await click(list, 250, 250);
+    expect(card().dataset["column"]).toBe("3");
     unmount();
   });
 });

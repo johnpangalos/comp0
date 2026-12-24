@@ -43,6 +43,18 @@ describe("navigation menu pointer and keyboard access", () => {
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
   });
 
+  it("closes a tapped panel on a tap outside when the tap moved no focus", async () => {
+    const { user, getByRole } = setup(<Fixture />);
+    const trigger = getByRole("button", { name: "Products" });
+    // As in Safari, which does not focus a button that is tapped or clicked.
+    trigger.addEventListener("mousedown", (event) => event.preventDefault());
+    await user.pointer({ keys: "[TouchA]", target: trigger });
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(document.activeElement).toBe(document.body);
+    await user.pointer({ keys: "[TouchA]", target: document.body });
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+  });
+
   it("dismisses a hover-opened panel with Escape while focus is elsewhere", async () => {
     const { user, getByRole } = setup(<Fixture />);
     const trigger = getByRole("button", { name: "Products" });

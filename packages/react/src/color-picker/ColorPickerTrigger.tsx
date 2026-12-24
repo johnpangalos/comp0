@@ -48,7 +48,7 @@ export function ColorPickerTrigger<TElement extends ElementType = "button">({
   // Without one the missing id is ignored and the trigger's own label is the name.
   let ariaLabelledBy = props["aria-labelledby"];
   if (ariaLabelledBy === undefined && props["aria-label"] === undefined && field) {
-    ariaLabelledBy = `${field.labelId} ${popover.triggerId}`;
+    ariaLabelledBy = `${field.labelId} ${trigger.id}`;
   }
 
   return (

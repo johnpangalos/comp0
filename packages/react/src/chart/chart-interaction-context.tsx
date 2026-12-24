@@ -22,6 +22,8 @@ type Point = { x: number; y: number };
 
 /** How long the pointer rests on another mark, on its way to the tooltip, before that mark wins. */
 const restDelay = 300;
+/** How long the pointer may be off a mark, over nothing, before its tooltip closes. */
+const clearDelay = 150;
 /** Slack around the point the pointer left from. */
 const slack = 8;
 
@@ -52,6 +54,7 @@ type ChartInteractionContextValue = {
   cancelHoverClear: () => void;
   clearFocused: (key: string) => void;
   dismissActive: () => void;
+  pointerLeft: () => void;
   pointerMoved: (point: Point) => void;
   scheduleHoverClear: (key: string, point?: Point) => void;
   setFocused: (value: ActiveChartValue) => void;
@@ -104,6 +107,7 @@ function createInteraction(generatedId: string): ChartInteractionContextValue {
   }
   function stopTravel() {
     clearTimeout(hoverTimer);
+    hoverTimer = undefined;
     travel = null;
   }
   function hover(value: ActiveChartValue) {
@@ -141,16 +145,22 @@ function createInteraction(generatedId: string): ChartInteractionContextValue {
       dismissedAt = pointer;
       publish(active);
     },
+    // Outside the window no further move ends the travel.
+    pointerLeft() {
+      if (!travel) return;
+      travel.over = null;
+      clearTimeout(hoverTimer);
+      hoverTimer = setTimeout(endTravel, clearDelay);
+    },
     pointerMoved(point) {
       pointer = point;
       if (!travel) return;
+      clearTimeout(hoverTimer);
       if (!headingTo(point, travel.from, travel.to)) {
         endTravel();
         return;
       }
-      if (!travel.over) return;
-      clearTimeout(hoverTimer);
-      hoverTimer = setTimeout(endTravel, restDelay);
+      if (travel.over) hoverTimer = setTimeout(endTravel, restDelay);
     },
     scheduleHoverClear(key, point) {
       if (travel) {
@@ -173,9 +183,11 @@ function createInteraction(generatedId: string): ChartInteractionContextValue {
         if (hovered?.key !== key) return;
         hovered = null;
         publish(focused);
-      }, 150);
+      }, clearDelay);
     },
     setFocused(value) {
+      // The pointer has left the hovered mark, so a later blur must not show it again.
+      if (travel || hoverTimer !== undefined) hovered = travel?.over ?? null;
       stopTravel();
       focused = value;
       activate(value);

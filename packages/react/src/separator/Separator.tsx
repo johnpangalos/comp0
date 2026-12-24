@@ -13,14 +13,13 @@ export function Separator({ as, orientation = "horizontal", ...props }: Separato
     const Part = partElement(as, "div");
     const role = props.role ?? "separator";
     // A decorative separator has no orientation, and ARIA does not allow one on it.
-    let ariaOrientation = props["aria-orientation"];
-    if (role !== "presentation" && role !== "none") ariaOrientation ??= "vertical";
+    const defaultOrientation = role === "presentation" || role === "none" ? undefined : "vertical";
     return (
       <Part
         data-comp0="separator"
         {...props}
         role={role}
-        aria-orientation={ariaOrientation}
+        aria-orientation={props["aria-orientation"] ?? defaultOrientation}
         data-orientation="vertical"
       />
     );

@@ -72,7 +72,8 @@ export function FloatingPanelDragHandle({
   };
 
   useClickToPlace({
-    placing: placing && panel.open,
+    placing,
+    open: panel.open,
     handle: handleRef,
     place: panel.moveBy,
     finish() {

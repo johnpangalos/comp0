@@ -70,9 +70,12 @@ export function ChartTooltip({
       interaction.pointerMoved({ x: event.clientX, y: event.clientY });
     ownerDocument.addEventListener("keydown", dismiss, true);
     ownerDocument.addEventListener("pointermove", follow, true);
+    const page = ownerDocument.documentElement;
+    page.addEventListener("pointerleave", interaction.pointerLeft);
     return () => {
       ownerDocument.removeEventListener("keydown", dismiss, true);
       ownerDocument.removeEventListener("pointermove", follow, true);
+      page.removeEventListener("pointerleave", interaction.pointerLeft);
     };
   }, [interaction, open]);
   useEffect(() => {

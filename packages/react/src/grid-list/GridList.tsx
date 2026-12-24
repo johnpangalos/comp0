@@ -1,4 +1,10 @@
-import { type ComponentProps, type DragEvent, type KeyboardEvent, type MouseEvent } from "react";
+import {
+  useRef,
+  type ComponentProps,
+  type DragEvent,
+  type KeyboardEvent,
+  type MouseEvent,
+} from "react";
 import { dataAttr, useComposedRefs } from "@comp0/core";
 import { useCollectionPass } from "../internal/collection-pass.js";
 import { useCollectionFocusRecovery } from "../internal/collection-focus-recovery.js";
@@ -16,6 +22,7 @@ import {
   useOptionalGridListReorderGroupContext,
 } from "./grid-list-shared.js";
 import { useGridListKeyboard } from "./useGridListKeyboard.js";
+import { useGridListPlacing } from "./useGridListPlacing.js";
 import { useGridListReorder } from "./useGridListReorder.js";
 import { useGridListRows } from "./useGridListRows.js";
 
@@ -108,8 +115,14 @@ export function GridList<T extends string = string>({
     registerList(name, element);
     return () => unregisterList(name, element);
   };
-  const composedRef = useComposedRefs(listRef, ref);
+  const element = useRef<HTMLDivElement | null>(null);
+  const composedRef = useComposedRefs(element, listRef, ref);
   const local = useGridListReorder({ collection, onReorder, canReorder, refocusAfterReorder });
+  useGridListPlacing({
+    placing: Boolean(local.dnd?.placing),
+    lists: () => [element.current],
+    cancel: () => local.dnd?.cancelKeyboardMove(),
+  });
 
   let dnd = local.dnd;
   let dropPreviewLabel = local.dropPreviewLabel;
