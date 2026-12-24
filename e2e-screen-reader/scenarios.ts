@@ -90,6 +90,7 @@ async function confirmSaid(
       .poll(
         async () => {
           utterances = [...captured, ...(await context.reader.spokenPhraseLog()).slice(before)];
+          console.log(`PROBE heard ${when}: ${JSON.stringify(utterances)}`);
           return heard(utterances, terms);
         },
         { timeout: 5_000 },
