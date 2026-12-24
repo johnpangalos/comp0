@@ -162,7 +162,7 @@ export function Example() {
                   </span>
                   <Resizer
                     aria-label={`Resize ${column} column`}
-                    className="absolute inset-y-0 right-0 grid w-6 place-items-center after:h-4 after:w-px after:bg-zinc-300 hover:after:bg-zinc-700 data-dragging:after:bg-teal-600 dark:after:bg-zinc-600 dark:hover:after:bg-zinc-200"
+                    className="absolute inset-y-0 right-0 grid w-6 place-items-center after:h-4 after:w-px after:bg-zinc-500 hover:after:bg-zinc-900 data-dragging:after:bg-teal-600 dark:hover:after:bg-zinc-100 dark:data-dragging:after:bg-teal-400"
                     min={100}
                     max={280}
                     size={widths[column]}
