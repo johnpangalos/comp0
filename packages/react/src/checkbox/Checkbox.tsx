@@ -110,6 +110,8 @@ const CheckboxControl = memo(function CheckboxControl({
           checked={checked}
           disabled={disabled}
           aria-checked={resolvedIndeterminate ? "mixed" : checked}
+          // A fieldset has no invalid state a screen reader says, so each of its checkboxes does.
+          aria-invalid={inputProps?.["aria-invalid"] ?? (group?.invalid || undefined)}
           onBlur={(event) => {
             inputProps?.onBlur?.(event);
             focusProps.onBlur?.(event);

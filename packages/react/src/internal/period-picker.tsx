@@ -367,6 +367,7 @@ export function PeriodGrid({ as, onKeyDown, ...props }: PeriodGridProps) {
                     data-current={dataAttr(key === current)}
                     aria-label={unit === "month" ? periodLabel(unit, key, locale) : undefined}
                     aria-current={key === current ? "date" : undefined}
+                    aria-pressed={selected || undefined}
                     onClick={() => choose(key)}
                   >
                     {periodCellText(unit, key, locale)}

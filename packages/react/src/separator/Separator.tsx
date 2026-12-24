@@ -11,12 +11,16 @@ export function Separator({ as, orientation = "horizontal", ...props }: Separato
     // <hr> is horizontal-only, so a vertical separator renders a div with the
     // separator role spelled out. Pass role="presentation" for decoration.
     const Part = partElement(as, "div");
+    const role = props.role ?? "separator";
+    // A decorative separator has no orientation, and ARIA does not allow one on it.
+    let ariaOrientation = props["aria-orientation"];
+    if (role !== "presentation" && role !== "none") ariaOrientation ??= "vertical";
     return (
       <Part
         data-comp0="separator"
         {...props}
-        role={props.role ?? "separator"}
-        aria-orientation={props["aria-orientation"] ?? "vertical"}
+        role={role}
+        aria-orientation={ariaOrientation}
         data-orientation="vertical"
       />
     );

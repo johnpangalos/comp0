@@ -26,8 +26,8 @@ export function Toast({ as, children, ref, toast, ...props }: ToastProps) {
   const composedRef = useComposedRefs<HTMLDivElement>(register, ref);
   let role = props.role;
   if (role === undefined) role = toast.kind === "alert" ? "alert" : "status";
-  // The element carries its live-region role and content in the same commit;
-  // browsers announce that reliably for toasts appended one at a time.
+  // The element arrives with its content, which NVDA only announces because ToastRegion
+  // keeps a live region around it.
   const Part = partElement(as, "div");
   return (
     <ToastItemContext value={{ toast }}>

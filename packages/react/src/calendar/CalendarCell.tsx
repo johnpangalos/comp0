@@ -70,6 +70,8 @@ const CalendarDay = memo(function CalendarDay({
 
   let tabIndex = -1;
   if (isFocusedDate) tabIndex = 0;
+  let current: "date" | undefined;
+  if (isToday) current = "date";
 
   const Part = partElement(as, "td");
   return (
@@ -89,6 +91,8 @@ const CalendarDay = memo(function CalendarDay({
         tabIndex={tabIndex}
         disabled={disabled}
         aria-label={label}
+        aria-current={current}
+        aria-pressed={selected || undefined}
         data-outside-month={dataAttr(Boolean(outsideMonth))}
         data-selected={dataAttr(selected)}
         data-today={dataAttr(isToday)}

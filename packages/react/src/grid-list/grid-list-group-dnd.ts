@@ -36,6 +36,9 @@ export function groupDndContext(
     retargetKeyboardMove: group.retargetKeyboardMove,
     commitKeyboardMove: group.commitKeyboardMove,
     cancelKeyboardMove: group.cancelKeyboardMove,
+    placing: Boolean(group.source?.placing),
+    startPlacing: (moved) => group.startPlacing(name, moved),
+    place: (value) => group.place(name, value),
   };
 }
 

@@ -6,6 +6,7 @@ import {
   type ClipboardEvent,
   type ComponentProps,
   type FocusEvent,
+  type InputEvent,
   type KeyboardEvent,
 } from "react";
 import { useComposedRefs, dataAttr, useCollectionNavigation } from "@comp0/core";
@@ -32,6 +33,7 @@ export function PinInputField({
   inputMode,
   disabled,
   readOnly,
+  onBeforeInput,
   onKeyDown,
   onPaste,
   onFocus,
@@ -77,6 +79,15 @@ export function PinInputField({
       disabled={resolvedDisabled}
       readOnly={readOnly}
       data-disabled={dataAttr(resolvedDisabled)}
+      // A code inserted in one go (a keyboard's one-time-code suggestion) is cut to maxLength
+      // before the input event, so it is only whole here.
+      onBeforeInput={(event: InputEvent<HTMLInputElement>) => {
+        onBeforeInput?.(event);
+        if (event.defaultPrevented || index < 0 || event.data.length < 2) return;
+        event.preventDefault();
+        const text = acceptedCharacters(event.data, context.type);
+        if (text) context.pasteCode(index, text);
+      }}
       onChange={(event: ChangeEvent<HTMLInputElement>) => {
         if (index < 0) return;
         const raw = event.currentTarget.value;

@@ -106,6 +106,8 @@ const RangeCalendarDay = memo(function RangeCalendarDay({
 
   let tabIndex = -1;
   if (isFocusedDate) tabIndex = 0;
+  let current: "date" | undefined;
+  if (isToday) current = "date";
 
   const Part = partElement(as, "td");
   return (
@@ -129,6 +131,8 @@ const RangeCalendarDay = memo(function RangeCalendarDay({
         tabIndex={tabIndex}
         disabled={disabled}
         aria-label={label}
+        aria-current={current}
+        aria-pressed={selected || undefined}
         data-outside-month={dataAttr(Boolean(outsideMonth))}
         data-selected={dataAttr(selected)}
         data-range-start={dataAttr(rangeStart)}

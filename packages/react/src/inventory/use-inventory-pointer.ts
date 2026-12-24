@@ -2,6 +2,7 @@ import { useRef, type PointerEvent, type RefObject } from "react";
 import {
   hasSamePlacement,
   inventoryAnnouncement,
+  inventoryCellAt,
   inventoryPointerDelta,
   inventoryTrackSteps,
   proposeInventoryChange,
@@ -27,6 +28,10 @@ type PointerTransaction = {
   layout: InventoryLayout;
   latestEntry: InventoryLayoutEntry;
   previewInvalid: boolean;
+  /** Whether the pointer travelled far enough to be a drag rather than a click. */
+  dragged: boolean;
+  /** Whether releasing without dragging starts a click-to-place gesture. */
+  tapStarts: boolean;
   /** The last proposal that was resolved, with everything its outcome depends on. */
   proposed?: {
     column: number;
@@ -36,6 +41,9 @@ type PointerTransaction = {
     canChange: InventoryGestureOptions["canChange"];
   };
 };
+
+/** Pixels a pointer may wander during a click. */
+const CLICK_SLOP = 4;
 
 function numberStyle(element: HTMLElement, property: string) {
   const value = Number.parseFloat(getComputedStyle(element).getPropertyValue(property));
@@ -76,6 +84,7 @@ export function useInventoryPointer(
     value: string,
     label: string,
     kind: InventoryInteraction,
+    tapStarts: boolean,
   ) => {
     const root = rootRef.current;
     const startingLayout = keyboard.pendingLayout() ?? layout;
@@ -98,6 +107,8 @@ export function useInventoryPointer(
       layout: startingLayout,
       latestEntry: entry,
       previewInvalid: false,
+      dragged: false,
+      tapStarts,
     };
     session.begin(value, kind, entry);
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -106,6 +117,8 @@ export function useInventoryPointer(
   const move = (event: PointerEvent<HTMLButtonElement>) => {
     const current = transaction.current;
     if (!current || current.pointerId !== event.pointerId) return;
+    const travelled = Math.hypot(event.clientX - current.startX, event.clientY - current.startY);
+    if (travelled > CLICK_SLOP) current.dragged = true;
     const delta = inventoryPointerDelta(
       { x: event.clientX - current.startX, y: event.clientY - current.startY },
       current,
@@ -154,10 +167,35 @@ export function useInventoryPointer(
     }
   };
 
+  /** A click without a drag: the handle stays active until a cell is clicked. */
+  const startPlacing = (handle: HTMLButtonElement, current: PointerTransaction) => {
+    // Escape and leaving the handle cancel, and pointerdown was prevented from focusing it.
+    handle.focus({ preventScroll: true });
+    keyboard.begin(current.value, current.label, current.interaction);
+    session.announce(inventoryAnnouncement("tap", current.interaction, current.label));
+  };
+
+  /** The grid cell under a viewport point, while a gesture is waiting for one. */
+  const cellAt = (clientX: number, clientY: number) => {
+    const root = rootRef.current;
+    if (!root || !keyboard.pendingLayout()) return undefined;
+    const steps = measureTrackSteps(root, columns, rows);
+    if (!steps) return undefined;
+    const box = root.getBoundingClientRect();
+    const x = clientX - box.left - root.clientLeft - numberStyle(root, "padding-left");
+    const y = clientY - box.top - root.clientTop - numberStyle(root, "padding-top");
+    const offset = { x: x + root.scrollLeft, y: y + root.scrollTop };
+    return inventoryCellAt(offset, steps, columns, rows);
+  };
+
   const finish = (event: PointerEvent<HTMLButtonElement>) => {
     const current = transaction.current;
     if (!current || current.pointerId !== event.pointerId) return;
     clear(event);
+    if (!current.dragged) {
+      if (current.tapStarts) startPlacing(event.currentTarget, current);
+      return;
+    }
     if (current.previewInvalid) {
       session.announce(inventoryAnnouncement("invalid", current.interaction, current.label));
     } else {
@@ -175,5 +213,5 @@ export function useInventoryPointer(
     session.announce(inventoryAnnouncement("cancel", current.interaction, current.label));
   };
 
-  return { start, move, finish, cancel };
+  return { start, move, finish, cancel, cellAt };
 }

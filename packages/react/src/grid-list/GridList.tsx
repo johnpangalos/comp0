@@ -1,4 +1,4 @@
-import { type ComponentProps, type DragEvent, type KeyboardEvent } from "react";
+import { type ComponentProps, type DragEvent, type KeyboardEvent, type MouseEvent } from "react";
 import { dataAttr, useComposedRefs } from "@comp0/core";
 import { useCollectionPass } from "../internal/collection-pass.js";
 import { useCollectionFocusRecovery } from "../internal/collection-focus-recovery.js";
@@ -63,6 +63,7 @@ export function GridList<T extends string = string>({
   onKeyDown,
   onFocus,
   onBlur,
+  onClick,
   onReorder,
   children,
   ref,
@@ -175,9 +176,22 @@ export function GridList<T extends string = string>({
             event.preventDefault();
             dnd.commitDrop();
           }}
+          onClick={(event: MouseEvent<HTMLDivElement>) => {
+            onClick?.(event);
+            // A click on the list itself, past its rows, places the row at the end.
+            if (event.defaultPrevented || event.target !== event.currentTarget) return;
+            if (dnd?.placing) dnd.place(null);
+          }}
           onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
             onKeyDown?.(event);
-            if (!event.defaultPrevented) handleKeyDown(event);
+            if (event.defaultPrevented) return;
+            if (dnd?.placing && event.key === "Escape") {
+              event.preventDefault();
+              event.stopPropagation();
+              dnd.cancelKeyboardMove();
+              return;
+            }
+            handleKeyDown(event);
           }}
         >
           {children}

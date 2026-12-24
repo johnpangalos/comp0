@@ -105,9 +105,8 @@ export function ToastRegion({
     };
   }, [mounted]);
 
-  if (!mounted) return null;
   const Part = partElement(as, "div");
-  return (
+  const region = mounted && (
     <ToastRegionContext value={{ collection }}>
       <Part
         data-comp0="toast-region"
@@ -155,5 +154,14 @@ export function ToastRegion({
         ))}
       </Part>
     </ToastRegionContext>
+  );
+  // NVDA says nothing for a status that arrives with its text already in it, unless it arrives
+  // inside a live region that was there before. So this one stays while the queue is empty.
+  // An alert is announced on its own, and a second time from in here unless this is off.
+  const live = toasts.at(-1)?.kind === "alert" ? "off" : "polite";
+  return (
+    <div aria-live={live} style={{ display: "contents" }}>
+      {region}
+    </div>
   );
 }

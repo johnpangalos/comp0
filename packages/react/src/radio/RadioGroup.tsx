@@ -92,6 +92,7 @@ export function RadioGroup<T extends string = string>({
             describedBy({ ...ids, invalid: resolvedInvalid, ...feedback }) || undefined
           }
           aria-invalid={resolvedInvalid || undefined}
+          aria-required={resolvedRequired || undefined}
           data-disabled={dataAttr(disabled)}
           data-invalid={dataAttr(resolvedInvalid)}
           data-required={dataAttr(resolvedRequired)}

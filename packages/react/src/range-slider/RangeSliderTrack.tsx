@@ -37,7 +37,8 @@ export function RangeSliderTrack({ as, onPointerDown, ref, ...props }: RangeSlid
         event.preventDefault();
         const [start, end] = context.value;
         let nearest: "start" | "end" = "end";
-        if (Math.abs(next - start) < Math.abs(next - end)) nearest = "start";
+        // Below both thumbs the start one is meant, also when they share a value and tie.
+        if (next < start || Math.abs(next - start) < Math.abs(next - end)) nearest = "start";
         context.setThumbValue(nearest, next);
         context.focusThumb(nearest);
       }}

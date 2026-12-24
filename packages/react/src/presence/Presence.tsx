@@ -73,6 +73,9 @@ export function PresenceAnnouncement({
   const missingSince = useRef(new Map<string, number>());
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
+  // News that was silenced is old: unmuting must not say it again.
+  if (muted && announcement) setAnnouncement(null);
+
   // Announces what is due and returns how long until someone else counts as gone.
   const check = useEffectEvent(() => {
     const told = known.current;
@@ -129,7 +132,7 @@ export function PresenceAnnouncement({
   );
 
   let content: ReactNode = null;
-  if (announcement && !muted) {
+  if (announcement) {
     // A new key replaces the text, so the same sentence twice is announced twice.
     content = <span key={announcement.id}>{children(announcement.change)}</span>;
   }

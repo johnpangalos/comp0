@@ -1,7 +1,12 @@
 import { useState } from "react";
 import { type Collection } from "@comp0/core";
 import { gridListMessages } from "./grid-list-announcements.js";
-import { orderAfterDrop, orderAfterStep, retargetKeyboardMove } from "./grid-list-order.js";
+import {
+  orderAfterDrop,
+  orderAfterStep,
+  retargetKeyboardMove,
+  targetForPlace,
+} from "./grid-list-order.js";
 import { type GridListDndContextValue, type GridListDropTarget } from "./grid-list-shared.js";
 
 /**
@@ -20,6 +25,7 @@ export function useGridListReorder(options: {
   const [dragLabel, setDragLabel] = useState("");
   const [dropTarget, setDropTargetState] = useState<GridListDropTarget | null>(null);
   const [announcement, setAnnouncement] = useState("");
+  const [placing, setPlacing] = useState(false);
 
   const order = () => collection.items().map((item) => item.key);
   const labelOf = (value: string) => collection.get(value)?.textValue ?? value;
@@ -29,6 +35,7 @@ export function useGridListReorder(options: {
     setDragValue("");
     setDragLabel("");
     setDropTargetState(null);
+    setPlacing(false);
   };
 
   const announceMove = (moved: string, next: string[]) => {
@@ -64,6 +71,7 @@ export function useGridListReorder(options: {
       dropTarget,
       listDropTarget: Boolean(dropTarget),
       startDrag: (moved, label) => {
+        setPlacing(false);
         setDragValue(moved);
         setDragLabel(label);
       },
@@ -94,7 +102,33 @@ export function useGridListReorder(options: {
         announceMove(moved, next);
         refocusAfterReorder(moved);
       },
+      placing,
+      startPlacing: (moved) => {
+        const label = labelOf(moved);
+        setDragValue(moved);
+        setDragLabel(label);
+        setDropTargetState(null);
+        setPlacing(true);
+        setAnnouncement(gridListMessages.placing(label));
+      },
+      place: (value) => {
+        if (value === dragValue) {
+          cancelWithAnnouncement();
+          return;
+        }
+        const target = targetForPlace(order(), dragValue, value);
+        const next = target && orderForDrop(dragValue, target);
+        if (!next) {
+          setAnnouncement(gridListMessages.blocked(dragLabel || dragValue));
+          return;
+        }
+        onReorder(next);
+        announceMove(dragValue, next);
+        refocusAfterReorder(dragValue);
+        resetDrag();
+      },
       beginKeyboardMove: (moved) => {
+        setPlacing(false);
         const label = labelOf(moved);
         setDragValue(moved);
         setDragLabel(label);

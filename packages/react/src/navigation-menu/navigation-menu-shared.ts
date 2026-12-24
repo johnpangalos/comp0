@@ -51,3 +51,8 @@ export function focusIsInOpenPanel(from: Element) {
   const panels = menu.querySelectorAll('[data-comp0="navigation-menu-panel"][data-open]');
   return [...panels].some((panel) => panel.contains(focused));
 }
+
+/** A finger or pen: it has no hover, so its enter and leave say nothing about intent. */
+export function isDirectPointer(event: { pointerType: string }) {
+  return event.pointerType === "touch" || event.pointerType === "pen";
+}

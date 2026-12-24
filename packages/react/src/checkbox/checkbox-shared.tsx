@@ -11,6 +11,7 @@ export type CheckboxGroupContextValue = {
     name?: string | undefined;
     form?: string | undefined;
     disabled?: boolean | undefined;
+    invalid: boolean;
     /** The group's checkboxes in document order. */
     collection: Collection<CheckboxGroupItem>;
     onChange: (value: string, checked: boolean) => void;

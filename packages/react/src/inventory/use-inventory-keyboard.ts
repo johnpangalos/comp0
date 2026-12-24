@@ -73,6 +73,11 @@ export function useInventoryKeyboard({
     const delta = inventoryKeyDelta(event.key);
     if (!delta) return;
     event.preventDefault();
+    propose(active, stepInventoryEntry(active.latestEntry, kind, delta.column, delta.row));
+  };
+
+  const propose = (active: KeyboardTransaction, requested: InventoryLayoutEntry) => {
+    const { value, interaction: kind } = active;
     const update = proposeInventoryChange({
       layout: active.layout,
       value,
@@ -80,7 +85,7 @@ export function useInventoryKeyboard({
       columns,
       rows,
       canChange,
-      change: () => stepInventoryEntry(active.latestEntry, kind, delta.column, delta.row),
+      change: () => requested,
     });
     if (!update) return;
     active.previewInvalid = update.status === "invalid";
@@ -97,6 +102,24 @@ export function useInventoryKeyboard({
       setLayout(active.layout);
       active.latestEntry = update.entry;
     }
+    return update.status;
+  };
+
+  /**
+   * Finishes the pending gesture at a grid cell: a move puts the item's first cell there and a
+   * resize its last one. A cell it cannot fit leaves the gesture pending.
+   */
+  const place = (column: number, row: number) => {
+    const active = transaction.current;
+    if (!active) return;
+    const entry = active.latestEntry;
+    let requested = { ...entry, column, row };
+    if (active.interaction === "resize") {
+      const columnSpan = Math.max(1, column - entry.column + 1);
+      const rowSpan = Math.max(1, row - entry.row + 1);
+      requested = { ...entry, columnSpan, rowSpan };
+    }
+    if (propose(active, requested) !== "invalid") commit(active.value);
   };
 
   const commit = (value: string) => {
@@ -125,6 +148,7 @@ export function useInventoryKeyboard({
   return {
     begin,
     handleKey,
+    place,
     commit,
     cancel,
     /** The layout a pending gesture would restore, without ending it. */

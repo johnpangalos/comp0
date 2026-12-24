@@ -98,7 +98,10 @@ export function HeatmapChartPlot({ children, ref, ...props }: HeatmapChartPlotPr
     if (key === "ArrowUp") return above[currentIndex] ?? currentIndex;
     if (key === "ArrowDown") return below[currentIndex] ?? currentIndex;
     const target = cells[currentIndex + (key === "ArrowLeft" ? -1 : 1)];
-    if (target?.rowIndex === current.rowIndex) return target.index;
+    // With gaps a row may share no column with its neighbours, so Left and Right carry on into
+    // the next row; a full grid keeps them inside their row.
+    const sparse = cells.length < columns.length * rows.length;
+    if (target && (sparse || target.rowIndex === current.rowIndex)) return target.index;
     return currentIndex;
   };
   const xTicks = columns.map((label, index) => ({

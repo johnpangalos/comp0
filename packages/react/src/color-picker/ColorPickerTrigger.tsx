@@ -44,6 +44,13 @@ export function ColorPickerTrigger<TElement extends ElementType = "button">({
     }
   }
 
+  // A Label in the picker names the trigger too: "Accent color Choose color: #0d9488".
+  // Without one the missing id is ignored and the trigger's own label is the name.
+  let ariaLabelledBy = props["aria-labelledby"];
+  if (ariaLabelledBy === undefined && props["aria-label"] === undefined && field) {
+    ariaLabelledBy = `${field.labelId} ${popover.triggerId}`;
+  }
+
   return (
     <Button
       data-comp0="color-picker-trigger"
@@ -54,6 +61,7 @@ export function ColorPickerTrigger<TElement extends ElementType = "button">({
       aria-describedby={description || undefined}
       aria-invalid={props["aria-invalid"] ?? (field?.invalid || undefined)}
       aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledBy}
       data-value={picker.value}
       {...trigger}
     />

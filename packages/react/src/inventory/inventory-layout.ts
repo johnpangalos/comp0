@@ -338,12 +338,29 @@ export function inventoryPointerDelta(
   };
 }
 
+export function inventoryCellAt(
+  offset: { x: number; y: number },
+  steps: { columnStep: number; rowStep: number },
+  columns: number,
+  rows: number,
+) {
+  return {
+    column: Math.min(Math.max(1, Math.floor(offset.x / steps.columnStep) + 1), columns),
+    row: Math.min(Math.max(1, Math.floor(offset.y / steps.rowStep) + 1), rows),
+  };
+}
+
 export function inventoryAnnouncement(
-  kind: "start" | "result" | "invalid" | "cancel",
+  kind: "start" | "tap" | "result" | "invalid" | "cancel",
   interaction: InventoryInteraction,
   label: string,
   entry?: InventoryLayoutEntry,
 ) {
+  if (kind === "tap") {
+    const action = interaction === "move" ? "Moving" : "Resizing";
+    const goal = interaction === "move" ? "its new first cell" : "its new last cell";
+    return `${action} ${label}. Click ${goal}, or use the arrow keys, Enter to finish, Escape to cancel.`;
+  }
   if (kind === "start") {
     const action = interaction === "move" ? "Moving" : "Resizing";
     return `${action} ${label}. Use the arrow keys to make changes, Enter to finish, Escape to cancel.`;

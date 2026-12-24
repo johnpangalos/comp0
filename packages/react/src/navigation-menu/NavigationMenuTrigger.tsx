@@ -4,6 +4,7 @@ import { useDisclosureTrigger } from "../internal/disclosure-trigger.js";
 import { type ButtonPartProps } from "../internal/button-part.js";
 import { partElement } from "../internal/polymorphic.js";
 import {
+  isDirectPointer,
   useNavigationMenuContext,
   useNavigationMenuItemContext,
 } from "./navigation-menu-shared.js";
@@ -62,7 +63,7 @@ export function NavigationMenuTrigger<TElement extends ElementType = "button">({
       {...trigger}
       onPointerEnter={(event: PointerEvent<HTMLButtonElement>) => {
         onPointerEnter?.(event);
-        if (event.defaultPrevented || open) return;
+        if (event.defaultPrevented || open || isDirectPointer(event)) return;
         menu.scheduleOpen(item.value, event.currentTarget);
       }}
       onPointerLeave={(event: PointerEvent<HTMLButtonElement>) => {

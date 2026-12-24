@@ -27,6 +27,23 @@ export function orderAfterDrop(
   return next;
 }
 
+/** The drop that puts `moved` at the position `value` holds now; null appends to the list. */
+export function targetForPlace(
+  order: readonly string[],
+  moved: string,
+  value: string | null,
+): GridListDropTarget | null {
+  const from = order.indexOf(moved);
+  if (value === null) {
+    const last = order.at(-1);
+    if (last === undefined) return null;
+    return { value: last, edge: "after" };
+  }
+  // Moving down, the row takes that position by landing after it; otherwise before it.
+  if (from >= 0 && from < order.indexOf(value)) return { value, edge: "after" };
+  return { value, edge: "before" };
+}
+
 /** The insertion slot a pending target points at, as an index into the other rows. */
 export function insertionSlot(
   order: readonly string[],

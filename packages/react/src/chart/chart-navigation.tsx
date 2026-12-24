@@ -67,8 +67,10 @@ export function ChartNavigationProvider({
   );
 }
 
-// Keep the first point on ties, just like a stable sort, without allocating a
-// candidate array or measuring the same distance for every comparison.
+/**
+ * Left and Right step through every point in horizontal order, so none is out of the keys' reach
+ * and each step can be undone. Up and Down move to the nearest point above or below.
+ */
 export function nearestChartPoint<T extends { index: number }>(
   points: readonly T[],
   currentIndex: number,
@@ -80,19 +82,24 @@ export function nearestChartPoint<T extends { index: number }>(
   if (!current || !key.startsWith("Arrow")) return undefined;
   const left = x(current);
   const top = y(current);
-  let closest = currentIndex;
+  // Points that share an x (and y) keep a fixed order, so each has its own place in the sequence.
+  const compare = (a: T, b: T) => x(a) - x(b) || y(a) - y(b) || a.index - b.index;
+  let closest: T | undefined;
   let distance = Infinity;
   for (const candidate of points) {
-    const dx = x(candidate) - left;
+    if (key === "ArrowLeft" || key === "ArrowRight") {
+      const sign = key === "ArrowRight" ? 1 : -1;
+      if (compare(candidate, current) * sign <= 0) continue;
+      if (!closest || compare(candidate, closest) * sign < 0) closest = candidate;
+      continue;
+    }
     const dy = y(candidate) - top;
-    if (key === "ArrowLeft" && dx >= 0) continue;
-    if (key === "ArrowRight" && dx <= 0) continue;
     if (key === "ArrowUp" && dy >= 0) continue;
     if (key === "ArrowDown" && dy <= 0) continue;
-    const next = Math.hypot(dx, dy);
+    const next = Math.hypot(x(candidate) - left, dy);
     if (next >= distance) continue;
-    closest = candidate.index;
+    closest = candidate;
     distance = next;
   }
-  return closest;
+  return closest?.index ?? currentIndex;
 }

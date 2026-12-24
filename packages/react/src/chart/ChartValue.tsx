@@ -120,12 +120,18 @@ export function ChartValue({
         onPointerEnter={(event) => {
           onPointerEnter?.(event);
           if (!event.defaultPrevented) {
-            interaction.setHovered({ key: generatedId, details, element: event.currentTarget });
+            const point = { x: event.clientX, y: event.clientY };
+            interaction.setHovered(
+              { key: generatedId, details, element: event.currentTarget },
+              point,
+            );
           }
         }}
         onPointerLeave={(event) => {
           onPointerLeave?.(event);
-          if (!event.defaultPrevented) interaction.scheduleHoverClear(generatedId);
+          if (event.defaultPrevented) return;
+          const point = { x: event.clientX, y: event.clientY };
+          interaction.scheduleHoverClear(generatedId, point);
         }}
       >
         {children}

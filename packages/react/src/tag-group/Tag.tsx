@@ -13,6 +13,7 @@ import {
   useIsCollectionPass,
   useRenderOrderSeed,
 } from "../internal/collection-pass.js";
+import { useFocusHandoff } from "../internal/focus-handoff.js";
 import { useHydrationRepair } from "../internal/hydration-repair.js";
 import { type AsProp, partElement } from "../internal/polymorphic.js";
 import { resolveItemLabel } from "../internal/item-label.js";
@@ -30,6 +31,7 @@ function TagPart({
   children,
   onClick,
   onFocus,
+  onBlur,
   ref,
   ...props
 }: TagProps) {
@@ -71,6 +73,14 @@ function TagPart({
   };
   const composedRef = useComposedRefs(registerTag, rowRef, ref);
 
+  // A remove control of the consumer's can take the tag away while focus is in it. Focus
+  // then moves to where the tab stop falls back: the first enabled tag, else the list.
+  const listRef = useRef<HTMLElement | null>(null);
+  const handoff = useFocusHandoff(() => {
+    const first = group?.collection.items().find((tag) => !tag.disabled);
+    (first?.element ?? listRef.current)?.focus();
+  });
+
   // Controls inside a tag (like a remove button) are reachable by pointer
   // and by Delete on the tag, never by Tab, so the group stays one tab stop.
   useLayoutEffect(() => {
@@ -108,9 +118,15 @@ function TagPart({
       data-value={value}
       onFocus={(event: FocusEvent<HTMLDivElement>) => {
         onFocus?.(event);
+        handoff.onFocus(event);
+        listRef.current = event.currentTarget.closest<HTMLElement>("[data-comp0=tag-list]");
         // Covers focus that no key handler moved: a click, a remove control inside the tag, or
         // TagPickerInput sending focus to the last tag.
         if (!event.defaultPrevented && !resolvedDisabled) list.setFocusedKey(value);
+      }}
+      onBlur={(event: FocusEvent<HTMLDivElement>) => {
+        onBlur?.(event);
+        handoff.onBlur(event);
       }}
       onClick={(event: MouseEvent<HTMLDivElement>) => {
         if (resolvedDisabled) {

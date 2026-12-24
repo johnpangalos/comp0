@@ -3,7 +3,7 @@ import { dataAttr, useControllableState } from "@comp0/core";
 import { useWarnOnce } from "../internal/dev.js";
 import { useEscapeDismiss } from "../internal/overlay/index.js";
 import { type RootProps, rootElement } from "../internal/polymorphic.js";
-import { PreviewContext } from "./preview-shared.js";
+import { PreviewContext, type PreviewHold } from "./preview-shared.js";
 
 export type PreviewProps = RootProps<{
   /** Base for the generated trigger and content ids; also the wrapper id when `as` is set. */
@@ -42,6 +42,7 @@ export function Preview({
   const generatedId = useId();
   const triggerRef = useRef<HTMLElement | null>(null);
   const intentTimer = useRef<number | undefined>(undefined);
+  const holds = useRef(new Set<PreviewHold>());
   const [open, setOpen] = useControllableState({
     value: openProp,
     defaultValue: defaultOpen,
@@ -57,15 +58,19 @@ export function Preview({
     // does not flash the card; closing waits so the pointer can travel from
     // the trigger onto the card (WCAG 1.4.13).
     scheduleOpen() {
+      holds.current.add("trigger-pointer");
       window.clearTimeout(intentTimer.current);
       intentTimer.current = window.setTimeout(() => setOpen(true), openDelayMs);
     },
-    scheduleClose() {
+    hold(hold: PreviewHold) {
+      holds.current.add(hold);
       window.clearTimeout(intentTimer.current);
-      intentTimer.current = window.setTimeout(() => setOpen(false), closeDelayMs);
     },
-    cancelClose() {
+    release(hold: PreviewHold) {
+      holds.current.delete(hold);
       window.clearTimeout(intentTimer.current);
+      if (holds.current.size > 0) return;
+      intentTimer.current = window.setTimeout(() => setOpen(false), closeDelayMs);
     },
     triggerId: `${id ?? generatedId}-trigger`,
     contentId: `${id ?? generatedId}-content`,
@@ -74,6 +79,12 @@ export function Preview({
     },
   };
   useEffect(() => () => window.clearTimeout(intentTimer.current), []);
+  // A card that hides under the pointer or with focus inside reports no leave.
+  useEffect(() => {
+    if (open) return;
+    holds.current.delete("card-pointer");
+    holds.current.delete("card-focus");
+  }, [open]);
   useEscapeDismiss(open, triggerRef, setOpen);
   const Root = rootElement(as);
   return (
